@@ -5,6 +5,7 @@
 }
 
 @section Styles {
+	<link rel="stylesheet" href="~/css/graph.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/spatialcompute.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/change.css" asp-append-version="true" />
@@ -18,44 +19,40 @@
 				<div class="card spatial-card h-100">
 					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Detection Controls</h2></div>
 					<div class="card-body d-flex flex-column gap-3">
-						<div>
-							<label for="changeSize" class="form-label small">Scene size</label>
-							<select id="changeSize" class="form-select">
-								<option value="128">128 &times; 128</option>
-								<option value="256" selected>256 &times; 256</option>
-								<option value="512">512 &times; 512</option>
-							</select>
-						</div>
-						<div>
-							<label for="changeNoise" class="form-label small">
-								Sensor noise &sigma; <span id="changeNoiseValue" class="text-accent fw-semibold">0.025</span>
-							</label>
-							<input id="changeNoise" class="form-range" type="range" min="0" max="0.1" step="0.005" value="0.025" />
-						</div>
-						<div>
-							<div class="form-label small mb-1">Threshold mode</div>
-							<div class="form-check">
-								<input class="form-check-input" type="radio" name="changeThresholdMode" id="changeModeOtsu" value="otsu" checked />
-								<label class="form-check-label small" for="changeModeOtsu">Otsu (automatic)</label>
+						<div class="settings">
+							<div class="setting">
+								<label for="changeSize">Scene size</label>
+								<select id="changeSize" class="form-select">
+									<option value="128">128 &times; 128</option>
+									<option value="256" selected>256 &times; 256</option>
+									<option value="512">512 &times; 512</option>
+								</select>
 							</div>
-							<div class="form-check">
-								<input class="form-check-input" type="radio" name="changeThresholdMode" id="changeModeManual" value="manual" />
-								<label class="form-check-label small" for="changeModeManual">Manual</label>
+							<div class="setting setting-wide">
+								<label for="changeNoise"><span>Sensor noise &sigma;</span> <span id="changeNoiseValue" class="setting-value">0.025</span></label>
+								<input id="changeNoise" class="form-range" type="range" min="0" max="0.1" step="0.005" value="0.025" />
 							</div>
 						</div>
-						<div>
-							<label for="changeManual" class="form-label small">
-								Manual threshold <span id="changeManualValue" class="text-accent fw-semibold">0.20</span>
-							</label>
-							<input id="changeManual" class="form-range" type="range" min="0" max="1" step="0.005" value="0.2" disabled />
-						</div>
-						<div>
-							<label for="changeOpen" class="form-label small">Open iterations</label>
-							<input id="changeOpen" class="form-control" type="number" min="0" max="5" step="1" value="1" />
-						</div>
-						<div>
-							<label for="changeMinArea" class="form-label small">Minimum blob area (px)</label>
-							<input id="changeMinArea" class="form-control" type="number" min="0" max="5000" step="1" value="12" />
+						<div class="settings">
+							<div class="setting setting-wide">
+								<span id="changeModeLabel" class="setting-name">Threshold</span>
+								<div class="segments" role="radiogroup" aria-labelledby="changeModeLabel">
+									<label><input type="radio" name="changeThresholdMode" id="changeModeOtsu" value="otsu" checked /><span>Automatic</span></label>
+									<label><input type="radio" name="changeThresholdMode" id="changeModeManual" value="manual" /><span>Manual</span></label>
+								</div>
+							</div>
+							<div class="setting setting-wide">
+								<label for="changeManual"><span>Manual threshold</span> <span id="changeManualValue" class="setting-value">0.20</span></label>
+								<input id="changeManual" class="form-range" type="range" min="0" max="1" step="0.005" value="0.2" disabled />
+							</div>
+							<div class="setting">
+								<label for="changeOpen">Clean-up passes</label>
+								<input id="changeOpen" class="form-control" type="number" min="0" max="5" step="1" value="1" />
+							</div>
+							<div class="setting">
+								<label for="changeMinArea">Smallest change <small>pixels</small></label>
+								<input id="changeMinArea" class="form-control" type="number" min="0" max="5000" step="1" value="12" />
+							</div>
 						</div>
 						<button id="changeRunBtn" class="btn btn-accent">Detect Changes</button>
 						<button id="changeSceneBtn" class="btn btn-outline-accent">New Scene</button>
@@ -63,7 +60,10 @@
 							<div class="small text-muted theme-text-muted mb-2">Click a row to see it on the mask</div>
 							<div id="changeBlobList" class="result-list" role="region" aria-label="Detections"></div>
 						</div>
-						<pre id="changeSummary" class="sample-json mt-auto mb-0" tabindex="0" role="region" aria-label="Change detection summary"></pre>
+						<details class="raw">
+							<summary>Raw Result</summary>
+							<pre id="changeSummary" class="sample-json" tabindex="0" role="region" aria-label="Change detection summary"></pre>
+						</details>
 					</div>
 				</div>
 			</div>
@@ -101,9 +101,7 @@
 						</div>
 
 						<p class="caption"><strong>Size of Change</strong> The vertical line is the threshold.</p>
-						<div class="spatial-map-panel d-flex align-items-center justify-content-center p-3">
-							<svg id="changeHistogramSvg" role="img" viewBox="0 0 100 56" preserveAspectRatio="xMidYMid meet" class="w-100 change-histogram-svg" aria-label="Change vector analysis magnitude histogram with the Otsu threshold marked"></svg>
-						</div>
+						<svg id="changeHistogramSvg" class="graph" role="img" aria-label="Change vector analysis magnitude histogram with the Otsu threshold marked"></svg>
 					</div>
 				</div>
 			</div>
@@ -112,5 +110,6 @@
 </div>
 
 @section Scripts {
+	<script defer src="~/js/graph.js" asp-append-version="true"></script>
 	<script defer src="~/js/Change/app.js" asp-append-version="true"></script>
 }

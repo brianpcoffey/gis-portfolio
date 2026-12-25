@@ -133,6 +133,25 @@
     background: var(--swatch, var(--chart-series));
 }
 
+/* ---- Meter: how much of the whole, --share from 0 to 1 ---- */
+
+.meter {
+    height: 10px;
+    overflow: hidden;
+    border-radius: 99px;
+    background: var(--track);
+}
+
+.meter::before {
+    content: "";
+    display: block;
+    width: calc(var(--share, 0) * 100%);
+    height: 100%;
+    border-radius: 99px;
+    background: var(--meter, var(--accent));
+    transition: width 0.7s var(--smooth), background-color 0.3s;
+}
+
 /* ---- States ---- */
 
 .state-loading,

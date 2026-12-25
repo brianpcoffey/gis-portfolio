@@ -5,6 +5,7 @@
 }
 
 @section Styles {
+	<link rel="stylesheet" href="~/css/graph.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/spatialcompute.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/mapped.css" asp-append-version="true" />
@@ -17,44 +18,43 @@
 		<partial name="_MapTitle" model='DemoCatalog.Find("Response")' />
 		<div id="responseAlert" class="alert alert-danger d-none mx-3" role="alert"></div>
 		<div class="sheet-body d-flex flex-column gap-3">
-			<div>
-				<label for="responseStations" class="form-label small">
-					Stations to site <span id="responseStationsValue" class="text-accent fw-semibold">4</span>
+			<div class="settings">
+				<div class="setting setting-wide">
+					<label for="responseStations"><span>Stations</span> <span id="responseStationsValue" class="setting-value">4</span></label>
+					<input id="responseStations" class="form-range" type="range" min="1" max="8" step="1" value="4" />
+				</div>
+			</div>
+			<div class="settings" role="radiogroup" aria-label="Objective">
+				<label class="setting setting-choice">
+					<input type="radio" name="responseObjective" id="responseObjectiveMean" value="0" />
+					<span>Best average</span>
 				</label>
-				<input id="responseStations" class="form-range" type="range" min="1" max="8" step="1" value="4" />
+				<label class="setting setting-choice">
+					<input type="radio" name="responseObjective" id="responseObjectiveP90" value="1" checked />
+					<span>Best 90th percentile <small>NFPA 1710</small></span>
+				</label>
+				<label class="setting setting-choice">
+					<input type="radio" name="responseObjective" id="responseObjectiveCoverage" value="2" />
+					<span>Most coverage</span>
+				</label>
 			</div>
-			<div>
-				<div class="form-label small mb-1">Objective</div>
-				<div class="form-check">
-					<input class="form-check-input" type="radio" name="responseObjective" id="responseObjectiveMean" value="0" />
-					<label class="form-check-label small" for="responseObjectiveMean">Mean response time</label>
+			<div class="settings">
+				<div class="setting">
+					<label for="responseSpeed">Average speed <small>km/h</small></label>
+					<input id="responseSpeed" class="form-control" type="number" min="5" max="120" step="1" value="40" />
 				</div>
-				<div class="form-check">
-					<input class="form-check-input" type="radio" name="responseObjective" id="responseObjectiveP90" value="1" checked />
-					<label class="form-check-label small" for="responseObjectiveP90">90th percentile (NFPA 1710)</label>
-				</div>
-				<div class="form-check">
-					<input class="form-check-input" type="radio" name="responseObjective" id="responseObjectiveCoverage" value="2" />
-					<label class="form-check-label small" for="responseObjectiveCoverage">Maximum coverage</label>
-				</div>
-			</div>
-			<div>
-				<label for="responseSpeed" class="form-label small">Average apparatus speed (km/h)</label>
-				<input id="responseSpeed" class="form-control" type="number" min="5" max="120" step="1" value="40" />
-			</div>
-			<div class="row g-2">
-				<div class="col-6">
-					<label for="responseFirstThreshold" class="form-label small">First-due (min)</label>
+				<div class="setting">
+					<label for="responseFirstThreshold">First crew within <small>minutes</small></label>
 					<input id="responseFirstThreshold" class="form-control" type="number" min="1" max="20" step="0.5" value="4" />
 				</div>
-				<div class="col-6">
-					<label for="responseSecondThreshold" class="form-label small">ALS (min)</label>
+				<div class="setting">
+					<label for="responseSecondThreshold">ALS crew within <small>minutes</small></label>
 					<input id="responseSecondThreshold" class="form-control" type="number" min="1" max="30" step="0.5" value="8" />
 				</div>
-			</div>
-			<div class="form-check">
-				<input class="form-check-input" type="checkbox" id="responseShowIsochrone" checked />
-				<label class="form-check-label small" for="responseShowIsochrone">Paint isochrone bands when a station is clicked</label>
+				<div class="setting form-check form-switch">
+					<input class="form-check-input" type="checkbox" role="switch" id="responseShowIsochrone" checked />
+					<label for="responseShowIsochrone">Drive-time bands <small>when you click a station</small></label>
+				</div>
 			</div>
 			<button id="responseOptimizeBtn" class="btn btn-accent">Optimize Stations</button>
 			<button id="responseIsochroneBtn" class="btn btn-outline-accent">Show Isochrone</button>
@@ -63,7 +63,10 @@
 				<div id="responseStationHeading" class="small text-muted theme-text-muted mb-2">Chosen stations</div>
 				<div id="responseStationList" class="result-list" role="region" aria-labelledby="responseStationHeading"></div>
 			</div>
-			<pre id="responseSummary" class="sample-json mb-0" tabindex="0" role="region" aria-label="Station optimization summary"></pre>
+			<details class="raw">
+				<summary>Raw Result</summary>
+				<pre id="responseSummary" class="sample-json" tabindex="0" role="region" aria-label="Station optimization summary"></pre>
+			</details>
 		</div>
 	</section>
 
@@ -83,7 +86,7 @@
 			<div class="sheet-body">
 				<h2>Response Times</h2>
 				<p class="caption">Calls per minute of response time. The outline is today, the bars are the optimized sites.</p>
-				<svg id="responseHistogramSvg" role="img" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet" class="w-100" style="max-width: 640px;" aria-label="Response-time histogram"></svg>
+				<svg id="responseHistogramSvg" class="graph" role="img" aria-label="Response-time histogram"></svg>
 			</div>
 		</section>
 		<p class="map-note">Size is call volume, color is response time. Click a station to paint its drive-time bands. Arrow keys pan, + and &minus; zoom.</p>
@@ -98,6 +101,7 @@
 	<script defer src="https://unpkg.com/leaflet@@1.9.4/dist/leaflet.js"
 		integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
 	<script defer src="~/js/leaflet-setup.js" asp-append-version="true"></script>
+	<script defer src="~/js/graph.js" asp-append-version="true"></script>
 	<script defer src="~/js/Response/context.js" asp-append-version="true"></script>
 	<script defer src="~/js/Response/layers.js" asp-append-version="true"></script>
 	<script defer src="~/js/Response/histogram.js" asp-append-version="true"></script>

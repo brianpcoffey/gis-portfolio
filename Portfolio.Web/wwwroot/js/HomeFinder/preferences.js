@@ -10,19 +10,6 @@
         "sliderWResale", "sliderWEnv"
     ];
 
-    const weightBarIds = {
-        sliderWAfford: "barWAfford",
-        sliderWNeighbor: "barWNeighbor",
-        sliderWSize: "barWSize",
-        sliderWAppreciation: "barWAppreciation",
-        sliderWCondition: "barWCondition",
-        sliderWCommute: "barWCommute",
-        sliderWAmenities: "barWAmenities",
-        sliderWTax: "barWTax",
-        sliderWResale: "barWResale",
-        sliderWEnv: "barWEnv"
-    };
-
     const sliders = {
         sliderMaxPrice: { label: "lblMaxPrice", key: "maxPrice", format: (v) => PortfolioFormat.money(v) },
         sliderMonthlyBudget: { label: "lblMonthlyBudget", key: "maxMonthlyBudget", format: (v) => PortfolioFormat.money(v) },
@@ -77,66 +64,20 @@
     }
 
     /**
-     * Dynamically adjusts every weight slider's `max` attribute so the user
-     * can never push the total above 100%.  The active slider (the one
-     * currently being dragged) is excluded from re-clamping so it feels
-     * responsive; instead, every *other* slider has its max reduced.
+     * Keeps the total at 100% or less: the slider being dragged stops at what the others leave.
      *
-     * @param {string|null} activeSliderId  The slider currently being dragged.
+     * @param {string|null} activeSliderId  The slider being dragged; without one, all are checked in turn.
      */
     function enforceWeightBudget(activeSliderId = null) {
-        const total = getWeightSum();
         const step = 5; // matches the HTML step attribute
 
-        for (const id of weightSliderIds) {
+        for (const id of activeSliderId ? [activeSliderId] : weightSliderIds) {
+            const over = getWeightSum() - 100;
+            if (over <= 0) return;
             const el = document.getElementById(id);
             if (!el) continue;
-
-            const currentVal = parseInt(el.value, 10);
-            // remaining = how much room exists if we took this slider to 0
-            const othersSum = total - currentVal;
-            const maxAllowed = Math.max(0, 100 - othersSum);
-
-            // Round down to nearest step so the slider thumb snaps correctly
-            const steppedMax = Math.floor(maxAllowed / step) * step;
-            el.max = steppedMax;
-
-            if (currentVal > steppedMax) {
-                el.value = steppedMax;
-                syncSliderLabel(id);
-            }
-        }
-    }
-
-    // Bar width is a percentage of 100, color-coded by severity.
-    function updateWeightBar(sliderId) {
-        const barId = weightBarIds[sliderId];
-        if (!barId) return;
-
-        const slider = document.getElementById(sliderId);
-        const bar = document.getElementById(barId);
-        if (!slider || !bar) return;
-
-        const value = parseInt(slider.value, 10);
-        const pct = Math.min(Math.max(value, 0), 100);
-
-        bar.style.width = pct + "%";
-
-        // ARIA: expose current value to screen readers
-        bar.setAttribute("aria-valuenow", pct);
-
-        if (pct >= 50) {
-            bar.setAttribute("data-weight-level", "high");
-        } else if (pct >= 30) {
-            bar.setAttribute("data-weight-level", "medium");
-        } else {
-            bar.removeAttribute("data-weight-level");
-        }
-    }
-
-    function updateAllWeightBars() {
-        for (const sliderId of weightSliderIds) {
-            updateWeightBar(sliderId);
+            el.value = Math.max(0, parseInt(el.value, 10) - Math.ceil(over / step) * step);
+            syncSliderLabel(id);
         }
     }
 
@@ -204,7 +145,6 @@
 
                 if (cfg.divisor) {
                     enforceWeightBudget(sliderId);
-                    updateWeightBar(sliderId);
                     updateWeightStatus();
                 }
             });
@@ -214,7 +154,6 @@
         }
 
         enforceWeightBudget();
-        updateAllWeightBars();
         updateWeightStatus();
     }
 
@@ -258,7 +197,6 @@
         getPreferences,
         getWeightSum,
         enforceWeightBudget,
-        updateAllWeightBars,
         updateWeightStatus,
         wireSliders,
         persistPreferences,

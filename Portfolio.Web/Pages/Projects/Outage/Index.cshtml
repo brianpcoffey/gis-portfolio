@@ -17,27 +17,27 @@
 				<div class="card spatial-card h-100">
 					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Outage Controls</h2></div>
 					<div class="card-body d-flex flex-column gap-3">
-						<div>
-							<label for="outageFeeder" class="form-label small">Feeder filter</label>
-							<select id="outageFeeder" class="form-select">
-								<option value="" selected>All feeders</option>
-								<option value="Feeder A">Feeder A</option>
-								<option value="Feeder B">Feeder B</option>
-							</select>
-						</div>
-						<div>
-							<label for="outageFault" class="form-label small">Fault location</label>
-							<select id="outageFault" class="form-select">
-								<option value="" selected>Select a conductor&hellip;</option>
-							</select>
-							<div class="form-text">Or click a line in the diagram.</div>
+						<div class="settings">
+							<div class="setting">
+								<label for="outageFeeder">Feeder</label>
+								<select id="outageFeeder" class="form-select">
+									<option value="" selected>All feeders</option>
+									<option value="Feeder A">Feeder A</option>
+									<option value="Feeder B">Feeder B</option>
+								</select>
+							</div>
+							<div class="setting">
+								<label for="outageFault">Fault</label>
+								<select id="outageFault" class="form-select">
+									<option value="" selected>Select a conductor&hellip;</option>
+								</select>
+							</div>
+							<div class="setting">
+								<label for="outageRepair">Repair time <small>minutes, for the SAIDI estimate</small></label>
+								<input id="outageRepair" class="form-control" type="number" min="0" max="1440" step="15" value="180" />
+							</div>
 						</div>
 						<button id="outagePlaceBtn" class="btn btn-accent" disabled>Place Fault</button>
-						<div>
-							<label for="outageRepair" class="form-label small">Assumed repair time (minutes)</label>
-							<input id="outageRepair" class="form-control" type="number" min="0" max="1440" step="15" value="180" />
-							<div class="form-text">An assumption, for the SAIDI estimate only.</div>
-						</div>
 						<button id="outageRestoreBtn" class="btn btn-accent" disabled>Propose Restoration</button>
 						<button id="outageClearBtn" class="btn btn-outline-accent">Clear Fault</button>
 
@@ -53,7 +53,10 @@
 							</div>
 						</div>
 
-						<pre id="outageSummary" class="sample-json mt-auto mb-0" tabindex="0" role="region" aria-label="Fault trace summary"></pre>
+						<details class="raw">
+							<summary>Raw Result</summary>
+							<pre id="outageSummary" class="sample-json" tabindex="0" role="region" aria-label="Fault trace summary"></pre>
+						</details>
 					</div>
 				</div>
 			</div>

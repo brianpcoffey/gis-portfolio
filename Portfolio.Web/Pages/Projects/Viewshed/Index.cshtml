@@ -17,38 +17,41 @@
 				<div class="card spatial-card h-100">
 					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Observer Controls</h2></div>
 					<div class="card-body d-flex flex-column gap-3">
-						<div>
-							<label for="viewshedSize" class="form-label small">Grid size (cells per side)</label>
-							<input id="viewshedSize" class="form-control" type="number" min="8" max="40" value="24" />
+						<div class="settings">
+							<div class="setting">
+								<label for="viewshedSize">Grid size <small>cells per side</small></label>
+								<input id="viewshedSize" class="form-control" type="number" min="8" max="40" value="24" />
+							</div>
+							<div class="setting">
+								<label for="viewshedTerrain">Terrain</label>
+								<select id="viewshedTerrain" class="form-select">
+									<option value="ridge" selected>Ridge and valley</option>
+									<option value="peak">Central peak</option>
+									<option value="rolling">Rolling hills</option>
+								</select>
+							</div>
 						</div>
-						<div>
-							<label for="viewshedHeight" class="form-label small d-flex justify-content-between">
-								<span>Observer height (m)</span><span id="viewshedHeightValue" class="text-accent">2</span>
-							</label>
-							<input id="viewshedHeight" class="form-range" type="range" min="0" max="60" step="1" value="2" />
-						</div>
-						<div>
-							<label for="viewshedTerrain" class="form-label small">Terrain type</label>
-							<select id="viewshedTerrain" class="form-select">
-								<option value="ridge" selected>Ridge &amp; valley</option>
-								<option value="peak">Central peak</option>
-								<option value="rolling">Rolling hills</option>
-							</select>
-						</div>
-						<div class="row g-2">
-							<div class="col-6">
-								<label for="viewshedObserverX" class="form-label small">Observer column</label>
+						<div class="settings">
+							<div class="setting setting-wide">
+								<label for="viewshedHeight"><span>Eye height <small class="d-inline">m</small></span> <span id="viewshedHeightValue" class="setting-value">2</span></label>
+								<input id="viewshedHeight" class="form-range" type="range" min="0" max="60" step="1" value="2" />
+							</div>
+							<div class="setting">
+								<label for="viewshedObserverX">Column</label>
 								<input id="viewshedObserverX" class="form-control" type="number" min="0" max="23" step="1" value="12" />
 							</div>
-							<div class="col-6">
-								<label for="viewshedObserverY" class="form-label small">Observer row</label>
+							<div class="setting">
+								<label for="viewshedObserverY">Row</label>
 								<input id="viewshedObserverY" class="form-control" type="number" min="0" max="23" step="1" value="12" />
 							</div>
 						</div>
-						<p class="text-muted theme-text-muted small mb-0">Click a cell in the grid, or set the observer column and row, then re-run.</p>
+						<p class="text-muted theme-text-muted small mb-0">Or click a cell in the grid, then compute again.</p>
 						<button id="viewshedRunBtn" class="btn btn-accent">Compute Viewshed</button>
 						<button id="viewshedRegenBtn" class="btn btn-outline-accent">Regenerate Terrain</button>
-						<pre id="viewshedSummary" class="sample-json mt-auto mb-0" tabindex="0" role="region" aria-label="Viewshed summary"></pre>
+						<details class="raw">
+							<summary>Raw Result</summary>
+							<pre id="viewshedSummary" class="sample-json" tabindex="0" role="region" aria-label="Viewshed summary"></pre>
+						</details>
 					</div>
 				</div>
 			</div>

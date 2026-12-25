@@ -6,6 +6,7 @@
     var KM_PER_LAT_DEGREE = 111.32;
     var BENCHMARK_PERIODS = [10, 25, 50, 100, 250, 500];
     var charts = window.PortfolioCharts;
+    var graph = window.PortfolioGraph;
     var fmt = window.PortfolioFormat;
     var ui = window.PortfolioUi;
 
@@ -303,90 +304,46 @@
     }
 
     function drawCurve(simulation) {
-        charts.svg.clear(curveSvg);
-
-        var left = 13, right = 97, top = 5, bottom = 48;
-        var svg = charts.svg;
-
-        svg.line(curveSvg, left, top, left, bottom, { width: 0.3 });
-        svg.line(curveSvg, left, bottom, right, bottom, { width: 0.3 });
-        svg.text(curveSvg, (left + right) / 2, 58, "Return Period (years)", { size: 2.6, anchor: "middle" });
-        svg.text(curveSvg, 1.8, (top + bottom) / 2, "Loss", { size: 2.6, anchor: "middle", rotate: -90 });
-
-        if (!simulation || !simulation.exceedanceCurve || simulation.exceedanceCurve.length < 2) {
-            svg.text(curveSvg, (left + right) / 2, (top + bottom) / 2,
-                "Run an analysis to build the curve", { size: 3, anchor: "middle" });
+        var curve = simulation && simulation.exceedanceCurve;
+        if (!curve || curve.length < 2) {
+            graph.plot(curveSvg, { height: 300, empty: "Run an analysis to see the curve" });
             charts.describe(curveSvg, "Occurrence exceedance probability curve. No analysis has been run yet.");
             return;
         }
 
-        var curve = simulation.exceedanceCurve;
+        var short = function (v) { return fmt.money(v, { compact: true }); };
         var minRp = Math.max(curve[0].returnPeriod, 1);
         var maxRp = curve[curve.length - 1].returnPeriod;
-        var maxLoss = 0;
-        curve.forEach(function (p) { if (p.loss > maxLoss) { maxLoss = p.loss; } });
-        if (maxLoss <= 0) { maxLoss = 1; }
         if (maxRp <= minRp) { maxRp = minRp * 10; }
+        var maxLoss = curve.reduce(function (most, p) { return Math.max(most, p.loss); }, 0);
+        var inRange = function (rp) { return rp >= minRp && rp <= maxRp; };
+        var hasAverage = simulation.averageAnnualLoss > 0 && simulation.averageAnnualLoss <= maxLoss;
 
-        var xFor = charts.scale.log([minRp, maxRp], [left, right]);
-        var yFor = charts.scale.linear([0, maxLoss], [bottom, top]);
-
-        // Y gridlines at quarter steps of the maximum loss.
-        var q;
-        for (q = 1; q <= 4; q++) {
-            var gy = yFor(maxLoss * q / 4);
-            svg.line(curveSvg, left, gy, right, gy, { stroke: "var(--border)", width: 0.18 });
-            svg.text(curveSvg, left - 1.2, gy + 0.9, fmt.money(maxLoss * q / 4, { compact: true }), { size: 2.2, anchor: "end" });
-        }
-
-        // X ticks at the benchmark return periods that fall inside the plotted range.
-        BENCHMARK_PERIODS.forEach(function (rp) {
-            if (rp < minRp || rp > maxRp) { return; }
-            var tx = xFor(rp);
-            svg.line(curveSvg, tx, bottom, tx, bottom + 1.1, { width: 0.25 });
-            svg.text(curveSvg, tx, bottom + 4.2, String(rp), { size: 2.3, anchor: "middle" });
+        // The two return periods carriers actually quote.
+        var quoted = simulation.returnPeriodLosses.filter(function (r) {
+            return (r.returnPeriod === 100 || r.returnPeriod === 250) && inRange(r.returnPeriod);
         });
 
-        if (simulation.averageAnnualLoss > 0 && simulation.averageAnnualLoss <= maxLoss) {
-            var aalY = yFor(simulation.averageAnnualLoss);
-            var aalLine = svg.line(curveSvg, left, aalY, right, aalY, { stroke: "var(--accent-text)", width: 0.28 });
-            aalLine.setAttribute("stroke-dasharray", "1.6 1.2");
-            svg.text(curveSvg, right, aalY - 1.2, "AAL " + fmt.money(simulation.averageAnnualLoss, { compact: true }),
-                { size: 2.2, anchor: "end", fill: "var(--accent-text)" });
-        }
-
-        var points = curve.map(function (p) {
-            return xFor(p.returnPeriod).toFixed(2) + "," + yFor(p.loss).toFixed(2);
-        }).join(" ");
-
-        curveSvg.appendChild(svg.el("polyline", {
-            points: points,
-            fill: "none",
-            stroke: "var(--chart-series)",
-            "stroke-width": "0.6",
-            "stroke-linejoin": "round"
-        }));
-
-        // Mark the two return periods carriers actually quote.
-        var quoted = [];
-        simulation.returnPeriodLosses.forEach(function (r) {
-            if (r.returnPeriod !== 100 && r.returnPeriod !== 250) { return; }
-            if (r.returnPeriod < minRp || r.returnPeriod > maxRp) { return; }
-
-            var cx = xFor(r.returnPeriod);
-            var cy = yFor(r.loss);
-            curveSvg.appendChild(svg.el("circle", {
-                cx: cx.toFixed(2), cy: cy.toFixed(2), r: "0.9", fill: "var(--status-danger-fill)"
-            }));
-
-            var label = "1-in-" + r.returnPeriod + " " + fmt.money(r.loss, { compact: true });
-            quoted.push(label);
-            svg.text(curveSvg, cx, cy - 2, label, { size: 2.2, anchor: "middle", fill: "var(--text)" });
+        graph.plot(curveSvg, {
+            height: 300,
+            x: {
+                from: minRp, to: maxRp, log: true, title: "Once in so many years",
+                ticks: BENCHMARK_PERIODS.filter(inRange).map(function (rp) { return [rp, String(rp)]; })
+            },
+            y: { to: graph.ceiling(maxLoss), format: function (v) { return short(v).replace(".0", ""); }, title: "Loss" },
+            line: { points: curve.map(function (p) { return [Math.max(p.returnPeriod, minRp), p.loss]; }), area: true },
+            rules: hasAverage ? [{ y: simulation.averageAnnualLoss, label: "Average year " + short(simulation.averageAnnualLoss) }] : [],
+            dots: quoted.map(function (r) {
+                return { x: r.returnPeriod, y: r.loss, label: r.returnPeriod + " years, " + short(r.loss), side: "end" };
+            }),
+            read: curve.map(function (p) {
+                return { x: p.returnPeriod, y: p.loss, title: "Once in " + fmt.number(p.returnPeriod) + " years", value: short(p.loss) };
+            })
         });
 
         charts.describe(curveSvg, "Occurrence exceedance probability curve, loss against return period on a log scale. " +
-            "Average annual loss " + fmt.money(simulation.averageAnnualLoss, { compact: true }) +
-            (quoted.length ? "; " + quoted.join("; ") : "") + ".");
+            "Average annual loss " + short(simulation.averageAnnualLoss) +
+            quoted.map(function (r) { return "; 1-in-" + r.returnPeriod + " " + short(r.loss); }).join("") + ".");
     }
 
     function buildCommunityTable(communities) {

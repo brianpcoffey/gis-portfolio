@@ -17,27 +17,30 @@
 				<div class="card spatial-card h-100">
 					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Clustering Controls</h2></div>
 					<div class="card-body d-flex flex-column gap-3">
-						<div>
-							<label for="clusterEpsilon" class="form-label small d-flex justify-content-between">
-								<span>Epsilon (neighborhood radius)</span><span id="clusterEpsilonValue" class="text-accent">0.08</span>
-							</label>
-							<input id="clusterEpsilon" class="form-range" type="range" min="0.02" max="0.25" step="0.01" value="0.08" />
-						</div>
-						<div>
-							<label for="clusterMinPoints" class="form-label small">Minimum points (core density)</label>
-							<input id="clusterMinPoints" class="form-control" type="number" min="2" max="20" value="4" />
-						</div>
-						<div>
-							<label for="clusterDataset" class="form-label small">Sample dataset</label>
-							<select id="clusterDataset" class="form-select">
-								<option value="blobs" selected>Three incident hotspots + scatter</option>
-								<option value="ring">Ring of activity + core</option>
-								<option value="uniform">Uniform random (few clusters)</option>
-							</select>
+						<div class="settings">
+							<div class="setting setting-wide">
+								<label for="clusterEpsilon"><span>Neighborhood radius</span> <span id="clusterEpsilonValue" class="setting-value">0.08</span></label>
+								<input id="clusterEpsilon" class="form-range" type="range" min="0.02" max="0.25" step="0.01" value="0.08" />
+							</div>
+							<div class="setting">
+								<label for="clusterMinPoints">Minimum points</label>
+								<input id="clusterMinPoints" class="form-control" type="number" min="2" max="20" value="4" />
+							</div>
+							<div class="setting">
+								<label for="clusterDataset">Points</label>
+								<select id="clusterDataset" class="form-select">
+									<option value="blobs" selected>Three hotspots</option>
+									<option value="ring">Ring and core</option>
+									<option value="uniform">Random</option>
+								</select>
+							</div>
 						</div>
 						<button id="clusterRunBtn" class="btn btn-accent">Run DBSCAN</button>
 						<button id="clusterRegenBtn" class="btn btn-outline-accent">Regenerate Points</button>
-						<pre id="clusterSummary" class="sample-json mt-auto mb-0" tabindex="0" role="region" aria-label="Hotspot clustering summary"></pre>
+						<details class="raw">
+							<summary>Raw Result</summary>
+							<pre id="clusterSummary" class="sample-json" tabindex="0" role="region" aria-label="Hotspot clustering summary"></pre>
+						</details>
 					</div>
 				</div>
 			</div>

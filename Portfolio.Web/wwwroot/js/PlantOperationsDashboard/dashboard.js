@@ -189,19 +189,16 @@ function loadDashboardStats() {
         .then(plantOpsJson)
         .then(data => {
             updateDashboardBadges(data);
-            plantOpsChartData = data;
             renderDashboardCharts(data);
             describeDashboardCharts(data);
             showToast('Dashboard loaded', 'success');
         })
         .catch(err => {
             const message = plantOpsFailure('Failed to load dashboard data', err);
-            plantOpsChartData = null;
             ['#plantOpsRevenueChart', '#plantOpsOrdersChart', '#plantOpsInventoryChart'].forEach(sel => {
-                // role="img" prunes its children from the accessibility tree, so the container stops being
-                // an image while it shows the error. The three cards show the failure as plain text and
-                // the danger toast below (role="alert") is the one announcement, not four.
-                $(sel).empty().removeAttr('role aria-label').append($('<div class="text-danger small"></div>').text(message));
+                // The three cards show the failure as plain text and the danger toast below (role="alert")
+                // is the one announcement, not four.
+                $(sel).empty().append($('<div class="text-danger small"></div>').text(message));
             });
             showToast(plantOpsFailure('Failed to load dashboard', err), 'danger');
         })
@@ -213,12 +210,12 @@ function loadDashboardStats() {
 }
 
 // One-sentence text equivalents of the three charts. PortfolioCharts.describe adds a visually hidden
-// paragraph after each chart and points the chart's aria-describedby at it (the charts are role="img").
+// paragraph after each chart and points the chart's aria-describedby at it.
 // Called once all three charts have rendered, so a failed render never leaves a stale description.
 function describeDashboardCharts(data) {
     const money = v => PortfolioFormat.money(v, { compact: true });
     const plural = (n, word) => `${PortfolioFormat.number(n)} ${word}${n === 1 ? '' : 's'}`;
-    const describe = (id, sentence) => PortfolioCharts.describe(document.getElementById(id), sentence);
+    const describe = (id, sentence) => PortfolioCharts.describe(document.querySelector(`#${id} svg`), sentence);
 
     // "<subject>, <total> in total: 5 Open, 4 Shipped." (at most eight entries, then "and N more")
     const describeCounts = (id, subject, emptyText, rows, labelKey) => {
@@ -252,217 +249,31 @@ function updateDashboardBadges(data) {
     $('#badgeLowStock').text(`${data.lowStockAlerts ?? 0} Low Stock`);
 }
 
-// The charts are drawn at the width their cards have now (outer width, in SVG units) and sized by their
-// viewBox: .plant-ops-chart svg (plantoperationsdashboard.css) makes each fill its card, so it scales down
-// with the window and never overflows it, and redrawPlantOpsCharts draws them again at the new width once a
-// resize has settled, which keeps the text at its real size. The three cards are equally wide (col-lg-4,
-// stacked at the same width below lg), so the width is measured once per draw, on the first card.
-const PLANT_OPS_CHART_HEIGHT = 320;
-const PLANT_OPS_CHART_MIN_WIDTH = 200;
-let plantOpsChartDrawnWidth = 0;
-function plantOpsChartWidth() {
-    const card = document.getElementById('plantOpsRevenueChart');
-    return card ? Math.max(card.clientWidth, PLANT_OPS_CHART_MIN_WIDTH) : 0;
-}
-function plantOpsChartFrame(container, outerWidth) {
-    const margin = { top: 24, right: 24, bottom: 40, left: 60 };
-    const svg = container.append('svg')
-        .attr('viewBox', `0 0 ${outerWidth} ${PLANT_OPS_CHART_HEIGHT}`)
-        .append('g')
-        .attr('transform', `translate(${margin.left},${margin.top})`);
-    return {
-        svg,
-        margin,
-        width: outerWidth - margin.left - margin.right,
-        height: PLANT_OPS_CHART_HEIGHT - margin.top - margin.bottom
-    };
-}
-
-// What the charts were last drawn from, so a resize can draw them again. Null until the data has loaded,
-// and again after a failed load (the cards then show the error and there is nothing to draw).
-let plantOpsChartData = null;
+// The three graphs (graph.js draws them, and again when their width changes).
 function renderDashboardCharts(data) {
-    const outerWidth = plantOpsChartWidth();
-    plantOpsChartDrawnWidth = outerWidth;
-    renderRevenueChart(data.revenueByMonth || [], outerWidth);
-    renderOrdersChart(data.ordersByStatus || [], outerWidth);
-    renderInventoryChart(data.inventoryByCategory || [], outerWidth);
+    const whole = v => PortfolioFormat.number(v);
+    renderPlantOpsChart('plantOpsRevenueChart', 'No revenue data.', (data.revenueByMonth || []).map(d => [d.month, d.revenue]),
+        v => PortfolioFormat.money(v, { compact: v >= 1000 }), v => (v >= 1000 ? `$${PortfolioFormat.number(v / 1000)}K` : `$${v}`));
+    renderPlantOpsChart('plantOpsOrdersChart', 'No order status data.',
+        (data.ordersByStatus || []).map(d => [d.status === 'InProduction' ? 'In work' : d.status, d.count]), whole, whole);
+    renderPlantOpsChart('plantOpsInventoryChart', 'No inventory data.',
+        (data.inventoryByCategory || []).map(d => [d.category, d.count]), whole, whole);
 }
 
-// Draws the charts again at the width their cards have now. Waits until the resizing has settled, and does
-// nothing when only the height changed (the address bar of a phone browser sliding away fires resize too).
-let plantOpsResizeTimer = null;
-function redrawPlantOpsCharts() {
-    clearTimeout(plantOpsResizeTimer);
-    plantOpsResizeTimer = setTimeout(() => {
-        const width = plantOpsChartWidth();
-        if (!plantOpsChartData || width === 0 || width === plantOpsChartDrawnWidth) return;
-        renderDashboardCharts(plantOpsChartData);
-    }, 150);
-}
-window.addEventListener('resize', redrawPlantOpsCharts);
-
-function renderRevenueChart(revenueByMonth, outerWidth) {
-    const container = d3.select('#plantOpsRevenueChart');
-    container.selectAll('*:not(.plant-ops-spinner)').remove();
-    if (!revenueByMonth.length) {
-        container.append('div').attr('class', 'text-muted small').text('No revenue data.');
+function renderPlantOpsChart(id, emptyText, rows, format, tick) {
+    const svg = document.querySelector(`#${id} svg`);
+    if (!rows.length) {
+        PortfolioGraph.plot(svg, { height: 240, empty: emptyText });
         return;
     }
-    const { svg, width, height, margin } = plantOpsChartFrame(container, outerWidth);
-
-    const months = revenueByMonth.map(d => d.month);
-    const values = revenueByMonth.map(d => d.revenue);
-    const x = d3.scaleBand().domain(months).range([0, width]).padding(0.2);
-    const y = d3.scaleLinear().domain([0, d3.max(values) * 1.1]).range([height, 0]);
-
-    svg.append('g')
-        .attr('transform', `translate(0,${height})`)
-        .call(d3.axisBottom(x))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.append('g')
-        .call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('$,.0f')))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.selectAll('.bar')
-        .data(revenueByMonth)
-        .enter()
-        .append('rect')
-        .attr('class', 'bar')
-        .attr('x', d => x(d.month))
-        .attr('y', d => y(d.revenue))
-        .attr('width', x.bandwidth())
-        .attr('height', d => height - y(d.revenue))
-        .attr('fill', 'var(--accent)');
-
-    svg.append('text')
-        .attr('x', width / 2)
-        .attr('y', height + margin.bottom - 5)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Month');
-    svg.append('text')
-        .attr('transform', 'rotate(-90)')
-        .attr('y', -margin.left + 16)
-        .attr('x', -height / 2)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Revenue');
-}
-
-function renderOrdersChart(ordersByStatus, outerWidth) {
-    const container = d3.select('#plantOpsOrdersChart');
-    container.selectAll('*:not(.plant-ops-spinner)').remove();
-    if (!ordersByStatus.length) {
-        container.append('div').attr('class', 'text-muted small').text('No order status data.');
-        return;
-    }
-    const { svg, width, height, margin } = plantOpsChartFrame(container, outerWidth);
-
-    const statuses = ordersByStatus.map(d => d.status);
-    const counts = ordersByStatus.map(d => d.count);
-    const x = d3.scaleBand().domain(statuses).range([0, width]).padding(0.2);
-    const y = d3.scaleLinear().domain([0, d3.max(counts) * 1.1]).range([height, 0]);
-
-    svg.append('g')
-        .attr('transform', `translate(0,${height})`)
-        .call(d3.axisBottom(x))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.append('g')
-        .call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('d')))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.selectAll('.bar')
-        .data(ordersByStatus)
-        .enter()
-        .append('rect')
-        .attr('class', 'bar')
-        .attr('x', d => x(d.status))
-        .attr('y', d => y(d.count))
-        .attr('width', x.bandwidth())
-        .attr('height', d => height - y(d.count))
-        .attr('fill', 'var(--accent)');
-
-    svg.append('text')
-        .attr('x', width / 2)
-        .attr('y', height + margin.bottom - 5)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Order Status');
-    svg.append('text')
-        .attr('transform', 'rotate(-90)')
-        .attr('y', -margin.left + 16)
-        .attr('x', -height / 2)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Count');
-}
-
-function renderInventoryChart(inventoryByCategory, outerWidth) {
-    const container = d3.select('#plantOpsInventoryChart');
-    container.selectAll('*:not(.plant-ops-spinner)').remove();
-    if (!inventoryByCategory.length) {
-        container.append('div').attr('class', 'text-muted small').text('No inventory data.');
-        return;
-    }
-    const { svg, width, height, margin } = plantOpsChartFrame(container, outerWidth);
-
-    const categories = inventoryByCategory.map(d => d.category);
-    const counts = inventoryByCategory.map(d => d.count);
-    const x = d3.scaleBand().domain(categories).range([0, width]).padding(0.2);
-    const y = d3.scaleLinear().domain([0, d3.max(counts) * 1.1]).range([height, 0]);
-
-    svg.append('g')
-        .attr('transform', `translate(0,${height})`)
-        .call(d3.axisBottom(x))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.append('g')
-        .call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('d')))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.selectAll('.bar')
-        .data(inventoryByCategory)
-        .enter()
-        .append('rect')
-        .attr('class', 'bar')
-        .attr('x', d => x(d.category))
-        .attr('y', d => y(d.count))
-        .attr('width', x.bandwidth())
-        .attr('height', d => height - y(d.count))
-        .attr('fill', 'var(--accent)');
-
-    svg.append('text')
-        .attr('x', width / 2)
-        .attr('y', height + margin.bottom - 5)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Category');
-    svg.append('text')
-        .attr('transform', 'rotate(-90)')
-        .attr('y', -margin.left + 16)
-        .attr('x', -height / 2)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Count');
+    const { bars, ticks, read } = PortfolioGraph.bands(rows.map(r => r[0]), rows.map(r => r[1]), format);
+    const most = Math.max(...rows.map(r => r[1]));
+    const to = PortfolioGraph.ceiling(most);
+    PortfolioGraph.plot(svg, {
+        height: 240,
+        x: { from: 0, to: rows.length, ticks },
+        y: { to, ticks: PortfolioCharts.ticks(0, to, 4).filter(v => most >= 10 || Number.isInteger(v)), format: tick },
+        bars,
+        read
+    });
 }

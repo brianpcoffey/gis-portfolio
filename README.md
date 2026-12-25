@@ -669,7 +669,7 @@ Last-mile dispatch planning as an actual optimization problem rather than a shor
 | Layer | Technology |
 |---|---|
 | Backend | ASP.NET Core 10, C# 14 |
-| Frontend | Bootstrap 5, Font Awesome, Vanilla JavaScript, DataTables, D3.js |
+| Frontend | Bootstrap 5, Font Awesome, Vanilla JavaScript, DataTables |
 | Razor Pages | ASP.NET Core Razor Pages |
 | Database | PostgreSQL via Npgsql + EF Core |
 | ORM | Entity Framework Core (code-first, fluent mappings, migrations) |

@@ -136,71 +136,354 @@
     cursor: progress;
 }
 
-/* ---- Segmented controls: Bootstrap's button groups and tabs ---- */
+/* ---- Segments: one choice of two to four, side by side. The white pill slides to the chosen one.
+   Markup: <div class="segments" role="radiogroup"><label><input type="radio"><span>..</span></label> ..</div>;
+   Bootstrap's tabs and a .segments of buttons (.active) look and move the same. ---- */
 
-.btn-group,
+.segments,
 .nav-tabs {
+    --n: 2;
+    --at: 0;
+    --segment: #ffffff;
+    position: relative;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
     gap: 0;
+    max-width: 100%;
+    margin: 0;
     padding: 3px;
     border: 0;
     border-radius: 99px;
-    background: var(--surface-2);
+    background: var(--well);
+    list-style: none;
 }
 
-.btn-group > .btn,
-.btn-group > .btn-group > .btn {
-    --bs-btn-color: var(--text);
-    --bs-btn-bg: transparent;
-    --bs-btn-hover-color: var(--text);
-    --bs-btn-hover-bg: transparent;
-    --bs-btn-active-color: var(--text);
-    --bs-btn-active-bg: var(--segment);
-    --bs-btn-disabled-bg: transparent;
-    --bs-btn-disabled-color: var(--text);
-    --segment: #ffffff;
+.nav-tabs {
+    width: fit-content;
+}
+
+.dark-mode :is(.segments, .nav-tabs) {
+    --segment: #5a5f67;
+}
+
+:is(.segments, .nav-tabs):has(> :nth-child(3)) { --n: 3; }
+:is(.segments, .nav-tabs):has(> :nth-child(4)) { --n: 4; }
+:is(.segments, .nav-tabs):has(> :nth-child(2):is(.active, [aria-pressed="true"], :has(:checked, .active))) { --at: 1; }
+:is(.segments, .nav-tabs):has(> :nth-child(3):is(.active, [aria-pressed="true"], :has(:checked, .active))) { --at: 2; }
+:is(.segments, .nav-tabs):has(> :nth-child(4):is(.active, [aria-pressed="true"], :has(:checked, .active))) { --at: 3; }
+
+:is(.segments, .nav-tabs)::before {
+    content: "";
+    position: absolute;
+    inset: 3px auto 3px 3px;
+    width: calc((100% - 6px) / var(--n));
+    border-radius: 99px;
+    background: var(--segment);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 2px 8px rgba(0, 0, 0, 0.14);
+    translate: calc(var(--at) * 100%);
+    transition: translate 0.5s var(--snappy), scale 0.4s var(--bouncy);
+}
+
+:is(.segments, .nav-tabs):active::before {
+    scale: 1.04 1.1;
+}
+
+.segments > label {
+    position: relative;
+    margin: 0;
+    cursor: pointer;
+}
+
+.segments input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.segments span,
+.segments > .btn,
+.nav-tabs .nav-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: 100%;
     min-height: 34px;
+    margin: 0;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 99px;
+    background: transparent;
+    color: var(--text);
+    font-size: 0.95rem;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: none;
+}
+
+.segments input:focus-visible + span {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+}
+
+.segments > .btn:is(.active, :active, :hover),
+.nav-tabs .nav-link:is(.active, :hover) {
+    border: 0;
+    background: transparent;
+    color: var(--text);
+}
+
+@media (max-width: 420px) {
+    .segments span,
+    .segments > .btn,
+    .nav-tabs .nav-link {
+        padding: 0 10px;
+        font-size: 0.9rem;
+    }
+}
+
+/* Buttons that belong together, without a chosen one. */
+.btn-group {
+    gap: 4px;
+}
+
+.btn-group > .btn {
     margin: 0 !important;
     border-radius: 99px !important;
 }
 
-.dark-mode .btn-group > .btn,
-.dark-mode .nav-tabs {
-    --segment: #4a4f56;
-}
+/* ---- Rows of settings, as on a phone: the name on the left, its value or control on the right ----
 
-.btn-group > .btn.active,
-.btn-group > .btn-check:checked + .btn,
-.nav-tabs .nav-link.active {
-    background: var(--segment);
-    color: var(--text);
-    font-weight: 700;
-    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.16);
-}
+   <div class="settings">
+     <div class="setting"><label for="a">Name</label><select id="a"> or <input type="number" id="a"></div>
+     <div class="setting setting-wide"><label for="b"><span>Name</span> <span class="setting-value">3</span></label><input type="range" id="b"></div>
+     <label class="setting setting-choice"><input type="radio"><span>Name</span></label>
+   </div>
+   controls.js adds the round buttons to the numbers and the filled part to the sliders. */
 
-.nav-tabs {
-    --segment: #ffffff;
-    width: fit-content;
-    max-width: 100%;
-}
-
-.nav-tabs .nav-link {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-height: 38px;
+.settings {
     margin: 0;
-    padding: 0 1.1rem;
+    padding: 0 16px;
+    border: 0;
+    border-radius: 20px;
+    background: var(--well);
+}
+
+.settings + .settings {
+    margin-top: 14px;
+}
+
+.setting {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 12px;
+    min-height: 52px;
+    margin: 0;
+    padding: 7px 0;
+    color: var(--text);
+}
+
+.setting + .setting::before {
+    content: "";
+    position: absolute;
+    inset: 0 -16px auto 0;
+    height: 1px;
+    background: var(--border);
+}
+
+.settings {
+    overflow: hidden;
+}
+
+.setting label,
+.setting-name {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.setting small {
+    display: block;
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 400;
+}
+
+.setting-wide {
+    flex-wrap: wrap;
+    padding: 12px 0 10px;
+}
+
+.setting-wide > label {
+    display: flex;
+    flex: 1 0 100%;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.setting-wide > :is(.segments, .form-control, .form-range) {
+    flex: 1 0 100%;
+}
+
+.setting-value {
+    flex: none;
+    color: var(--text-muted);
+    font-variant-numeric: tabular-nums;
+}
+
+/* One of several: a check mark at the end of the chosen row. */
+.setting-choice {
+    cursor: pointer;
+    font-weight: 500;
+    line-height: 1.25;
+}
+
+.setting-choice input {
+    position: absolute;
+    opacity: 0;
+}
+
+.setting-choice > span {
+    flex: 1;
+}
+
+.setting-choice::after {
+    content: "";
+    flex: none;
+    width: 18px;
+    height: 18px;
+    background: var(--accent-text);
+    mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M4.5 13l5 5L19.5 6.5'/%3e%3c/svg%3e") center / contain no-repeat;
+    opacity: 0;
+    scale: 0.4;
+    transition: opacity 0.2s, scale 0.45s var(--bouncy);
+}
+
+.setting-choice:has(:checked)::after {
+    opacity: 1;
+    scale: 1;
+}
+
+.setting-choice:has(:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -3px;
+    border-radius: 12px;
+}
+
+/* A number: the value, then a pill with minus and plus. */
+.stepper {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+}
+
+.setting .stepper .form-control {
+    width: calc(var(--digits, 4) * 1ch + 14px);
+    min-height: 36px;
+    padding: 0 4px;
+    border: 0;
+    border-radius: 9px;
+    background: transparent;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.setting .stepper .form-control::-webkit-inner-spin-button,
+.setting .stepper .form-control::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+}
+
+.setting .stepper .form-control:hover,
+.setting .stepper .form-control:focus {
+    background: var(--surface);
+}
+
+.stepper__buttons {
+    display: flex;
+    border-radius: 99px;
+    background: var(--well);
+    transition: scale 0.4s var(--bouncy);
+}
+
+.stepper__buttons:active {
+    scale: 1.06;
+}
+
+.stepper__buttons button {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 34px;
+    padding: 0;
     border: 0;
     border-radius: 99px;
+    background: transparent;
     color: var(--text);
-    font-weight: 600;
+    touch-action: manipulation;
+    -webkit-user-select: none;
+    user-select: none;
 }
 
-@media (max-width: 420px) {
-    .nav-tabs .nav-link {
-        padding: 0 0.7rem;
-        font-size: 0.92rem;
-    }
+.stepper__buttons button:active {
+    background: var(--well);
+}
+
+.stepper__buttons button:disabled {
+    opacity: 0.35;
+}
+
+.stepper__buttons button + button::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    width: 1px;
+    height: 18px;
+    background: var(--input-border);
+    opacity: 0.5;
+}
+
+.stepper__buttons .i {
+    width: 16px;
+    height: 16px;
+    stroke-width: 2.6;
+}
+
+/* A menu in a row: the chosen name in gray, with the two small arrows. */
+.setting .form-select {
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    max-width: 66%;
+    min-height: 38px;
+    margin-right: -6px;
+    padding: 0 24px 0 6px;
+    border: 0;
+    border-radius: 10px;
+    background-color: transparent;
+    background-position: right 4px center;
+    color: var(--text-muted);
+    text-align: right;
+    text-align-last: right;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+    field-sizing: content;
 }
 
 /* ---- Fields. Their edge is --input-border (>=3:1, 1.4.11); the quiet --border (1.2:1) is for dividers. ---- */
@@ -218,7 +501,7 @@
     border-radius: 12px;
     background-color: var(--surface);
     color: var(--text);
-    transition: border-color 0.2s;
+    transition: border-color 0.2s, background-color 0.2s;
 }
 
 .form-control-sm,
@@ -261,14 +544,174 @@
     color: var(--text-muted);
 }
 
-/* The browser's own slider, in the accent color: on Apple devices that is the system's. */
+.form-select,
+.dark-mode .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236e757c' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M7 9.5L12 4.5l5 5M7 14.5l5 5 5-5'/%3e%3c/svg%3e");
+}
+
+.dark-mode .form-select {
+    --bs-form-select-bg-img: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a4aab2' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M7 9.5L12 4.5l5 5M7 14.5l5 5 5-5'/%3e%3c/svg%3e");
+}
+
+/* Where the browser lets a page style the open menu (Chrome does), it is a menu like the site's own.
+   Elsewhere the system's menu opens, which on Apple devices is the real one. */
+@supports (appearance: base-select) {
+    select.form-select,
+    select.form-select::picker(select) {
+        appearance: base-select;
+    }
+
+    select.form-select {
+        display: inline-flex;
+        align-items: center;
+    }
+
+    select.form-select::picker-icon {
+        display: none;
+    }
+
+    select.form-select::picker(select) {
+        min-width: 180px;
+        margin: 6px 0;
+        padding: 6px;
+        border: 0;
+        border-radius: 18px;
+        background: var(--surface);
+        color: var(--text);
+        box-shadow: 0 0 0 0.5px var(--border), 0 14px 44px rgba(0, 0, 0, 0.22);
+        text-align: left;
+        text-align-last: left;
+        opacity: 0;
+        scale: 0.94;
+        transform-origin: top;
+        transition: opacity 0.2s, scale 0.4s var(--snappy), overlay 0.2s allow-discrete, display 0.2s allow-discrete;
+    }
+
+    select.form-select:open::picker(select) {
+        opacity: 1;
+        scale: 1;
+    }
+
+    @starting-style {
+        select.form-select:open::picker(select) {
+            opacity: 0;
+            scale: 0.94;
+        }
+    }
+
+    select.form-select option {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-height: 40px;
+        padding: 4px 16px 4px 10px;
+        border-radius: 12px;
+        background: transparent;
+        color: var(--text);
+        font-weight: 500;
+    }
+
+    select.form-select option:is(:hover, :focus-visible) {
+        outline: 0;
+        background: var(--accent-on-fill);
+        color: #fff;
+    }
+
+    select.form-select option::checkmark {
+        content: "";
+        flex: none;
+        width: 16px;
+        height: 16px;
+        background: currentColor;
+        mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M4.5 13l5 5L19.5 6.5'/%3e%3c/svg%3e") center / contain no-repeat;
+    }
+}
+
+/* ---- Slider: a thin filled line and a white pill, which turns to glass while it is held.
+   controls.js sets --at (0 to 1), and --steps on a slider with few steps, which gets a dot for each. ---- */
+
 .form-range {
-    -webkit-appearance: auto;
-    appearance: auto;
-    height: 28px;
-    accent-color: var(--accent-on-fill);
+    --thumb: 36px;
+    --edge: calc(var(--at, 0) * (100% - var(--thumb)) + var(--thumb) / 2);
+    --line: linear-gradient(to right, var(--accent-on-fill) var(--edge), var(--track) var(--edge));
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 32px;
+    margin: 0;
+    padding: 0;
+    border-radius: 99px;
+    background: transparent;
     cursor: pointer;
 }
+
+.form-range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--line);
+}
+
+.form-range::-moz-range-track {
+    height: 6px;
+    border-radius: 99px;
+    background: var(--line);
+}
+
+.form-range::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: var(--thumb);
+    height: 24px;
+    margin-top: -9px;
+    border: 0;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 2px 10px rgba(0, 0, 0, 0.2);
+    transition: scale 0.45s var(--bouncy), background-color 0.2s, box-shadow 0.2s;
+}
+
+.form-range::-moz-range-thumb {
+    width: var(--thumb);
+    height: 24px;
+    border: 0;
+    border-radius: 99px;
+    background: #fff;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08), 0 2px 10px rgba(0, 0, 0, 0.2);
+    transition: scale 0.45s var(--bouncy), background-color 0.2s, box-shadow 0.2s;
+}
+
+.form-range:active::-webkit-slider-thumb {
+    background: rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), inset 0 0 8px rgba(255, 255, 255, 0.6), 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.24);
+    scale: 1.3;
+}
+
+.form-range:active::-moz-range-thumb {
+    background: rgba(255, 255, 255, 0.35);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.8), inset 0 0 8px rgba(255, 255, 255, 0.6), 0 0 0 0.5px rgba(0, 0, 0, 0.12), 0 6px 18px rgba(0, 0, 0, 0.24);
+    scale: 1.3;
+}
+
+.form-range:disabled {
+    opacity: 0.4;
+    cursor: default;
+}
+
+/* The tile repeats from the middle: with an even number of steps a dot lies in the middle, with an odd number on both edges. */
+.form-range[data-steps] {
+    --step: calc((100% - var(--thumb)) / var(--steps));
+    height: 40px;
+    padding-bottom: 8px;
+    background: radial-gradient(circle at 50% 50%, var(--input-border) 1.6px, transparent 2.1px) 50% 100% / var(--step) 8px repeat-x;
+}
+
+.form-range[data-steps="odd"] {
+    background-image:
+        radial-gradient(circle at 0 50%, var(--input-border) 1.6px, transparent 2.1px),
+        radial-gradient(circle at 100% 50%, var(--input-border) 1.6px, transparent 2.1px);
+}
+
+/* ---- Switch and check box ---- */
 
 .form-check-input {
     border-color: var(--input-border);
@@ -289,21 +732,84 @@
     padding-left: 0;
 }
 
-.form-switch .form-check-input {
-    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3.3' fill='%23fff'/%3e%3c/svg%3e");
+.setting.form-switch {
+    flex-direction: row-reverse;
+    min-height: 52px;
+    padding: 7px 0;
+}
+
+.form-switch .form-check-input,
+.form-switch .form-check-input:focus {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 24'%3e%3crect width='38' height='24' rx='12' fill='%23fff'/%3e%3c/svg%3e");
+    float: none;
     flex: none;
-    width: 3rem;
-    height: 1.8rem;
+    width: 62px;
+    height: 28px;
     margin: 0;
     border: 0;
+    border-radius: 99px;
     background-color: var(--input-border);
     background-image: var(--bs-form-switch-bg);
-    transition: background-position 0.5s var(--snappy), background-color 0.25s;
+    background-position: 2px center;
+    background-size: 38px 24px;
+    box-shadow: none;
+    transition: background-position 0.45s var(--snappy), background-color 0.25s, background-size 0.3s var(--snappy);
 }
 
 .form-switch .form-check-input:checked {
-    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3.3' fill='%23fff'/%3e%3c/svg%3e");
     background-color: var(--accent-on-fill);
+    background-position: calc(100% - 2px) center;
+}
+
+.form-switch .form-check-input:active {
+    filter: none;
+    background-size: 43px 24px;
+}
+
+/* ---- What the server sent, for those who want to see it ---- */
+
+.raw {
+    border-radius: 20px;
+    background: var(--well);
+}
+
+.raw:has(> pre:empty) {
+    display: none;
+}
+
+.raw summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 48px;
+    padding: 0 16px;
+    border-radius: 20px;
+    font-weight: 500;
+    list-style: none;
+    cursor: pointer;
+}
+
+.raw summary::-webkit-details-marker {
+    display: none;
+}
+
+.raw summary::after {
+    content: "";
+    width: 14px;
+    height: 14px;
+    background: var(--text-muted);
+    mask: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpath d='M8.5 4.5L16 12l-7.5 7.5'/%3e%3c/svg%3e") center / contain no-repeat;
+    transition: rotate 0.4s var(--snappy);
+}
+
+.raw[open] summary::after {
+    rotate: 90deg;
+}
+
+.raw > pre {
+    margin: 0;
+    padding-top: 0 !important;
+    background: transparent !important;
 }
 
 /* ---- Dialogs: a card in the middle, a sheet from the bottom on a phone ---- */

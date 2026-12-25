@@ -5,6 +5,7 @@
 }
 
 @section Styles {
+	<link rel="stylesheet" href="~/css/graph.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/spatialcompute.css" asp-append-version="true" />
 }
@@ -17,26 +18,26 @@
 				<div class="card spatial-card h-100">
 					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Analysis Controls</h2></div>
 					<div class="card-body d-flex flex-column gap-3">
-						<div>
-							<label for="catRadius" class="form-label small">Ring radius (km)</label>
-							<input id="catRadius" class="form-control" type="number" min="1" max="50" step="1" value="3" />
-						</div>
-						<div>
-							<label for="catLimit" class="form-label small">Concentration limit ($M)</label>
-							<input id="catLimit" class="form-control" type="number" min="1" max="1000" step="5" value="200" />
-						</div>
-						<div>
-							<label for="catAlpha" class="form-label small">
-								Vulnerability &alpha; <span id="catAlphaValue" class="text-accent fw-semibold">3.0</span>
-							</label>
-							<input id="catAlpha" class="form-range" type="range" min="0.5" max="8" step="0.1" value="3" />
-						</div>
-						<div>
-							<label for="catCatalog" class="form-label small">Event catalog size</label>
-							<select id="catCatalog" class="form-select">
-								<option value="1000">1,000 events</option>
-								<option value="5000" selected>5,000 events</option>
-							</select>
+						<div class="settings">
+							<div class="setting">
+								<label for="catRadius">Ring radius <small>km</small></label>
+								<input id="catRadius" class="form-control" type="number" min="1" max="50" step="1" value="3" />
+							</div>
+							<div class="setting">
+								<label for="catLimit">Limit per ring <small>million dollars</small></label>
+								<input id="catLimit" class="form-control" type="number" min="1" max="1000" step="5" value="200" />
+							</div>
+							<div class="setting setting-wide">
+								<label for="catAlpha"><span>Vulnerability &alpha;</span> <span id="catAlphaValue" class="setting-value">3.0</span></label>
+								<input id="catAlpha" class="form-range" type="range" min="0.5" max="8" step="0.1" value="3" />
+							</div>
+							<div class="setting">
+								<label for="catCatalog">Simulation</label>
+								<select id="catCatalog" class="form-select">
+									<option value="1000">1,000 events</option>
+									<option value="5000" selected>5,000 events</option>
+								</select>
+							</div>
 						</div>
 						<button id="catRunBtn" class="btn btn-accent">Run Analysis</button>
 						<button id="catReloadBtn" class="btn btn-outline-accent">Reload Book</button>
@@ -44,7 +45,10 @@
 							<div class="small text-muted theme-text-muted mb-2">Exposure by community</div>
 							<div id="catCommunityTable"></div>
 						</div>
-						<pre id="catSummary" class="sample-json mt-auto mb-0" tabindex="0" role="region" aria-label="Portfolio risk summary"></pre>
+						<details class="raw">
+							<summary>Raw Result</summary>
+							<pre id="catSummary" class="sample-json" tabindex="0" role="region" aria-label="Portfolio risk summary"></pre>
+						</details>
 					</div>
 				</div>
 			</div>
@@ -65,9 +69,7 @@
 						</div>
 
 						<p class="caption"><strong>Risk Curve</strong> Loss against return period, on a log scale.</p>
-						<div class="spatial-map-panel d-flex align-items-center justify-content-center p-3">
-							<svg id="catCurveSvg" role="img" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet" class="w-100" style="max-width: 620px;" aria-label="Occurrence exceedance probability curve"></svg>
-						</div>
+						<svg id="catCurveSvg" class="graph" role="img" aria-label="Occurrence exceedance probability curve"></svg>
 					</div>
 				</div>
 			</div>
@@ -76,5 +78,6 @@
 </div>
 
 @section Scripts {
+	<script defer src="~/js/graph.js" asp-append-version="true"></script>
 	<script defer src="~/js/CatRisk/app.js" asp-append-version="true"></script>
 }

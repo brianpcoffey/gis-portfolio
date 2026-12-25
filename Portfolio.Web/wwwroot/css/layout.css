@@ -128,6 +128,11 @@ main .container-fluid {
     translate: 0 0;
 }
 
+/* Over a scene its letters would be hard to read. */
+.on-scene .bar-title {
+    opacity: 0;
+}
+
 .bar-tools {
     display: flex;
     gap: 8px;

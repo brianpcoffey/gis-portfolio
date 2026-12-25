@@ -5,6 +5,7 @@
 }
 
 @section Styles {
+	<link rel="stylesheet" href="~/css/graph.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/addressstandardization.css" asp-append-version="true" />
 }
@@ -156,9 +157,7 @@
 								<small class="theme-text-muted text-uppercase fw-semibold as-caps">Parse Confidence</small>
 								<small id="asConfidenceLabel" class="fw-semibold"></small>
 							</div>
-							<div class="as-confidence-chart-container mb-1">
-								<div id="confidence-chart"></div>
-							</div>
+							<div id="confidence-chart" class="meter mb-1" role="img" aria-label="Parse confidence 0%"></div>
 
 						</div>
 					</div>
@@ -212,8 +211,7 @@
 									<small class="theme-text-muted text-uppercase fw-semibold as-caps">Recent Scores</small>
 								</div>
 								<div class="as-sparkline-container">
-									<div id="as-sparkline"></div>
-									<div id="as-sparkline-tooltip" class="as-sparkline-tooltip" role="tooltip"></div>
+									<svg id="as-sparkline" class="graph" role="img" aria-label="Recent validation scores"></svg>
 								</div>
 							</div>
 
@@ -228,6 +226,6 @@
 
 @section Scripts {
 	<script defer src="~/lib/jquery/jquery-3.7.1.min.js"></script>
-	<script defer src="~/lib/d3/d3.min.js"></script>
+	<script defer src="~/js/graph.js" asp-append-version="true"></script>
 	<script defer src="~/js/AddressStandardization/app.js" asp-append-version="true"></script>
 }

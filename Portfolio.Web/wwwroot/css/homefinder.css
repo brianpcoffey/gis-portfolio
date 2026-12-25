@@ -35,35 +35,6 @@
     stroke: var(--status-danger-fill);
 }
 
-.weight-bar-container {
-    height: 4px;
-    background: var(--border);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 2px;
-}
-
-.weight-bar-fill {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 3px;
-    transition: width 0.3s ease, background-color 0.3s ease;
-}
-
-.weight-bar-fill[data-weight-level="medium"] {
-    background: var(--status-warning-fill);
-}
-
-.weight-bar-fill[data-weight-level="high"] {
-    background: var(--status-danger-fill);
-}
-
-/* Slider max-clamped visual hint — dims the slider when at 0 max */
-input.weight-slider[max="0"] {
-    opacity: 0.35;
-    pointer-events: none;
-}
-
 .score-bar-container {
     height: 4px;
     background: var(--border);

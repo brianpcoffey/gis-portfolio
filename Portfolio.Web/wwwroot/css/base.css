@@ -29,6 +29,8 @@
     --accent-on-fill-h: #185a42;
     --accent-on-fill-rgb: 31, 111, 82;
     --accent-text: #1f6f52;
+    --well: rgba(20, 23, 26, 0.055); /* rows and tracks set into a card or a glass sheet */
+    --track: rgba(20, 23, 26, 0.16);
     --accent-soft: #ddefe4;
 
     /* The neutral button, as on the apps site. */
@@ -88,6 +90,8 @@
     --chart-7: #a16207;
     --chart-8: #4f46e5;
     --chart-series: #2c5282;
+    --graph: #2563eb;            /* a graph with one series (graph.css) */
+    --graph-card: #e9ebee;
 
     /* Marks drawn over basemap tiles (Leaflet / Esri). The tiles stay light in both
        themes, so these are declared here only and never redefined in body.dark-mode:
@@ -135,6 +139,8 @@ body.dark-mode {
        the darker green so their white label stays legible. */
     --accent-on-fill: #23795a;
     --accent-text: #6fd0a5;
+    --well: rgba(255, 255, 255, 0.075);
+    --track: rgba(255, 255, 255, 0.22);
     --accent-soft: #17332a;
 
     --fill: #f3f4f6;
@@ -170,6 +176,8 @@ body.dark-mode {
     --chart-7: #facc15;
     --chart-8: #818cf8;
     --chart-series: #63b3ed;
+    --graph: #60a5fa;
+    --graph-card: #363a40;
     --code-color: #c9ced5;
 }
 

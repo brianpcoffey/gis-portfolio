@@ -206,7 +206,6 @@
             }
 
             HF.enforceWeightBudget();
-            HF.updateAllWeightBars();
             HF.updateWeightStatus();
             await HF.performSearch();
             showToast(`Loaded "${saved.name}"`, "success");

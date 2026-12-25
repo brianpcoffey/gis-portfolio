@@ -100,19 +100,6 @@
     width: 40%;
 }
 
-.address-standardization-page .as-confidence-chart-container {
-    height: 28px;
-    position: relative;
-}
-
-.address-standardization-page .as-confidence-chart-container svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: 4px;
-    overflow: hidden;
-}
-
 /* Tier badge card: status tokens; text is contrast-safe in both themes. */
 .address-standardization-page .as-tier-badge-card {
     border-radius: 18px;
@@ -146,41 +133,9 @@ body.dark-mode .address-standardization-page .as-tier-badge-card.tier-high {
     color: var(--status-danger-text);
 }
 
-.address-standardization-page .as-sparkline-container {
-    height: 60px;
-    width: 100%;
-    position: relative;
-}
-
-.address-standardization-page .as-sparkline-container svg {
-    display: block;
-    width: 100%;
-    height: 100%;
-}
-
-.address-standardization-page .as-sparkline-tooltip {
-    position: absolute;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    padding: 0.2rem 0.5rem;
-    font-size: 0.75rem;
-    color: var(--text);
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.15s ease;
-    white-space: nowrap;
-    box-shadow: 0 2px 8px var(--shadow);
-}
-
-.address-standardization-page .as-sparkline-tooltip.visible {
-    opacity: 1;
-}
-
 @media (prefers-reduced-motion: reduce) {
     .address-standardization-page .as-analyzing-indicator,
-    .address-standardization-page .as-chevron,
-    .address-standardization-page .as-sparkline-tooltip {
+    .address-standardization-page .as-chevron {
         transition: none;
     }
 }

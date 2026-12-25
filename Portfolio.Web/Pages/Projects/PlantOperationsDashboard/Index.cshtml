@@ -10,6 +10,7 @@
 @section Styles {
     <link rel="stylesheet" href="~/lib/datatables/css/jquery.dataTables.min.css" />
     <link rel="stylesheet" href="~/lib/datatables/css/dataTables.bootstrap5.min.css" />
+    <link rel="stylesheet" href="~/css/graph.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/plantoperationsdashboard.css" asp-append-version="true" />
 }
@@ -28,10 +29,11 @@
             <div class="card theme-card mb-3">
                 <div class="card-header theme-card-header d-flex align-items-center gap-2">
 
-                    <h2 class="h6 fw-bold mb-0">Revenue Analytics</h2>
+                    <h2 class="h6 fw-bold mb-0">Revenue</h2>
                 </div>
                 <div class="card-body">
-                    <div id="plantOpsRevenueChart" class="plant-ops-chart" role="img" aria-label="Revenue by month chart">
+                    <div id="plantOpsRevenueChart" class="plant-ops-chart">
+                        <svg class="graph" role="img" aria-label="Revenue by month chart"></svg>
                         <div class="plant-ops-spinner spinner-border text-accent" role="status" aria-label="Loading chart..."></div>
                     </div>
                 </div>
@@ -41,10 +43,11 @@
             <div class="card theme-card mb-3">
                 <div class="card-header theme-card-header d-flex align-items-center gap-2">
 
-                    <h2 class="h6 fw-bold mb-0">Orders Analytics</h2>
+                    <h2 class="h6 fw-bold mb-0">Orders</h2>
                 </div>
                 <div class="card-body">
-                    <div id="plantOpsOrdersChart" class="plant-ops-chart" role="img" aria-label="Orders by status chart">
+                    <div id="plantOpsOrdersChart" class="plant-ops-chart">
+                        <svg class="graph" role="img" aria-label="Orders by status chart"></svg>
                         <div class="plant-ops-spinner spinner-border text-accent" role="status" aria-label="Loading chart..."></div>
                     </div>
                 </div>
@@ -54,10 +57,11 @@
             <div class="card theme-card mb-3">
                 <div class="card-header theme-card-header d-flex align-items-center gap-2">
 
-                    <h2 class="h6 fw-bold mb-0">Inventory Analytics</h2>
+                    <h2 class="h6 fw-bold mb-0">Stock</h2>
                 </div>
                 <div class="card-body">
-                    <div id="plantOpsInventoryChart" class="plant-ops-chart" role="img" aria-label="Materials by category chart">
+                    <div id="plantOpsInventoryChart" class="plant-ops-chart">
+                        <svg class="graph" role="img" aria-label="Materials by category chart"></svg>
                         <div class="plant-ops-spinner spinner-border text-accent" role="status" aria-label="Loading chart..."></div>
                     </div>
                 </div>
@@ -69,7 +73,7 @@
             <div class="card theme-card mb-3 plant-ops-tabs-card">
                 <div class="card-header theme-card-header d-flex align-items-center gap-2">
 
-                    <h2 class="h6 fw-bold mb-0">Shipment GIS Map</h2>
+                    <h2 class="h6 fw-bold mb-0">Shipments on the Map</h2>
                 </div>
                 <div class="card-body position-relative">
                     <div class="plant-ops-map-wrapper position-relative">
@@ -163,7 +167,7 @@
     <script defer src="~/lib/jquery/jquery-3.7.1.min.js"></script>
     <script defer src="~/lib/datatables/js/jquery.dataTables.min.js"></script>
     <script defer src="~/lib/datatables/js/dataTables.bootstrap5.min.js"></script>
-    <script defer src="~/lib/d3/d3.min.js"></script>
+    <script defer src="~/js/graph.js" asp-append-version="true"></script>
     <script defer src="~/js/esri-theme.js" asp-append-version="true"></script>
     <script defer src="https://js.arcgis.com/4.29/init.js" integrity="sha384-Wbv6M4lOxynphwP8EvtO0ny1cq4SjtPEzNKHaJ5KyOoVZZAVtT2NH/WmrDRYZN0S" crossorigin="anonymous"></script>
     <script defer src="~/js/PlantOperationsDashboard/dashboard.js" asp-append-version="true"></script>

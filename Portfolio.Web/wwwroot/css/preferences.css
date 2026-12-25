@@ -69,15 +69,6 @@ body.dark-mode .form-select:focus-visible {
     box-shadow: none;
 }
 
-/* Bootstrap draws a second, blue ring around the range thumb. */
-.form-range:focus-visible::-webkit-slider-thumb {
-    box-shadow: none;
-}
-
-.form-range:focus-visible::-moz-range-thumb {
-    box-shadow: none;
-}
-
 html[data-underline="on"] a:not(.btn, .tile, .back, .round, .tabs a, .nav-link, .dropdown-item) {
     text-decoration: underline;
     text-underline-offset: 0.15em;
@@ -226,36 +217,6 @@ html[data-motion="reduce"]::view-transition-new(*) {
 .pref-row .form-switch {
     flex: none;
     margin: 0;
-}
-
-/* Light or dark */
-.pref-seg {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    padding: 3px;
-    border-radius: 99px;
-    background: var(--surface-2);
-}
-
-.pref-seg__btn {
-    min-width: 88px;
-    min-height: 38px;
-    padding: 0 18px;
-    border: 0;
-    border-radius: 99px;
-    background: transparent;
-    color: var(--text);
-    font-weight: 600;
-    transition: background-color 0.25s, scale 0.5s var(--bouncy);
-}
-
-.pref-seg__btn:active {
-    scale: 0.96;
-}
-
-.pref-seg__btn[aria-pressed="true"] {
-    background: var(--fill);
-    color: var(--on-fill);
 }
 
 /* Text size */

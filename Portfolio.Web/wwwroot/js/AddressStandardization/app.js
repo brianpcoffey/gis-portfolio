@@ -12,7 +12,6 @@
 
     var debounceTimer    = null;
     var lastParsedDto    = null;
-    var confidenceSvgInit = false;
 
     var $textarea         = $("#asRawAddress");
     var $charCount        = $("#asCharCount");
@@ -102,41 +101,6 @@
         renderSparkline(scores);
     }
 
-    var confSvg, confTrack, confFill, confWidth;
-
-    function initConfidenceMeter() {
-        var container = document.getElementById("confidence-chart");
-        if (!container) return;
-        confWidth = container.clientWidth || 400;
-        container.setAttribute("role", "img");
-        var height = 24;
-        var r = 4;
-
-        d3.select(container).selectAll("*").remove();
-
-        confSvg = d3.select(container)
-            .append("svg")
-            .attr("width", "100%")
-            .attr("height", height)
-            .attr("aria-hidden", "true");
-
-        // Track (background)
-        confSvg.append("rect")
-            .attr("x", 0).attr("y", 0)
-            .attr("width", "100%").attr("height", height)
-            .attr("rx", r).attr("ry", r)
-            .attr("fill", "var(--border)");
-
-        // Fill (starts at 0)
-        confFill = confSvg.append("rect")
-            .attr("x", 0).attr("y", 0)
-            .attr("width", 0).attr("height", height)
-            .attr("rx", r).attr("ry", r)
-            .attr("fill", "var(--accent)");
-
-        confidenceSvgInit = true;
-    }
-
     // Bar fill and label text come from the status tokens (the text token is contrast-safe in both themes).
     function getConfidenceKind(pct) {
         if (pct >= 0.85) return "success";
@@ -146,103 +110,38 @@
 
     function updateConfidenceMeter(value) {
         // value: 0.0 – 1.0
-        if (!confidenceSvgInit) initConfidenceMeter();
-        var container = document.getElementById("confidence-chart");
-        if (!container) return;
-        var totalW = container.clientWidth || 400;
-        var targetW = Math.max(0, Math.min(1, value)) * totalW;
+        var meter = document.getElementById("confidence-chart");
+        if (!meter) return;
+        var share = Math.max(0, Math.min(1, value));
         var kind = getConfidenceKind(value);
         var pct = Math.round(value * 100);
-        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-        confFill.transition()
-            .duration(reduce ? 0 : 300)
-            .ease(d3.easeQuadOut)
-            .attr("width", targetW)
-            .attr("fill", "var(--status-" + kind + "-fill)");
-
+        meter.style.setProperty("--share", String(share));
+        meter.style.setProperty("--meter", "var(--status-" + kind + "-fill)");
+        meter.setAttribute("aria-label", "Parse confidence " + pct + "%");
         $confidenceLabel.text(pct + "% confident").css("color", "var(--status-" + kind + "-text)");
-        container.setAttribute("aria-label", "Parse confidence " + pct + "%");
     }
 
     function renderSparkline(scores) {
-        var container = document.getElementById("as-sparkline");
-        var tooltipEl = document.getElementById("as-sparkline-tooltip");
-        if (!container) return;
-
-        d3.select(container).selectAll("*").remove();
-        container.removeAttribute("role");
-        container.removeAttribute("aria-label");
-
+        var svg = document.getElementById("as-sparkline");
+        if (!svg) return;
         if (!scores || scores.length < 2) {
-            d3.select(container).append("div")
-                .attr("class", "theme-text-muted small text-center py-2")
-                .text(scores && scores.length === 1 ? "Validate one more address to see trend." : "No scores yet.");
+            var empty = scores && scores.length === 1 ? "Validate one more to see the trend" : "No scores yet";
+            window.PortfolioGraph.plot(svg, { height: 150, empty: empty });
+            window.PortfolioCharts.describe(svg, empty + ".");
             return;
         }
 
-        // The SVG is decorative; the scores are described for assistive technology.
-        container.setAttribute("role", "img");
-        container.setAttribute("aria-label", "Recent validation scores");
-        window.PortfolioCharts.describe(container, "Recent validation scores, oldest to newest: " +
-            scores.map(function (s) { return window.PortfolioFormat.number(s, { decimals: 1 }); }).join(", ") + ".");
-
-        var W = container.clientWidth || 200;
-        var H = 60;
-        var pad = { top: 8, right: 8, bottom: 8, left: 8 };
-        var iW = W - pad.left - pad.right;
-        var iH = H - pad.top - pad.bottom;
-
-        var svg = d3.select(container).append("svg")
-            .attr("width", W).attr("height", H)
-            .attr("aria-hidden", "true")
-            .append("g")
-            .attr("transform", "translate(" + pad.left + "," + pad.top + ")");
-
-        var x = d3.scaleLinear().domain([0, scores.length - 1]).range([0, iW]);
-        var extent = d3.extent(scores);
-        var lo = Math.max(0,   extent[0] - 10);
-        var hi = Math.min(100, extent[1] + 10);
-        var y = d3.scaleLinear().domain([lo, hi]).range([iH, 0]);
-
-        var line = d3.line()
-            .x(function (_, i) { return x(i); })
-            .y(function (d) { return y(d); })
-            .curve(d3.curveMonotoneX);
-
-        svg.append("path")
-            .datum(scores)
-            .attr("fill", "none")
-            .attr("stroke", "var(--accent)")
-            .attr("stroke-width", 2)
-            .attr("d", line);
-
-        svg.selectAll("circle")
-            .data(scores)
-            .enter()
-            .append("circle")
-            .attr("cx", function (_, i) { return x(i); })
-            .attr("cy", function (d) { return y(d); })
-            .attr("r", 4)
-            .attr("fill", "var(--accent)")
-            .attr("stroke", "var(--surface)")
-            .attr("stroke-width", 1.5)
-            .style("cursor", "pointer")
-            .on("mouseover", function (event, d) {
-                var score = typeof d === "number" ? d : d;
-                if (tooltipEl) {
-                    tooltipEl.textContent = "Score: " + window.PortfolioFormat.number(score, { decimals: 1 });
-                    tooltipEl.classList.add("visible");
-                    var rect = container.getBoundingClientRect();
-                    var cx = parseFloat(d3.select(this).attr("cx")) + pad.left;
-                    var cy = parseFloat(d3.select(this).attr("cy")) + pad.top;
-                    tooltipEl.style.left = (cx + 6) + "px";
-                    tooltipEl.style.top  = (cy - 20) + "px";
-                }
-            })
-            .on("mouseout", function () {
-                if (tooltipEl) tooltipEl.classList.remove("visible");
-            });
+        var one = function (s) { return window.PortfolioFormat.number(s, { decimals: 1 }); };
+        var last = scores.length - 1;
+        window.PortfolioGraph.plot(svg, {
+            height: 150,
+            x: { from: -0.1, to: last + 0.1 },
+            y: { to: 100, ticks: [0, 50, 100] },
+            line: { points: scores.map(function (s, i) { return [i, s]; }), area: true },
+            dots: [{ x: last, y: scores[last] }],
+            read: scores.map(function (s, i) { return { x: i, y: s, title: i === last ? "Latest" : (last - i) + " before", value: one(s) }; })
+        });
+        window.PortfolioCharts.describe(svg, "Recent validation scores, oldest to newest: " + scores.map(one).join(", ") + ".");
     }
 
     function renderParseResult(dto) {
@@ -502,7 +401,6 @@
     });
 
     (function init() {
-        initConfidenceMeter();
         updateConfidenceMeter(0);
 
         // Render existing score history (if any from this session)

@@ -24,15 +24,14 @@ body.dark-mode .table > tbody > tr.plant-ops-low-stock > td {
 }
 
 .plant-ops-chart {
-    min-height: 320px;
-    width: 100%;
+    position: relative;
+    min-height: 240px;
 }
-/* dashboard.js draws each chart with a viewBox at the width its card had; this makes it fill the card, so a
-   window that shrinks never leaves the chart wider than the card while the chart is drawn again. */
-.plant-ops-chart svg {
-    display: block;
-    width: 100%;
-    height: auto;
+
+.plant-ops-chart .plant-ops-spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
 }
 
 #ordersShipmentsTabsContent .table {

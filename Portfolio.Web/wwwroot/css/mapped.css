@@ -3,11 +3,16 @@
 
 .mapped {
     --sheet: clamp(290px, 25vw, 350px);
-    --sheet-glass: color-mix(in srgb, var(--surface) 86%, transparent);
+    /* As clear as can be while small text keeps a contrast of 4.5 to 1, even over a black map (or a white one at night). */
+    --sheet-glass: color-mix(in srgb, var(--surface) 92%, transparent);
     --left-room: 10px;
     --right-room: 10px;
     --floor: 44svh;
     margin-top: calc(-1 * var(--bar) - 8px);
+}
+
+.dark-mode .mapped {
+    --sheet-glass: color-mix(in srgb, var(--surface) 86%, transparent);
 }
 
 .world {
