@@ -311,7 +311,7 @@
         svg.line(curveSvg, left, top, left, bottom, { width: 0.3 });
         svg.line(curveSvg, left, bottom, right, bottom, { width: 0.3 });
         svg.text(curveSvg, (left + right) / 2, 58, "Return Period (years)", { size: 2.6, anchor: "middle" });
-        svg.text(curveSvg, 3.2, (top + bottom) / 2, "Loss", { size: 2.6, anchor: "middle", rotate: -90 });
+        svg.text(curveSvg, 1.8, (top + bottom) / 2, "Loss", { size: 2.6, anchor: "middle", rotate: -90 });
 
         if (!simulation || !simulation.exceedanceCurve || simulation.exceedanceCurve.length < 2) {
             svg.text(curveSvg, (left + right) / 2, (top + bottom) / 2,

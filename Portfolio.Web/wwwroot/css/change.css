@@ -27,8 +27,17 @@
     pointer-events: none;
 }
 
-.change-swipe-range {
+/* The slider lies on the gray stage, where its own track would not show, so it gets a light bed. */
+.change-swipe-bed {
+    width: 100%;
     max-width: 480px;
+    padding: 3px 14px;
+    border-radius: 99px;
+    background: var(--surface);
+}
+
+.change-swipe-bed .form-range {
+    display: block;
 }
 
 .change-mask-canvas {

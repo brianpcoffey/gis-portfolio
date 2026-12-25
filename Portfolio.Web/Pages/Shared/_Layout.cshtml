@@ -3,7 +3,6 @@
     var route = ViewContext.RouteData.Values["page"] as string;
     var demo = DemoCatalog.ForPage(route);
     var isDetails = demo is not null && route == $"/Projects/{demo.Slug}/Details";
-    var hasScene = demo is not null && (isDetails || !demo.FullMap);
     var title = demo is null ? ViewData["Title"] as string : isDetails ? $"How {demo.Title} Works" : demo.Title;
     var summary = demo is null
         ? $"{DemoCatalog.All.Count} live GIS demos by Brian Coffey: maps, routing, terrain and spatial analysis with ASP.NET Core, PostgreSQL, C++ and ArcGIS."
@@ -90,7 +89,7 @@
     <script>document.body.classList.toggle('dark-mode', document.documentElement.getAttribute('data-bs-theme') === 'dark');</script>
     <a class="skip-link" href="#mainContent">Skip to main content</a>
     <div id="a11yAnnounce" class="visually-hidden" role="status" aria-live="polite"></div>
-    <header class="bar">
+    <header class="site-bar">
         @if (demo is not null)
         {
             <a class="back glass" href="/Projects" aria-label="All demos">
@@ -139,9 +138,9 @@
     </header>
 
     <main id="mainContent" tabindex="-1">
-        @if (hasScene)
+        @if (demo is not null && (isDetails || !demo.FullMap))
         {
-            <header class="opening tint-@demo!.Group">
+            <header class="opening tint-@demo.Group">
                 <canvas data-scene="@demo.Slug" aria-hidden="true"></canvas>
                 <div class="large-title">
                     <h1>@demo.Title</h1>
@@ -179,11 +178,11 @@
     <script src="~/js/preferences.js" asp-append-version="true" defer></script>
     <script src="~/js/navigation.js" asp-append-version="true" defer></script>
     <script src="~/js/animations.js" asp-append-version="true" defer></script>
-    @if (hasScene)
+    @if (demo is not null && (isDetails || !demo.FullMap))
     {
         <script src="~/js/scenes.js" asp-append-version="true" defer></script>
     }
-    @if (demo is not null && !hasScene)
+    @if (demo is not null && demo.FullMap && !isDetails)
     {
         <script src="~/js/mapped.js" asp-append-version="true" defer></script>
     }

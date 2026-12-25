@@ -58,7 +58,7 @@ main .container-fluid {
 
 /* ---- The bar ---- */
 
-.bar {
+.site-bar {
     position: fixed;
     z-index: 1010;
     inset: 0 0 auto;
@@ -71,11 +71,11 @@ main .container-fluid {
     pointer-events: none;
 }
 
-.bar > * {
+.site-bar > * {
     pointer-events: auto;
 }
 
-.bar::before {
+.site-bar::before {
     content: "";
     position: absolute;
     inset: 0 0 -10px;
@@ -85,7 +85,7 @@ main .container-fluid {
 }
 
 /* Over a picture or a map that reaches the top edge the bar needs no fade: its parts are glass. */
-.on-scene .bar::before {
+.on-scene .site-bar::before {
     opacity: 0;
 }
 
@@ -489,7 +489,35 @@ html:not(.js) #themeToggle {
     background: var(--panel);
     color: var(--ink);
     text-decoration: none;
-    transition: scale 0.5s var(--bouncy);
+    transition: scale 0.5s var(--bouncy), transform 0.5s var(--smooth), box-shadow 0.5s;
+}
+
+/* The light that follows the pointer (animations.js). */
+.tile::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle at calc((var(--x, 0) + 1) * 50%) calc((var(--y, 0) + 1) * 50%), var(--d-paper), transparent 62%);
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.tile.leans {
+    transform: perspective(1100px) rotateX(calc(var(--y) * -5deg)) rotateY(calc(var(--x) * 6deg));
+    box-shadow: calc(var(--x) * -14px) calc(24px + var(--y) * -10px) 50px rgba(0, 0, 0, 0.16);
+}
+
+.tile.leans::before {
+    opacity: 0.5;
+}
+
+.dark-mode .tile.leans::before {
+    opacity: 0.09;
+}
+
+.tile.leans .drawing {
+    transform: translate(calc(var(--x) * 12px), calc(var(--y) * 9px));
 }
 
 .tile:hover {
@@ -526,7 +554,7 @@ html:not(.js) #themeToggle {
     margin: auto auto 0;
     padding-top: 18px;
     overflow: visible;
-    transition: scale 0.7s var(--bouncy);
+    transition: scale 0.7s var(--bouncy), transform 0.5s var(--smooth);
 }
 
 @media (min-width: 1000px) {
@@ -1111,6 +1139,6 @@ footer a:hover {
 }
 
 @media print {
-    .bar, .tabs, .skip-link { display: none; }
+    .site-bar, .tabs, .skip-link { display: none; }
     main { padding-top: 0; }
 }

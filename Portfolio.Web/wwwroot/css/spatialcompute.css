@@ -7,6 +7,17 @@
     position: relative;
 }
 
+/* Before the first run the stage says so. (Its aria-label does too.) */
+.spatial-compute-page .spatial-map-panel:has(> :is(svg, .raster-grid):empty)::after,
+.spatial-compute-page .spatial-stage:empty::after {
+    content: "No results yet";
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    color: var(--text-muted);
+}
+
 .spatial-compute-page .spatial-stage {
     position: relative;
     min-height: 420px;
