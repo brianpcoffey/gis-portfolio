@@ -31,6 +31,13 @@
         g.addEventListener('resize', function () { view.padding = covered(); });
     }
 
+    /** On a narrow window the sheets scroll over the map: go back up to where the map is free. */
+    function show() {
+        if (!g.matchMedia('(max-width: 991.98px)').matches) { return; }
+        var calm = document.documentElement.dataset.motion === 'reduce'; // preferences.js: the visitor's or the system's setting
+        g.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
+    }
+
     /** A light or a dark basemap, as the page is, until the visitor picks one in the select (if the page has one). */
     function basemap(map, light, dark, select) {
         var picked = false;
@@ -59,5 +66,5 @@
     g.addEventListener('resize', look);
     look();
 
-    g.PortfolioRoom = { covered: covered, scaleFor: scaleFor, fit: fit, basemap: basemap };
+    g.PortfolioRoom = { covered: covered, scaleFor: scaleFor, fit: fit, basemap: basemap, show: show };
 }(window));

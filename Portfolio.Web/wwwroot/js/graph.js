@@ -214,7 +214,7 @@
                 : { x1: box.left, x2: box.right, y1: at, y2: at, "class": "graph-rule" });
             if (rule.color) { line.style.stroke = rule.color; }
             if (!rule.label) { return; }
-            var name = add(svg, "text", { x: box.left + 2, y: at - 7, "class": "graph-name" }, rule.label);
+            var name = add(svg, "text", { x: upright ? box.left : box.right - 4, y: at - 7, "text-anchor": upright ? "start" : "end", "class": "graph-name" }, rule.label);
             if (!upright) { return; }
             var w = name.getComputedTextLength();
             var x = Math.max(box.left, Math.min(box.right - w, at - w / 2));

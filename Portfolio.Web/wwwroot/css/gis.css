@@ -41,7 +41,14 @@
     box-shadow: none !important;
 }
 
+.esri-popup,
+.esri-popup .esri-widget,
+.esri-popup .esri-widget__heading {
+    font-family: inherit !important;
+}
+
 .esri-popup {
+    --calcite-sans-family: inherit;
     --calcite-color-foreground-1: var(--surface);
     --calcite-color-background: var(--surface);
     --calcite-color-text-1: var(--text);
@@ -55,11 +62,6 @@
 /* It points at the head of the pin, not at its tip, so the pin stays in view. */
 .esri-popup[class*="esri-popup--aligned-top-"] {
     margin-bottom: 48px;
-}
-
-/* Docking it to an edge would put it under the glass sheets. */
-.esri-popup calcite-action[title="Dock"] {
-    display: none;
 }
 
 .esri-popup__pointer-direction {

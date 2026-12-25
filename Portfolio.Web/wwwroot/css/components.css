@@ -321,8 +321,8 @@ body table.dataTable.table.table-hover > tbody > tr:hover > * {
     font-size: 0.95rem;
 }
 
-.dataTables_wrapper .dataTables_length select,
-.dataTables_wrapper .dataTables_filter input {
+div.dataTables_wrapper div.dataTables_length select,
+div.dataTables_wrapper div.dataTables_filter input {
     min-height: 38px;
     border: 1px solid var(--input-border);
     border-radius: 11px;
@@ -330,13 +330,13 @@ body table.dataTable.table.table-hover > tbody > tr:hover > * {
     color: var(--text);
 }
 
-.dataTables_wrapper .dataTables_length select {
+div.dataTables_wrapper div.dataTables_length select {
     min-width: 72px;
     margin: 0 4px;
     padding: 0 8px;
 }
 
-.dataTables_wrapper .dataTables_filter input {
+div.dataTables_wrapper div.dataTables_filter input {
     padding: 0 12px;
 }
 

@@ -77,7 +77,8 @@
             center: [-117.1825, 34.0556],
             zoom: 13,
             padding: window.PortfolioRoom.covered(),
-            highlightOptions: { haloOpacity: 0, fillOpacity: 0 } // the popup shows which pin is meant
+            highlightOptions: { haloOpacity: 0, fillOpacity: 0 }, // the popup shows which pin is meant
+            popup: { dockEnabled: false, dockOptions: { buttonEnabled: false, breakpoint: false } } // docked, it would lie under the glass
         });
         window.PortfolioRoom.fit(state.mapView);
 

@@ -23,7 +23,7 @@ public enum DemoGroup
 /// <param name="Slug">The folder under <c>Pages/Projects</c>, and the name of the drawing in <c>wwwroot/img/demos.svg</c>.</param>
 /// <param name="Title">The name of the demo.</param>
 /// <param name="Line">What it does, in a few words. Stands under the name.</param>
-/// <param name="Summary">What it does, in a sentence. Stands on the page that explains how it works.</param>
+/// <param name="Summary">What it does, in a sentence, for search engines and link previews.</param>
 /// <param name="Group">What it is about.</param>
 /// <param name="FullMap">Whether its map fills the window, with the title and the controls on glass over it (<c>mapped.css</c>).</param>
 public sealed record Demo(string Slug, string Title, string Line, string Summary, DemoGroup Group, bool FullMap = false)

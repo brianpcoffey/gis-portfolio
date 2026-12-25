@@ -198,10 +198,13 @@ export const UI = {
         const description = PortfolioDom.escapeHtml(feature.Description || feature.description || "");
 
         const metaPairs = extractMetadataPairs(feature);
+        // Long numbers get their commas and lose their many decimals. Short ones may be a year or an id.
+        const readable = (v) => typeof v === "number" && (Math.abs(v) >= 10000 || !Number.isInteger(v))
+            ? v.toLocaleString("en-US", { maximumFractionDigits: 2 }) : v;
         let metaHtml = "";
         if (metaPairs.length) {
             metaHtml = `<dl class="row small mb-2">` +
-                metaPairs.map(([k, v]) => `<dt class="col-5 theme-text-muted">${PortfolioDom.escapeHtml(k)}</dt><dd class="col-7"><strong>${PortfolioDom.escapeHtml(v)}</strong></dd>`).join("") +
+                metaPairs.map(([k, v]) => `<dt class="col-5 theme-text-muted">${PortfolioDom.escapeHtml(k)}</dt><dd class="col-7"><strong>${PortfolioDom.escapeHtml(readable(v))}</strong></dd>`).join("") +
                 `</dl>`;
         }
 
@@ -221,7 +224,6 @@ export const UI = {
 
         const html = `
             <h3 class="h5">${title}</h3>
-            <p class="small theme-text-muted mb-1">Feature ID: ${PortfolioDom.escapeHtml(fid)}</p>
             ${metaHtml}
             <p>${description}</p>
             <div class="d-flex gap-2">

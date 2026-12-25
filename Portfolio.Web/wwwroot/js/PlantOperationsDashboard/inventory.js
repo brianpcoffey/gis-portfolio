@@ -32,7 +32,6 @@ function loadInventoryTable() {
         .then(data => {
             if (inventoryTable) {
                 inventoryTable.clear().rows.add(data).draw();
-                showToast('Inventory loaded', 'success');
                 return;
             }
             inventoryTable = $('#plantOpsInventoryTable').DataTable({
@@ -73,7 +72,6 @@ function loadInventoryTable() {
                 autoWidth: false,
                 language: { emptyTable: 'No inventory found.' }
             });
-            showToast('Inventory loaded', 'success');
         })
         .catch(err => {
             const message = plantOpsFailure('Failed to load inventory', err);

@@ -318,7 +318,8 @@
             // Every click moves the marker and re-runs the lookup, and that opens the popup (updateMarkerPopup).
             // The view's own click-to-open popup would race it: a fast answer lands first and the view closes it again.
             popupEnabled: false,
-            highlightOptions: { haloOpacity: 0, fillOpacity: 0 } // the popup shows which pin is meant
+            highlightOptions: { haloOpacity: 0, fillOpacity: 0 }, // the popup shows which pin is meant
+            popup: { dockEnabled: false, dockOptions: { buttonEnabled: false, breakpoint: false } } // docked, it would lie under the glass
         });
 
         window.PortfolioRoom.fit(mapView);

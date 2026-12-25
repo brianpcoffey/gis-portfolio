@@ -93,7 +93,8 @@ if (typeof loadPlantOpsMap !== 'function') {
             map: plantOpsMapInstance,
             center: [-98.5795, 39.8283], // Center of North America (USA)
             zoom: 4,
-            highlightOptions: { haloOpacity: 0, fillOpacity: 0 } // the popup shows which pin is meant
+            highlightOptions: { haloOpacity: 0, fillOpacity: 0 }, // the popup shows which pin is meant
+            popup: { dockEnabled: false, dockOptions: { buttonEnabled: false, breakpoint: false } } // docked, it would lie under the glass
         });
 
         if (basemapSelect) {
@@ -188,7 +189,6 @@ function loadDashboardStats() {
             updateDashboardBadges(data);
             renderDashboardCharts(data);
             describeDashboardCharts(data);
-            showToast('Dashboard loaded', 'success');
         })
         .catch(err => {
             const message = plantOpsFailure('Failed to load dashboard data', err);

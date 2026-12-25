@@ -34,7 +34,7 @@
   }
 
   function calm() {
-    return document.documentElement.dataset.motion === "reduce" || g.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    return document.documentElement.dataset.motion === "reduce"; // preferences.js: the visitor's or the system's setting
   }
 
   // Calls step(share) on every frame while share goes from 0 to 1, or once with 1 for people who want no motion.

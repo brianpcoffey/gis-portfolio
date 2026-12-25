@@ -63,12 +63,12 @@
         panel.querySelectorAll("[data-property-id]").forEach(card => {
             const handler = async () => {
                 const id = parseInt(card.dataset.propertyId, 10);
-                const match = state.currentResults.find(r => r.propertyId === id);
-                if (match && state.mapView) {
-                    const [Point] = await window.$arcgis.import(["@arcgis/core/geometry/Point.js"]);
-                    const point = new Point({ longitude: match.longitude, latitude: match.latitude });
-                    state.mapView.goTo({ target: point, zoom: 16 });
-                    await state.mapView.openPopup({ title: `#${match.rank} \u2014 ${PortfolioDom.escapeHtml(match.street)}`, location: point });
+                const pin = state.graphicsLayer?.graphics.find(g => g.attributes.propertyId === id);
+                if (pin && state.mapView) {
+                    window.PortfolioRoom.show();
+                    // A little north of the home, so that its popup has room above the pin.
+                    state.mapView.goTo({ center: [pin.geometry.longitude, pin.geometry.latitude + 0.0024], zoom: 16 });
+                    await state.mapView.openPopup({ features: [pin], location: pin.geometry });
                 }
             };
 

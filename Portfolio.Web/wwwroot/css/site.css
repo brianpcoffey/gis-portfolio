@@ -16,8 +16,13 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: 0.4em;
     min-height: 44px;
     transition: scale 0.5s var(--bouncy), background-color 0.2s, color 0.2s;
+}
+
+.btn.text-start {
+    justify-content: space-between;
 }
 
 .btn:active {
@@ -49,7 +54,9 @@
     --bs-btn-disabled-bg: var(--accent-on-fill);
 }
 
-.btn-outline-accent {
+.btn-outline-accent,
+.btn-outline-primary,
+.btn-outline-success {
     --bs-btn-color: var(--accent-text);
     --bs-btn-bg: var(--accent-soft);
     --bs-btn-hover-color: var(--on-dark);
@@ -60,7 +67,8 @@
     --bs-btn-disabled-bg: var(--accent-soft);
 }
 
-.btn-outline-secondary {
+.btn-outline-secondary,
+.btn-secondary {
     --bs-btn-color: var(--text);
     --bs-btn-bg: var(--surface-2);
     --bs-btn-hover-color: var(--on-fill);
@@ -92,14 +100,24 @@
     --bs-btn-active-bg: var(--fill);
 }
 
-/* On a tinted panel the button takes the tint's deep color. */
-.btn-tint {
-    --bs-btn-color: #ffffff;
-    --bs-btn-bg: #1f6f52;
-    --bs-btn-hover-color: #ffffff;
-    --bs-btn-hover-bg: #185a42;
-    --bs-btn-active-color: #ffffff;
-    --bs-btn-active-bg: #185a42;
+.btn-danger {
+    --bs-btn-bg: var(--status-danger-fill);
+    --bs-btn-hover-bg: color-mix(in srgb, var(--status-danger-fill), #000 14%);
+    --bs-btn-active-bg: color-mix(in srgb, var(--status-danger-fill), #000 20%);
+    --bs-btn-disabled-bg: var(--status-danger-fill);
+}
+
+/* The keyboard's ring is enough: the button keeps its colors. */
+.btn:focus-visible:not(:hover, .active, [aria-pressed="true"]) {
+    background-color: var(--bs-btn-bg);
+    color: var(--bs-btn-color);
+}
+
+/* A sign alone, as in the rows of a table: a round button. */
+.table .btn-sm:has(> i:only-child) {
+    width: 34px;
+    min-height: 34px;
+    padding: 0;
 }
 
 .btn-link {
@@ -836,6 +854,13 @@
     padding: 8px 24px;
 }
 
+/* A question: no title, only the two answers. */
+.modal-content > .modal-body:first-child {
+    padding: 26px 24px 8px;
+    font-size: 1.1rem;
+    font-weight: 600;
+}
+
 .modal-title {
     margin: 0;
     font-size: 1.35rem;
@@ -862,7 +887,7 @@
         margin: 0;
     }
 
-    .modal.fade .modal-dialog {
+    .modal.fade:not(.show) .modal-dialog {
         transform: translateY(100%);
     }
 
