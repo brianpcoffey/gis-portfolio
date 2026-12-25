@@ -9,7 +9,7 @@
 
     // How long the map gets, once the ArcGIS API script has loaded, to fetch its modules and become ready.
     // $arcgis.import may never settle when a module fetch fails (it neither resolves nor rejects), which would
-    // leave the wait below pending and the rest of the page unwired; this turns that into the normal failure path.
+    // leave the map empty without a word; this turns that into the normal failure path.
     const MAP_READY_TIMEOUT_MS = 15000;
 
     // Resolves true once the map is ready, false when it could not be loaded (the ArcGIS API failed to
@@ -78,7 +78,7 @@
             zoom: 13,
             padding: window.PortfolioRoom.covered(),
             highlightOptions: { haloOpacity: 0, fillOpacity: 0 }, // the popup shows which pin is meant
-            popup: { dockEnabled: false, dockOptions: { buttonEnabled: false, breakpoint: false } } // docked, it would lie under the glass
+            popup: window.PortfolioRoom.popup
         });
         window.PortfolioRoom.fit(state.mapView);
 
@@ -129,6 +129,7 @@
             "@arcgis/core/PopupTemplate.js"
         ]);
         state.graphicsLayer.removeAll();
+        state.mapView.closePopup(); // it belongs to a pin that is gone
 
         // From the last to the first, so the best pins lie on top.
         [...results].reverse().forEach((p) => {
@@ -150,7 +151,7 @@
         });
 
         if (results.length > 0) {
-            state.mapView.goTo(state.graphicsLayer.graphics.toArray(), { padding: 50 });
+            state.mapView.goTo(state.graphicsLayer.graphics.toArray(), { padding: 50 }).catch(() => { }); // another one is on its way
         }
     }
 

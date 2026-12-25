@@ -47,10 +47,6 @@
     image-rendering: pixelated;
 }
 
-.change-histogram-svg {
-    max-width: 620px;
-}
-
 .change-blob-row {
     cursor: pointer;
 }

@@ -74,65 +74,26 @@ async function handleMapClick(event) {
 }
 
 
+// Only the answer for the latest position counts: they may come back in another order, or after the pointer has left.
+let pointer = 0;
+
 function handleMapHover(event) {
-
-    try {
-
-        if (!MapManager.view) return;
-
-        if (!MapManager.view.hitTest) return;
-
-
-        MapManager.view.hitTest(event)
-
-            .then(res => {
-
-                const graphic =
-                    res.results?.find(r =>
-
-                        r.graphic &&
-                        r.graphic.attributes &&
-                        r.graphic.attributes.featureId
-
-                    )?.graphic;
+    const view = MapManager.view;
+    if (!view?.hitTest) return;
+    const turn = ++pointer;
+    view.hitTest(event)
+        .then(hit => {
+            if (turn !== pointer) return;
+            const id = hit.results?.find(r => r.graphic?.attributes?.featureId)?.graphic.attributes.featureId;
+            MapManager.highlightFeature(id ? String(id) : null);
+        })
+        .catch(e => console.error("hover hitTest", e));
+}
 
 
-                if (graphic) {
-
-                    MapManager.highlightFeature(
-
-                        String(
-                            graphic.attributes.featureId
-                        )
-
-                    );
-
-                }
-                else {
-
-                    MapManager.highlightFeature(null);
-
-                }
-
-            })
-
-            .catch(e =>
-                console.error(
-                    "hover hitTest",
-                    e
-                )
-            );
-
-    }
-    catch (e) {
-
-        console.error(
-            "Hover handler error",
-            e
-        );
-
-    }
-
+function handleMapLeave() {
+    pointer++;
+    MapManager.highlightFeature(null);
 }
 
 
@@ -140,6 +101,6 @@ export function registerMapHandlers() {
 
     MapManager.onMapClick(handleMapClick);
 
-    MapManager.onMapHover(handleMapHover);
+    MapManager.onMapHover(handleMapHover, handleMapLeave);
 
 }

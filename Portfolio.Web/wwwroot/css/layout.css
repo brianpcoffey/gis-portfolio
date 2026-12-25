@@ -1110,10 +1110,15 @@ footer a:hover {
 
 @media (forced-colors: active) {
     .tile, .glass, .choices label { border: 1px solid; }
-    .choices label:has(:checked), .tabs a[aria-current] { outline: 2px solid Highlight; }
+    .segments, .nav-tabs, .form-switch .form-check-input { border: 1px solid; }
+    .choices label:has(:checked), .tabs a[aria-current], .segments input:checked + span, .segments > .btn.active,
+    .nav-tabs .nav-link.active, select.form-select option:focus-visible { outline: 2px solid Highlight; }
+    .setting-choice::after { forced-color-adjust: none; background: Highlight; }
+    .form-range { forced-color-adjust: none; }
 }
 
 @media print {
     .site-bar, .tabs, .skip-link { display: none; }
     main { padding-top: 0; }
+    .waits { opacity: 1; transform: none; }
 }

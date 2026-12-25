@@ -60,7 +60,8 @@
     function picture(color, sign) {
         return {
             type: "picture-marker",
-            url: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(balloon(color, sign)),
+            // ArcGIS reads a base64 address itself; any other it would fetch, which the Content Security Policy does not allow.
+            url: "data:image/svg+xml;base64," + btoa(balloon(color, sign)),
             width: "40px", height: "50px", yoffset: "21px"
         };
     }

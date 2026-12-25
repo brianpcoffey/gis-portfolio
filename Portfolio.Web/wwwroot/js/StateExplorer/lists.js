@@ -14,9 +14,12 @@ export function renderSavedFeaturesList() {
     if (!container) return;
     container.replaceChildren();
     const state = getState();
-    const entries = Array.from(state.savedFeatures.values());
+    const chosen = collectionsSignedIn ? state.selectedCollectionId : null;
+    const entries = Array.from(state.savedFeatures.values())
+        .filter(saved => !chosen || String(saved.collectionId || saved.CollectionId || "") === chosen);
     if (!entries.length) {
-        container.appendChild(el("div", { class: "list-group-item theme-text-muted text-center small", text: "No saved states yet" }));
+        const text = chosen ? "Nothing saved in this collection yet" : "No saved states yet";
+        container.appendChild(el("div", { class: "list-group-item theme-text-muted text-center small", text }));
         if (countEl) countEl.textContent = "0";
         return;
     }
@@ -36,7 +39,7 @@ export function renderSavedFeaturesList() {
         const left = el("button", { type: "button", class: "btn btn-link p-0 text-start flex-grow-1 se-saved-select", "data-action": "select", "data-feature-id": featureKey },
             titleText);
         if (collectionName) {
-            left.append(" ", el("small", { class: "theme-text-muted ms-2", text: `(${collectionName})` }));
+            left.append(" ", el("small", { class: "theme-text-muted ms-2", text: collectionName }));
         }
         item.appendChild(left);
 

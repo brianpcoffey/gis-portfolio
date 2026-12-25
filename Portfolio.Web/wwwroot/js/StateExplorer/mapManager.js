@@ -13,7 +13,8 @@ const graphicsById = new Map(); // featureId => Graphic
 const MAP_READY_TIMEOUT_MS = 15000;
 
 let clickHandle = null;
-let hoverHandle = null;
+let hoverHandles = [];
+let hoveredId = null;
 
 // The Esri widget theme (light/dark) is loaded by esri-theme.js; start it before the map exists.
 window.PortfolioEsri.loadTheme();
@@ -62,6 +63,26 @@ function symbolFor(featureId, state, symbols) {
     if (state.compareSet.has(featureId)) return symbols.comparing;
     if (state.savedFeatures.has(featureId)) return symbols.saved;
     return symbols.default;
+}
+
+// The center and the scale at which a shape fills the free part of the map (what the sheets of glass leave) with some room
+// around it. Heights are measured as the map draws them, in Mercator's degrees. West of 180 degrees Alaska goes on.
+function frame(rings, view) {
+    const north = (lat) => Math.log(Math.tan(Math.PI / 4 + lat * Math.PI / 360)) * 180 / Math.PI;
+    const across = rings.flat().some(([lon]) => lon < -120) ? (lon) => (lon > 0 ? lon - 360 : lon) : (lon) => lon;
+    let west = Infinity, south = Infinity, east = -Infinity, top = -Infinity;
+    for (const [lon, lat] of rings.flat()) {
+        const x = across(lon), y = north(lat);
+        west = Math.min(west, x); east = Math.max(east, x);
+        south = Math.min(south, y); top = Math.max(top, y);
+    }
+    const room = window.PortfolioRoom.covered();
+    const shape = Math.max(200, view.width - room.left - room.right) / Math.max(150, view.height - room.top - room.bottom);
+    const middle = (south + top) / 2;
+    return {
+        center: [(west + east) / 2, Math.atan(Math.sinh(middle * Math.PI / 180)) * 180 / Math.PI],
+        scale: window.PortfolioRoom.scaleFor(Math.max(east - west, (top - south) * shape) * 1.25)
+    };
 }
 
 export const MapManager = {
@@ -219,7 +240,10 @@ export const MapManager = {
 
         if (!highlightLayer) return; // no map (the ArcGIS API failed to load)
 
+        if (featureId === hoveredId) return;
+        hoveredId = featureId;
         highlightLayer.removeAll();
+        if (this.view) this.view.container.style.cursor = featureId ? "pointer" : "";
 
         if (!featureId) return;
 
@@ -242,25 +266,18 @@ export const MapManager = {
     },
 
 
-    zoomToFeature(featureId, options = { zoom: 6, duration: 500 }) {
+    /** Shows the whole state, large or small, in the free part of the map. */
+    zoomToFeature(featureId) {
 
         const g = graphicsById.get(String(featureId));
 
-        if (g && this.view) {
+        if (!g || !this.view) return;
 
-            this.view.goTo(
+        const { center, scale } = frame(g.geometry.rings, this.view);
+        const calm = document.documentElement.dataset.motion === "reduce";
 
-                {
-                    target: g,
-                    zoom: options.zoom
-                },
-
-                {
-                    duration: options.duration
-                }
-
-            ).catch(e => console.error("goTo failed", e));
-        }
+        this.view.goTo({ center, scale }, { duration: 600, animate: !calm })
+            .catch(e => { if (e?.name !== "AbortError") console.error("goTo failed", e); }); // aborted: the next one is on its way
     },
 
 
@@ -276,14 +293,13 @@ export const MapManager = {
     },
 
 
-    onMapHover(handler) {
+    onMapHover(move, leave) {
 
         if (!this.view) return;
 
-        if (hoverHandle)
-            hoverHandle.remove();
+        hoverHandles.forEach(handle => handle.remove());
 
-        hoverHandle = this.view.on("pointer-move", handler);
+        hoverHandles = [this.view.on("pointer-move", move), this.view.on("pointer-leave", leave)];
 
     },
 

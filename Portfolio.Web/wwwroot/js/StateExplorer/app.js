@@ -12,6 +12,7 @@ import {
 import { FeatureService } from './featureService.js';
 import { CollectionService } from './collectionService.js';
 import { MapManager } from './mapManager.js';
+import { stateName } from './metadata.js';
 import { UI } from './uiManager.js';
 import { registerToolbarHandlers } from './toolbarHandlers.js';
 import { registerMapHandlers } from './mapHandlers.js';
@@ -108,6 +109,8 @@ async function initialize() {
     ]);
 
     updateFeatures(features);
+    document.getElementById("stateNames")?.replaceChildren(
+        ...features.map(stateName).sort().map(name => window.PortfolioDom.el("option", { value: name })));
     updateSavedFeatures(saved);
     updateCollections(collections);
     // Anonymous visitors stay on the page: collections are disabled with a sign-in hint.

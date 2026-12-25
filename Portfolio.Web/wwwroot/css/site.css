@@ -897,6 +897,13 @@
         padding-bottom: env(safe-area-inset-bottom);
     }
 
+    /* The fields scroll between the title and the buttons, with a form around all three as well. */
+    .modal-content > form {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+    }
+
     .modal-body {
         overflow-y: auto;
     }
@@ -905,19 +912,6 @@
 #viewSavedModal .modal-body {
     max-height: 60vh;
     overflow-y: auto;
-}
-
-/* Flexbox modal content for scrollable body and fixed header/footer */
-.custom-modal-content {
-    display: flex;
-    flex-direction: column;
-    max-height: 90vh;
-}
-
-.custom-modal-body {
-    overflow-y: auto;
-    flex: 1 1 auto;
-    min-height: 0; /* Required for flexbox scrolling */
 }
 
 .dropdown-menu {

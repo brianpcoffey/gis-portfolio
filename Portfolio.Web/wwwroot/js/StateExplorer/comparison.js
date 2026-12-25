@@ -1,59 +1,70 @@
-// Comparison panel: the side-by-side cards for the features in the compare set, and the
-// Compare Mode button's on/off look. Reads state only; the cards' buttons are wired by delegation in uiManager.js.
+// Comparison panel: the states of the compare set side by side, one column each, and the Compare Mode button's on/off look.
+// Reads state only; the buttons in the table are wired by delegation in uiManager.js.
 
-import { getState } from './stateStore.js';
-import { extractMetadataPairs } from './metadata.js';
-import { el, query } from './uiHelpers.js';
+import { getState, MAX_COMPARE } from './stateStore.js';
+import { stateFacts, stateName } from './metadata.js';
+import { el, icon, query } from './uiHelpers.js';
+
+function columnHead(id, name) {
+    const button = (action, label, sign) => el("button", {
+        type: "button", class: "btn btn-sm btn-outline-secondary", "data-action": action, "data-feature-id": id, title: label, "aria-label": `${label}: ${name}`
+    }, icon(sign));
+    return el("th", { scope: "col" },
+        el("span", { class: "se-compare-name", text: name }),
+        el("span", { class: "se-compare-tools" }, button("zoom", "Zoom", "fa-magnifying-glass-plus"), button("toggle", "Remove", "fa-xmark")));
+}
+
+// One fact of all states. A thin bar under a number shows it as a share of the largest one.
+function row(label, cells) {
+    const numbers = cells.map(cell => cell?.value).filter(value => typeof value === "number");
+    const most = Math.max(0, ...numbers);
+    const bars = numbers.length > 1 && numbers.every(value => value >= 0) && most > 0;
+    return el("tr", {}, el("th", { scope: "row", text: label }), ...cells.map(cell => {
+        const td = el("td", { text: cell ? cell.text : "\u2014" });
+        if (bars && typeof cell?.value === "number") {
+            const bar = el("span", { class: "se-compare-bar", "aria-hidden": "true" });
+            bar.style.setProperty("--share", String(cell.value / most));
+            td.append(bar);
+        }
+        return td;
+    }));
+}
+
+let shown = "";
 
 export function renderComparison() {
     const panel = query("comparisonPanel");
     const content = query("comparisonContent");
     if (!panel || !content) return;
 
+    renderCompareIndicator();
     const state = getState();
-    const ids = Array.from(state.compareSet || []);
-    if (!state.compareMode || ids.length === 0) {
-        panel.classList.add("d-none");
-        content.innerHTML = "";
-        renderCompareIndicator();
+    const ids = Array.from(state.compareSet);
+    const key = state.compareMode ? `${state.features.length}:${ids.join()}` : "off";
+    if (key === shown) return; // hovering and saving change the state too, not what is compared
+    shown = key;
+
+    panel.classList.toggle("d-none", !state.compareMode);
+    if (!state.compareMode) {
+        content.replaceChildren();
+        return;
+    }
+    if (!ids.length) {
+        content.replaceChildren(el("p", { class: "theme-text-muted small mb-0", text: `Choose up to ${MAX_COMPARE} states on the map.` }));
         return;
     }
 
-    const frag = document.createDocumentFragment();
-    ids.forEach(id => {
-        // Try to locate feature in features list first, then savedFeatures
-        let feature = state.features.find(f => String(f.featureId || f.FeatureId) === String(id));
-        if (!feature) feature = state.savedFeatures.get(String(id));
-        const title = feature?.displayName || feature?.Name || feature?.name || `State ${id}`;
-        const desc = (feature?.Description || feature?.description || "").toString();
-
-        const metaPairs = extractMetadataPairs(feature);
-        const metaHtml = metaPairs.length ? `<div class="mt-2"><small class="theme-text-muted">${metaPairs.map(p => `<div>${PortfolioDom.escapeHtml(p[0])}: <strong>${PortfolioDom.escapeHtml(p[1])}</strong></div>`).join("")}</small></div>` : "";
-
-        const card = document.createElement("div");
-        card.className = "card theme-card mb-2 p-2";
-        // The template keeps its original indentation: its whitespace is part of the string.
-        card.innerHTML = `
-                <div class="d-flex justify-content-between align-items-start">
-                    <div style="min-width:0;">
-                        <strong>${PortfolioDom.escapeHtml(title)}</strong>
-                        <div class="small theme-text-muted">ID: ${PortfolioDom.escapeHtml(id)}</div>
-                        <div class="small text-truncate se-compare-desc">${PortfolioDom.escapeHtml(desc)}</div>
-                        ${metaHtml}
-                    </div>
-                    <div class="btn-group-vertical btn-group-sm ms-2">
-                        <button type="button" class="btn btn-outline-secondary" data-action="zoom" data-feature-id="${PortfolioDom.escapeHtml(id)}" title="Zoom to feature" aria-label="Zoom to ${PortfolioDom.escapeHtml(title)}"><i class="fa-solid fa-magnifying-glass-plus" aria-hidden="true"></i></button>
-                        <button type="button" class="btn btn-outline-danger" data-action="toggle" data-feature-id="${PortfolioDom.escapeHtml(id)}" title="Remove from comparison" aria-label="Remove ${PortfolioDom.escapeHtml(title)} from comparison"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
-                    </div>
-                </div>
-            `;
-        frag.appendChild(card);
+    const states = ids.map(id => {
+        const feature = state.features.find(f => String(f.featureId || f.FeatureId) === id) || state.savedFeatures.get(id);
+        return { id, name: stateName(feature) || `State ${id}`, facts: new Map(stateFacts(feature).map(fact => [fact.label, fact])) };
     });
-
-    content.innerHTML = "";
-    content.appendChild(frag);
-    panel.classList.remove("d-none");
-    renderCompareIndicator();
+    const labels = [...new Set(states.flatMap(s => [...s.facts.keys()]))];
+    content.replaceChildren(el("div", { class: "table-responsive", tabindex: "0", role: "region", "aria-labelledby": "comparisonHeading" },
+        el("table", { class: "table table-sm se-compare" },
+            el("caption", { class: "visually-hidden", text: "The chosen states side by side" }),
+            el("thead", {}, el("tr", {}, el("td"), ...states.map(s => columnHead(s.id, s.name)))),
+            el("tbody", {}, ...labels.map(label => row(label, states.map(s => s.facts.get(label))))))));
+    window.PortfolioUi.announce(`Comparing ${states.map(s => s.name).join(", ")}.`);
 }
 
 export function renderCompareIndicator() {
@@ -64,6 +75,5 @@ export function renderCompareIndicator() {
     btn.classList.toggle("btn-outline-accent", !state.compareMode);
     btn.classList.toggle("active", !!state.compareMode);
     btn.setAttribute("aria-pressed", String(!!state.compareMode));
-    btn.replaceChildren(
-        state.compareMode ? `Compare Mode (${state.compareSet.size || 0})` : "Compare Mode");
+    btn.textContent = state.compareMode ? `Compare Mode (${state.compareSet.size})` : "Compare Mode";
 }

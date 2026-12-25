@@ -1,40 +1,5 @@
 /* Only what is specific to the page: the weights and the scores. Colours come from the tokens in base.css. */
 
-.weight-budget-ring {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.weight-budget-ring svg {
-    display: block;
-}
-
-.weight-budget-ring .ring-label {
-    position: absolute;
-    font-size: 0.65rem;
-    font-weight: 700;
-    color: var(--text);
-    pointer-events: none;
-}
-
-#budgetRing {
-    transition: stroke-dashoffset 0.35s ease, stroke 0.35s ease;
-}
-
-#budgetRing.ring-valid {
-    stroke: var(--status-success-fill);
-}
-
-#budgetRing.ring-under {
-    stroke: var(--status-warning-fill);
-}
-
-#budgetRing.ring-over {
-    stroke: var(--status-danger-fill);
-}
-
 /* A home in the list: its number as on the pin, the facts, and the score as a ring that fills. */
 @property --score {
     syntax: "<percentage>";
@@ -115,10 +80,3 @@
 .score-excellent { --ring: var(--status-success-fill); }
 .score-good { --ring: var(--status-warning-fill); }
 .score-fair { --ring: var(--status-danger-fill); }
-
-@media (max-width: 767.98px) {
-    .weight-budget-ring svg {
-        width: 40px;
-        height: 40px;
-    }
-}

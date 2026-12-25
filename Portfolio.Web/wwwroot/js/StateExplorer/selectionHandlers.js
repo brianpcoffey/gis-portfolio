@@ -4,24 +4,19 @@
 
 import { getState, setState, setSelectedFeature, toggleCompareFeature, clearSelectionAndCompare, MAX_COMPARE } from './stateStore.js';
 import { MapManager } from './mapManager.js';
+import { findState } from './metadata.js';
 import { UI } from './uiManager.js';
 
+// The saved states of one collection only; a second click on it shows them all again.
 function onSelectCollection(e) {
-
-    setState({
-
-        selectedCollectionId:
-            e.detail.collectionId
-                ? String(e.detail.collectionId)
-                : null
-
-    });
-
+    const id = e.detail.collectionId ? String(e.detail.collectionId) : null;
+    setState({ selectedCollectionId: id === getState().selectedCollectionId ? null : id });
 }
 
 
 function onZoomCompare(e) {
     MapManager.zoomToFeature(e.detail.featureId);
+    window.PortfolioRoom?.show();
 }
 
 function onToggleCompare(e) {
@@ -42,65 +37,20 @@ function onCloseComparison() {
 
 
 function onSearch(e) {
-
-    const q =
-        (e.detail.query || "")
-            .trim()
-            .toLowerCase();
-
-
-    const state =
-        getState();
-
-
-    if (!q) {
-
+    const text = (e.detail.query || "").trim();
+    if (!text) {
         setSelectedFeature(null);
-
         return;
-
     }
-
-
-    const match =
-        state.features.find(f =>
-
-            (
-                f.displayName ||
-                f.Name ||
-                f.name ||
-                ""
-            )
-                .toLowerCase()
-                .includes(q)
-
-        );
-
-
+    const match = findState(getState().features, text);
     if (match) {
-
-        const id =
-            String(
-                match.featureId ||
-                match.FeatureId
-            );
-
-
+        const id = String(match.featureId || match.FeatureId);
         setSelectedFeature(id);
-
         MapManager.zoomToFeature(id);
-
     }
-    else {
-
-        UI.showToast(
-            "Search",
-            "No matching state found",
-            "primary"
-        );
-
+    else if (text.length > 1) {
+        UI.showToast("Search", "No matching state found", "primary");
     }
-
 }
 
 

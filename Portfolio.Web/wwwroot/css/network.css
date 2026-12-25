@@ -8,10 +8,6 @@
     border-top: 1px solid var(--border);
 }
 
-.network-max-cost {
-    max-width: 90px;
-}
-
 /* T5: success text on its tint. Light mode uses the darker --accent-on-fill-h; dark mode keeps
    --status-success-text. */
 .destination-chip {

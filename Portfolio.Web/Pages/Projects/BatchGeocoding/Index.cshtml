@@ -23,7 +23,7 @@
 
 		<div class="row g-4">
 
-			<div class="col-lg-4">
+			<div class="col-lg-4 col-xl-3">
 				<div class="card h-100 theme-card">
 					<div class="card-header theme-card-header d-flex align-items-center gap-2">
 
@@ -47,23 +47,33 @@
 						</div>
 
 						<div>
-							<p class="mb-1 small fw-semibold theme-text-muted">
-								Download a sample CSV:
-							</p>
-							<div class="d-flex flex-column gap-1">
-								<a href="~/samples/batch-geocoding/us-landmarks.csv" download class="btn btn-sm btn-outline-secondary text-start">
-									US Landmarks <span class="theme-text-muted">(10 rows)</span>
-								</a>
-								<a href="~/samples/batch-geocoding/tech-campuses.csv" download class="btn btn-sm btn-outline-secondary text-start">
-									Tech Campuses <span class="theme-text-muted">(10 rows)</span>
-								</a>
-								<a href="~/samples/batch-geocoding/sports-stadiums.csv" download class="btn btn-sm btn-outline-secondary text-start">
-									Sports Stadiums <span class="theme-text-muted">(10 rows)</span>
-								</a>
-								<a href="~/samples/batch-geocoding/mixed-results.csv" download class="btn btn-sm btn-outline-secondary text-start">
-									Mixed Results <span class="theme-text-muted">(12 rows, 1 bad)</span>
-								</a>
-							</div>
+							<p class="mb-2 small fw-semibold theme-text-muted" id="samplesLabel">Or use a sample</p>
+							<ul class="samples" aria-labelledby="samplesLabel">
+								<li>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-sample>US Landmarks</button>
+									<a href="~/samples/batch-geocoding/us-landmarks.csv" download class="btn btn-sm btn-outline-secondary" aria-label="Download US Landmarks">
+										<i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+									</a>
+								</li>
+								<li>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-sample>Tech Campuses</button>
+									<a href="~/samples/batch-geocoding/tech-campuses.csv" download class="btn btn-sm btn-outline-secondary" aria-label="Download Tech Campuses">
+										<i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+									</a>
+								</li>
+								<li>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-sample>Sports Stadiums</button>
+									<a href="~/samples/batch-geocoding/sports-stadiums.csv" download class="btn btn-sm btn-outline-secondary" aria-label="Download Sports Stadiums">
+										<i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+									</a>
+								</li>
+								<li>
+									<button type="button" class="btn btn-sm btn-outline-secondary" data-sample>Mixed Results</button>
+									<a href="~/samples/batch-geocoding/mixed-results.csv" download class="btn btn-sm btn-outline-secondary" aria-label="Download Mixed Results">
+										<i class="fa-solid fa-arrow-down" aria-hidden="true"></i>
+									</a>
+								</li>
+							</ul>
 						</div>
 
 						<div id="fileInfoCard" class="file-info-card d-none">
@@ -90,7 +100,7 @@
 				</div>
 			</div>
 
-			<div class="col-lg-8">
+			<div class="col-lg-8 col-xl-9">
 				<div class="card h-100 position-relative theme-card">
 					<div class="card-header theme-card-header d-flex align-items-center gap-2">
 

@@ -129,3 +129,27 @@
         transition: none;
     }
 }
+
+/* The samples: use one with a click, or download it with the arrow. */
+.batch-geocoding-page .samples {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.batch-geocoding-page .samples li {
+    display: flex;
+    gap: 6px;
+}
+
+.batch-geocoding-page .samples button {
+    flex: 1;
+    justify-content: space-between;
+}
+
+.batch-geocoding-page .samples a {
+    width: 34px;
+    padding: 0;
+}

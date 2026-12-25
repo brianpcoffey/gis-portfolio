@@ -8,4 +8,8 @@ export const HEX_COLOR = /^#[0-9a-fA-F]{6}$/;
 export const el = (tag, attrs, ...kids) => window.PortfolioDom.el(tag, attrs, ...kids);
 export const icon = (cls) => el("i", { class: `fa-solid ${cls}`, "aria-hidden": "true" });
 
+/** A list of [label, text] pairs. */
+export const factList = (pairs) => el("dl", { class: "se-facts" },
+    ...pairs.map(([label, text]) => el("div", {}, el("dt", { text: label }), el("dd", { text }))));
+
 export function query(id) { return document.getElementById(id); }

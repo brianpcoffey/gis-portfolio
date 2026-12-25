@@ -15,7 +15,8 @@
     <section class="sheet sheet-left glass" aria-label="Search and saved states">
         <partial name="_MapTitle" model='DemoCatalog.Find("StateExplorer")' />
         <div class="panel-section">
-            <input id="searchInput" type="text" class="form-control" placeholder="Search states..." autocomplete="off" aria-label="Search states">
+            <input id="searchInput" type="text" class="form-control" placeholder="Search states" autocomplete="off" aria-label="Search states" list="stateNames">
+            <datalist id="stateNames"></datalist>
         </div>
 
         <div class="panel-section">
@@ -93,12 +94,10 @@
     <section id="comparisonPanel" class="sheet sheet-low glass d-none" aria-labelledby="comparisonHeading">
         <div class="sheet-body">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <h2 id="comparisonHeading">Comparison Results</h2>
+                <h2 id="comparisonHeading">Comparison</h2>
                 <button id="btnCloseComparison" type="button" class="btn-close" aria-label="Close comparison"></button>
             </div>
-            <div class="comparison-panel">
-                <div id="comparisonContent" aria-live="polite"></div>
-            </div>
+            <div id="comparisonContent"></div>
         </div>
     </section>
 
@@ -178,6 +177,8 @@
         <div id="viewSavedMeta"></div>
       </div>
       <div class="modal-footer">
+        <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+        <button type="button" id="btnViewZoom" class="btn btn-accent">Zoom</button>
       </div>
     </div>
   </div>

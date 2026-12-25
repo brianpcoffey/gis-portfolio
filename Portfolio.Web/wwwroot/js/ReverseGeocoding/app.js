@@ -60,7 +60,8 @@
     }
 
     function addToHistory(dto, lat, lng) {
-        var history = loadHistory();
+        // The same place again moves to the top instead of filling the list.
+        var history = loadHistory().filter(function (old) { return old.lat !== lat || old.lng !== lng; });
         var entry = { dto: dto, lat: lat, lng: lng };
         history.unshift(entry);
         history = history.slice(0, MAX_HISTORY);
@@ -90,11 +91,13 @@
                 '<div class="rg-lookup-address">' + PortfolioDom.escapeHtml(entry.dto.matchedAddress || "Unknown address") + "</div>" +
                 '<div class="rg-lookup-coords">Lat: ' + fmt(entry.lat) + "  Lng: " + fmt(entry.lng) + "</div>";
 
-            item.addEventListener("click", function () {
+            function open() {
+                historyList.querySelectorAll(".rg-lookup-item").forEach(function (other) { other.classList.toggle("active", other === item); });
                 onHistoryItemClick(entry);
-            });
+            }
+            item.addEventListener("click", open);
             item.addEventListener("keydown", function (e) {
-                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); onHistoryItemClick(entry); }
+                if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); }
             });
 
             // Mark first (most recent) as active
@@ -104,10 +107,16 @@
         });
     }
 
+    function flyTo(lat, lng) {
+        if (!mapView) return;
+        window.PortfolioRoom.show();
+        mapView.goTo({ center: [lng, lat], zoom: 14 }).catch(function () { }); // another one is on its way
+    }
+
     function onHistoryItemClick(entry) {
-        if (mapView) {
-            mapView.goTo({ center: [entry.lng, entry.lat], zoom: 14 });
-        }
+        lookup++; // an answer that is still on its way belongs to another place
+        hideAlert();
+        flyTo(entry.lat, entry.lng);
         placeMarker(entry.lat, entry.lng);
         updateCoordinateDisplay(entry.lat, entry.lng);
         renderResult(entry.dto, entry.lat, entry.lng);
@@ -200,11 +209,19 @@
         };
         // view.popup is lazy (since 4.27), so open the popup through the view rather than through view.popup.
         if (mapView) {
+            // On a phone the popup is almost as wide as the map: the pin moves to the middle for it.
+            if (window.matchMedia("(max-width: 600px)").matches) {
+                mapView.goTo({ center: [markerGraphic.geometry.longitude, mapView.center.latitude] }).catch(function () { });
+            }
             mapView.openPopup({ features: [markerGraphic], location: markerGraphic.geometry }).catch(console.error);
         }
     }
 
+    // Only the answer to the latest lookup is shown: a second click may be answered before the first.
+    var lookup = 0;
+
     function fetchReverseGeocode(lat, lng) {
+        var turn = ++lookup;
         hideAlert();
         showState("loading");
         var done = window.PortfolioUi.busy({ buttons: [lookupBtn], region: document.getElementById("rgResultArea") });
@@ -213,8 +230,10 @@
 
         window.apiFetch(url)
             .then(function (response) {
+                if (turn !== lookup) return undefined;
                 if (response.ok) {
                     return response.json().then(function (dto) {
+                        if (turn !== lookup) return;
                         renderResult(dto, lat, lng);
                         updateMarkerPopup(dto);
                         announce("Address found: " + (dto.matchedAddress || "unknown address") + ".");
@@ -236,6 +255,7 @@
                 }
             })
             .catch(function (err) {
+                if (turn !== lookup) return;
                 showState("placeholder");
                 if (window.showToast) {
                     window.showToast("Network error: " + err.message, "danger");
@@ -279,9 +299,7 @@
             if (!coords) return;
 
             updateCoordinateDisplay(coords.lat, coords.lng);
-            if (mapView) {
-                mapView.goTo({ center: [coords.lng, coords.lat], zoom: 14 });
-            }
+            flyTo(coords.lat, coords.lng);
             placeMarker(coords.lat, coords.lng);
             fetchReverseGeocode(coords.lat, coords.lng);
         });
@@ -319,7 +337,7 @@
             // The view's own click-to-open popup would race it: a fast answer lands first and the view closes it again.
             popupEnabled: false,
             highlightOptions: { haloOpacity: 0, fillOpacity: 0 }, // the popup shows which pin is meant
-            popup: { dockEnabled: false, dockOptions: { buttonEnabled: false, breakpoint: false } } // docked, it would lie under the glass
+            popup: window.PortfolioRoom.popup
         });
 
         window.PortfolioRoom.fit(mapView);

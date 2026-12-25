@@ -51,7 +51,8 @@
             HF.plotResults(state.currentResults).catch(console.error);
             HF.renderResults(state.currentResults);
             HF.persistPreferences();
-            showToast(`Found ${state.currentResults.length} matching properties.`, "success");
+            const found = state.currentResults.length;
+            showToast(found ? `Found ${found} matching ${found === 1 ? "home" : "homes"}.` : "No home matches. Try a higher price or fewer rooms.", found ? "success" : "info");
 
             document.getElementById("btnSaveSearch").disabled = state.currentResults.length === 0;
         } catch (err) {
@@ -75,12 +76,6 @@
         HF.restorePreferences();
 
         HF.wireSliders();
-        // initMap never rejects: if the ArcGIS API cannot load, or the map is not ready within 15 s, it
-        // shows a notice in the map container, and the search, save and load controls below are wired
-        // regardless.
-        await HF.initMap();
-        HF.wireBasemapSelect();
-
         document.getElementById("btnSearch")?.addEventListener("click", performSearch);
         document.getElementById("btnSaveSearch")?.addEventListener("click", HF.saveSearch);
         const loadSearchesButton = document.getElementById("btnLoadSearches");
@@ -92,5 +87,11 @@
         // Bootstrap only restores focus to data-api triggers, and this dialog is opened from script, so without this
         // closing it leaves focus on <body> (WCAG 2.4.3). One listener for the page, not one per opening.
         savedSearchesModal?.addEventListener("hidden.bs.modal", () => loadSearchesButton?.focus());
+
+        // The search needs no map, so it is wired before the map loads, which may take a while. initMap never rejects: if the
+        // ArcGIS API cannot load, or the map is not ready within 15 s, it shows a notice in the map container.
+        await HF.initMap();
+        HF.wireBasemapSelect();
+        if (state.currentResults.length) HF.plotResults(state.currentResults).catch(console.error);
     });
 }(window.HomeFinder));

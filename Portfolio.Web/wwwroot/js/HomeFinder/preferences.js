@@ -83,7 +83,6 @@
 
     /**
      * Master status update — shows total, remaining, and gates the Search button.
-     * Also updates the circular/arc remaining-budget indicator.
      */
     function updateWeightStatus() {
         const total = getWeightSum();
@@ -92,21 +91,9 @@
         const totalEl = document.getElementById("weightTotal");
         const remainingEl = document.getElementById("weightRemaining");
         const btnSearch = document.getElementById("btnSearch");
-        const budgetRing = document.getElementById("budgetRing");
 
         if (totalEl) totalEl.textContent = total;
         if (remainingEl) remainingEl.textContent = remaining;
-
-        if (budgetRing) {
-            const circumference = 2 * Math.PI * 36; // r=36
-            const offset = circumference - (total / 100) * circumference;
-            budgetRing.style.strokeDashoffset = offset;
-
-            budgetRing.classList.remove("ring-valid", "ring-over", "ring-under");
-            if (total === 100) budgetRing.classList.add("ring-valid");
-            else if (total > 100) budgetRing.classList.add("ring-over");
-            else budgetRing.classList.add("ring-under");
-        }
 
         if (!statusEl) return;
 

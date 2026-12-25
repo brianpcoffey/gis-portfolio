@@ -482,3 +482,37 @@ body:has(.mapped) > footer {
         --floor: 126px;
     }
 }
+
+/* On paper the map comes first and the sheets follow it. */
+@media print {
+    .mapped > .map-tools {
+        display: none;
+    }
+
+    .mapped .sheet {
+        box-shadow: none;
+    }
+
+    .world {
+        position: relative;
+        height: 60vh;
+    }
+
+    .mapped > .sheet,
+    .mapped > .dock,
+    .dock > .sheet {
+        position: static;
+        max-height: none;
+        width: auto;
+    }
+
+    .mapped {
+        display: flex;
+        flex-direction: column;
+        margin-top: 0;
+    }
+
+    .mapped > .world {
+        order: -1;
+    }
+}

@@ -66,8 +66,11 @@
                 const pin = state.graphicsLayer?.graphics.find(g => g.attributes.propertyId === id);
                 if (pin && state.mapView) {
                     window.PortfolioRoom.show();
-                    // A little north of the home, so that its popup has room above the pin.
-                    state.mapView.goTo({ center: [pin.geometry.longitude, pin.geometry.latitude + 0.0024], zoom: 16 });
+                    // The home stands low in the free part of the map, so that its popup has room above the pin.
+                    const sides = window.PortfolioRoom.covered();
+                    const down = Math.min(270, (state.mapView.height - sides.top - sides.bottom) / 2 - 30); // pixels
+                    const north = down * 8.9e-6; // degrees of latitude, at this zoom and in this town
+                    state.mapView.goTo({ center: [pin.geometry.longitude, pin.geometry.latitude + north], zoom: 16 }).catch(() => { }); // another one is on its way
                     await state.mapView.openPopup({ features: [pin], location: pin.geometry });
                 }
             };

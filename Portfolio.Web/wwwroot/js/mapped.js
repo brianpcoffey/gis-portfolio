@@ -31,6 +31,13 @@
         g.addEventListener('resize', function () { view.padding = covered(); });
     }
 
+    /** The popup of an ArcGIS view is a plain card at its pin: docked, it would lie under the glass. */
+    var popup = {
+        dockEnabled: false,
+        dockOptions: { buttonEnabled: false, breakpoint: false },
+        visibleElements: { actionBar: false, collapseButton: false }
+    };
+
     /** On a narrow window the sheets scroll over the map: go back up to where the map is free. */
     function show() {
         if (!g.matchMedia('(max-width: 991.98px)').matches) { return; }
@@ -66,5 +73,5 @@
     g.addEventListener('resize', look);
     look();
 
-    g.PortfolioRoom = { covered: covered, scaleFor: scaleFor, fit: fit, basemap: basemap, show: show };
+    g.PortfolioRoom = { popup: popup, covered: covered, scaleFor: scaleFor, fit: fit, basemap: basemap, show: show };
 }(window));

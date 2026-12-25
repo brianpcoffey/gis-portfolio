@@ -1,21 +1,5 @@
 /* The pages with a map next to their controls. The cards, fields and buttons themselves are in components.css and site.css. */
 
-.comparison-panel {
-    max-height: 200px;
-    overflow-y: auto;
-}
-
-.theme-toast {
-    background: var(--surface);
-    color: var(--text);
-}
-
-.theme-toast-header {
-    background: transparent;
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-}
-
 /* The basemap select on the map of the plant dashboard. */
 .basemap-select {
     min-width: 160px;
@@ -79,12 +63,21 @@
     font-weight: 700 !important;
 }
 
+/* On a phone the card is low, so that its pin stays above the sheets; the rest of it scrolls. */
+@media (max-width: 991.98px) {
+    .mapped .esri-popup .map-card {
+        max-height: 176px;
+        overflow-y: auto;
+    }
+}
+
 .map-card p {
     margin: 0;
 }
 
 .map-card__lead {
     font-size: 1.55rem;
+    line-height: 1.3;
     font-weight: 700;
     letter-spacing: -0.025em;
 }
@@ -109,4 +102,9 @@
     margin: 0;
     font-size: 0.95rem;
     font-weight: 600;
+}
+
+/* The ring around the map is for the keyboard, not for a click. */
+.esri-view .esri-view-surface:focus:not(:focus-visible)::after {
+    outline: none !important;
 }

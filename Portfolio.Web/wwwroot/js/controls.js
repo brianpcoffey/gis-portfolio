@@ -29,7 +29,9 @@
     // The number field stays what it was, with its own arrow keys and its name: the two buttons are for pointers only.
     function dressNumber(input) {
         var box = document.createElement("div"), pill = document.createElement("div"), timer = 0, held = false;
-        var room = Math.max(String(input.max).length, input.value.length, 2);
+        // Room for the longest value: the largest number, with the decimals of the step.
+        var places = (String(input.step).split(".")[1] || "").length;
+        var room = Math.max(String(input.max).length + (input.max && places ? places + 1 : 0), input.value.length, 2);
         box.className = "stepper";
         box.style.setProperty("--digits", String(Math.min(room, 7)));
         pill.className = "stepper__buttons";

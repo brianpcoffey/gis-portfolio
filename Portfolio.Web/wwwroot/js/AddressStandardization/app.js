@@ -1,5 +1,5 @@
 // Self-contained IIFE for the Address Standardization & Validation page.
-// Uses jQuery (global) and D3 (loaded per-page before this script).
+// Uses jQuery and graph.js (both loaded per page before this script).
 
 (function ($) {
     "use strict";
@@ -179,14 +179,14 @@
     //   0 = High, 1 = Medium, 2 = Low, 3 = Unresolved
     // Integer keys and string keys are both provided so the lookup works regardless of serialization format.
     var tierConfig = {
-        High:       { cls: "tier-high",       icon: "fa-circle-check",        label: "HIGH CONFIDENCE" },
-        Medium:     { cls: "tier-medium",      icon: "fa-circle-exclamation",  label: "MEDIUM CONFIDENCE" },
-        Low:        { cls: "tier-low",         icon: "fa-triangle-exclamation",label: "LOW CONFIDENCE" },
-        Unresolved: { cls: "tier-unresolved",  icon: "fa-circle-xmark",        label: "UNRESOLVED" },
-        0:          { cls: "tier-high",       icon: "fa-circle-check",        label: "HIGH CONFIDENCE" },
-        1:          { cls: "tier-medium",      icon: "fa-circle-exclamation",  label: "MEDIUM CONFIDENCE" },
-        2:          { cls: "tier-low",         icon: "fa-triangle-exclamation",label: "LOW CONFIDENCE" },
-        3:          { cls: "tier-unresolved",  icon: "fa-circle-xmark",        label: "UNRESOLVED" }
+        High:       { cls: "tier-high",       icon: "fa-circle-check",        label: "High confidence" },
+        Medium:     { cls: "tier-medium",      icon: "fa-circle-exclamation",  label: "Medium confidence" },
+        Low:        { cls: "tier-low",         icon: "fa-triangle-exclamation",label: "Low confidence" },
+        Unresolved: { cls: "tier-unresolved",  icon: "fa-circle-xmark",        label: "Unresolved" },
+        0:          { cls: "tier-high",       icon: "fa-circle-check",        label: "High confidence" },
+        1:          { cls: "tier-medium",      icon: "fa-circle-exclamation",  label: "Medium confidence" },
+        2:          { cls: "tier-low",         icon: "fa-triangle-exclamation",label: "Low confidence" },
+        3:          { cls: "tier-unresolved",  icon: "fa-circle-xmark",        label: "Unresolved" }
     };
 
     function renderValidateResult(dto) {
@@ -207,7 +207,7 @@
 
         // Fallback detection: matched address doesn't contain the house number
         var houseNum = (parsed && parsed.houseNumber) ? parsed.houseNumber.trim() : "";
-        var isFallback = houseNum !== "" && matched.indexOf(houseNum) === -1;
+        var isFallback = houseNum !== "" && matched !== "" && matched.indexOf(houseNum) === -1;
         $fallbackAlert.toggleClass("d-none", !isFallback);
 
         // Unresolved alert — tier may be the integer 3 or the string "Unresolved"
@@ -254,7 +254,11 @@
         });
     }
 
+    // Only the answer to the latest request is shown: it belongs to the text that is in the field now.
+    var request = 0;
+
     function doParse(raw, fromDebounce) {
+        var turn = ++request;
         hideAlert();
         var done = null;
         if (fromDebounce) {
@@ -266,8 +270,10 @@
 
         callParse(raw)
             .then(function (resp) {
+                if (turn !== request) return undefined;
                 if (resp.ok) {
                     return resp.json().then(function (dto) {
+                        if (turn !== request) return;
                         renderParseResult(dto);
                         if (!fromDebounce) announceParsed(dto);
                     });
@@ -282,22 +288,26 @@
                 announce("Network error: " + err.message);
             })
             .finally(function () {
-                showAnalyzing(false);
+                if (turn === request) showAnalyzing(false);
                 $parseSpinner.addClass("d-none");
                 if (done) done();
             });
     }
 
     function doValidate(raw) {
+        var turn = ++request;
         hideAlert();
+        showAnalyzing(false);
         $parseSpinner.removeClass("d-none");
         $validateSpinner.removeClass("d-none");
         var done = beginBusy(document.getElementById("asValidateResult"));
 
         callValidate(raw)
             .then(function (resp) {
+                if (turn !== request) return undefined;
                 if (resp.ok) {
                     return resp.json().then(function (dto) {
+                        if (turn !== request) return;
                         renderValidateResult(dto);
                         announce((tierConfig[dto.confidenceTier] || tierConfig.Unresolved).label.toLowerCase() +
                             ", score " + window.PortfolioFormat.number(dto.score, { decimals: 1 }) + ".");
@@ -332,6 +342,7 @@
                 doParse(val, true);
             }, DEBOUNCE_MS);
         } else {
+            request++; // nothing in the field: an answer on its way has nothing to belong to
             $parsePlaceholder.removeClass("d-none");
             $parseResult.addClass("d-none");
             showAnalyzing(false);
