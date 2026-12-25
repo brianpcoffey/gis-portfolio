@@ -2,23 +2,23 @@
 
 [![CI](https://github.com/brianpcoffey/gis-portfolio/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/brianpcoffey/gis-portfolio/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/brianpcoffey/gis-portfolio/actions/workflows/github-code-scanning/codeql/badge.svg)](https://github.com/brianpcoffey/gis-portfolio/actions/workflows/github-code-scanning/codeql)
-[![Live site](https://img.shields.io/badge/Live_site-brianpcoffey.com-2C7AC3?style=flat)](https://brianpcoffey.com)
+[![Live site](https://img.shields.io/badge/Live_site-gis.brianpcoffey.com-2C7AC3?style=flat)](https://gis.brianpcoffey.com)
 
 A live, full-stack .NET 10 portfolio: 18 interactive demos, mostly GIS and spatial compute, on a layered ASP.NET Core API with PostgreSQL, plus 13 C++ kernels whose benchmarks are published in full, losses included.
 
-**Try it:** [All projects](https://brianpcoffey.com/Projects) · [Home Finder](https://brianpcoffey.com/Projects/HomeFinder) · [Route Planner](https://brianpcoffey.com/Projects/Network) · [Fleet Route Optimizer](https://brianpcoffey.com/Projects/Fleet) · [US State Explorer](https://brianpcoffey.com/Projects/StateExplorer) · [API reference (Scalar)](https://brianpcoffey.com/scalar)
+**Try it:** [All projects](https://gis.brianpcoffey.com/Projects) · [Home Finder](https://gis.brianpcoffey.com/Projects/HomeFinder) · [Route Planner](https://gis.brianpcoffey.com/Projects/Network) · [Fleet Route Optimizer](https://gis.brianpcoffey.com/Projects/Fleet) · [US State Explorer](https://gis.brianpcoffey.com/Projects/StateExplorer) · [API reference (Scalar)](https://gis.brianpcoffey.com/scalar)
 
 | Home Finder | Route Planner | US State Explorer |
 |:---:|:---:|:---:|
-| [![Home Finder: lowering the Max Price slider and running Find Homes ranks Redlands properties by weighted score, plots the top-ranked homes as colored pins and lists them as cards; clicking the first card zooms the map to that home](docs/media/readme/home-finder.gif)](https://brianpcoffey.com/Projects/HomeFinder) | [![Route Planner: clicking the street network snaps the origin to the nearest intersection; A* draws the route to Esri HQ, then Dijkstra finds the same route while exploring more nodes](docs/media/readme/route-planner.gif)](https://brianpcoffey.com/Projects/Network) | [![US State Explorer: clicking Nebraska on the ArcGIS map highlights it and fills the State Details panel, then searching for Colorado selects it and zooms the map there](docs/media/readme/state-explorer.gif)](https://brianpcoffey.com/Projects/StateExplorer) |
+| [![Home Finder: lowering the Max Price slider and running Find Homes ranks Redlands properties by weighted score, plots the top-ranked homes as colored pins and lists them as cards; clicking the first card zooms the map to that home](docs/media/readme/home-finder.gif)](https://gis.brianpcoffey.com/Projects/HomeFinder) | [![Route Planner: clicking the street network snaps the origin to the nearest intersection; A* draws the route to Esri HQ, then Dijkstra finds the same route while exploring more nodes](docs/media/readme/route-planner.gif)](https://gis.brianpcoffey.com/Projects/Network) | [![US State Explorer: clicking Nebraska on the ArcGIS map highlights it and fills the State Details panel, then searching for Colorado selects it and zooms the map there](docs/media/readme/state-explorer.gif)](https://gis.brianpcoffey.com/Projects/StateExplorer) |
 
-*Recorded on the live site, signed out, in the light theme; waits between steps are shortened, and the yellow dot is the pointer. Each clip links to its demo.*
+*Recorded on the live site before its 2026 redesign, signed out, in the light theme; waits between steps are shortened, and the yellow dot is the pointer. Each clip links to its demo.*
 
-[![Home page of brianpcoffey.com in the light theme: the hero with View Projects and Contact buttons](docs/media/readme/home-hero.png)](https://brianpcoffey.com)
+[![Home page of gis.brianpcoffey.com in the light theme: the title Maps above a street map drawn in floating layers](docs/media/readme/home-hero.png)](https://gis.brianpcoffey.com)
 
 ## At a glance
 
-- **Live site.** A .NET 10 Razor Pages app and a versioned JSON API (`/api/v1/...`, documented with OpenAPI and a [Scalar](https://brianpcoffey.com/scalar) reference) host 18 interactive demos, each with a demo page and a technical Details page.
+- **Live site.** A .NET 10 Razor Pages app and a versioned JSON API (`/api/v1/...`, documented with OpenAPI and a [Scalar](https://gis.brianpcoffey.com/scalar) reference) host 18 interactive demos, each with a demo page and a technical Details page.
 - **Layered architecture.** Razor Pages and controllers call service interfaces, which call repository interfaces over EF Core and PostgreSQL. ArcGIS is reached through typed `HttpClient`s with Polly timeout, retry and circuit-breaker policies. See [Solution Architecture](#solution-architecture).
 - **CI gates.** Every push and pull request to `main` runs a format check, a warnings-as-errors build with a complexity gate, the tests with ratcheting coverage floors, a native-parity job (all 13 kernels loaded, then native disabled) and a production Docker build. Render deploys only after those pass. CodeQL (GitHub default setup), dependency review on PRs and a weekly vulnerable-package sweep run alongside.
 - **13 C++ kernels with managed fallbacks.** Each kernel is a C++20 library behind P/Invoke, with a managed C# fallback whose results are checksum-compared against it on every benchmark workload. Measured against that fallback across 21 workloads, native runs at **0.37× to 2.26×** the managed speed: **9 wins, 5 losses, 7 ties** (win ≥ 1.15×, loss ≤ 0.85×, tie within ±15%). **Production runs the managed paths**; the container image ships no native code. Table and method: [Measured speedup](#measured-speedup).
@@ -373,7 +373,7 @@ If a workload ever justifies it, add a CMake build stage to the `Dockerfile` and
 ## Projects Highlighted
 
 ### 🗺️ US State Explorer
-[![US State Explorer: clicking Nebraska on the ArcGIS map highlights it and fills the State Details panel, then searching for Colorado selects it and zooms the map there](docs/media/readme/state-explorer.gif)](https://brianpcoffey.com/Projects/StateExplorer)
+[![US State Explorer: clicking Nebraska on the ArcGIS map highlights it and fills the State Details panel, then searching for Colorado selects it and zooms the map there](docs/media/readme/state-explorer.gif)](https://gis.brianpcoffey.com/Projects/StateExplorer)
 
 Interactive ArcGIS feature exploration with anonymous saved-feature persistence and authenticated collections. The browser handles map rendering, while versioned APIs manage ArcGIS proxying, saved-feature ownership, collection CRUD, and user-scoped PostgreSQL queries.
 
@@ -388,7 +388,7 @@ Interactive ArcGIS feature exploration with anonymous saved-feature persistence 
 ---
 
 ### 🏠 Redlands Smart Home Finder
-[![Home Finder: lowering the Max Price slider and running Find Homes ranks Redlands properties by weighted score, plots the top-ranked homes as colored pins and lists them as cards; clicking the first card zooms the map to that home](docs/media/readme/home-finder.gif)](https://brianpcoffey.com/Projects/HomeFinder)
+[![Home Finder: lowering the Max Price slider and running Find Homes ranks Redlands properties by weighted score, plots the top-ranked homes as colored pins and lists them as cards; clicking the first card zooms the map to that home](docs/media/readme/home-finder.gif)](https://gis.brianpcoffey.com/Projects/HomeFinder)
 
 Property scoring API that ranks Redlands homes using weighted preferences and stores named searches per user. The scoring service is isolated from controller and repository concerns so the ranking algorithm can evolve without changing the API surface. A native C++ kernel accelerates the compute-intensive ranking math when the shared library is present; the managed C# fallback activates automatically when it is not.
 
@@ -462,6 +462,7 @@ Authenticated operations dashboard for fiber orders, materials, shipments, and K
 GPS-style telemetry batch processing pipeline that reduces high-volume sensor or vehicle events into spatial grid aggregates, speed metrics, and anomaly counts for a live-feed style GIS dashboard. A native C++ kernel handles the numeric loops when the shared library is present; the managed fallback activates automatically when it is not. **Measured at 0.41× — the second-slowest of the 21 workloads** (only geometry fan triangulation, at 0.37×, is slower), because the service caps a batch at 10,000 events, so the per-call marshalling is paid far more often than the aggregation work amortises it.
 
 - Channel-oriented GPS event batching with configurable grid size and anomaly threshold
+- Optional live stream in the page: twelve simulated vehicles, one batch every two seconds, stopping by itself after a minute
 - Native C++ telemetry kernel (`geostream_processor`) processes contiguous event arrays via a stable C ABI
 - Aggregate output shaped for ArcGIS JS rendering as point, grid, heatmap, or feature-layer graphics
 - Stateless request/response MVP — no per-user persistence; future evolution paths include Redis-backed windows and SignalR live updates
@@ -475,7 +476,7 @@ GPS-style telemetry batch processing pipeline that reduces high-volume sensor or
 ### 🔷 Geometry Toolkit
 Computational geometry API that transforms map-drawn coordinates into derived geometry ready for GIS visualization and downstream analysis. The architecture establishes the API and native bridge boundary for future robust algorithms; the current MVP implements fan triangulation and bounding-box clipping.
 
-- SVG workbench frontend for point input, operation selection, and result rendering
+- SVG workbench: drag a point or click to add one, choose an operation, and see the result redraw; a JSON field is the keyboard path
 - Native C++ geometry kernel (`spatial_geometry_kernel`) exposing `Geometry_TriangulateFan` and `Geometry_ClipToBoundingBox` through a stable C ABI
 - C# owns preallocated output buffers; native code fills them without cross-runtime allocation
 - Foundation for future Delaunay triangulation, Voronoi generation, polygon intersection, and topology validation with GEOS, CGAL, or Clipper2
@@ -490,6 +491,7 @@ Computational geometry API that transforms map-drawn coordinates into derived ge
 Raster terrain analysis API that generates hillshade and heatmap outputs from dense numeric grid inputs and renders the results as a browser-visible raster grid. The native C++ kernel processes dense arrays when available; the managed fallback computes slope/aspect and Gaussian-style kernel weights in C#. **Measured split: the Gaussian heatmap runs 1.28× faster natively, hillshade 0.83× — slower.** Same kernel, same grid size; the heatmap loop is flat arithmetic over every cell while hillshade pays a 250,000-element `ToArray()` before touching a pixel.
 
 - Hillshade computation from configurable sun azimuth/altitude and per-cell slope/aspect approximation
+- Procedural mountains on a `<canvas>`, colored by height; dragging the sun re-lights them with the server's hillshade
 - Gaussian-style heatmap kernel from weighted point samples over a target raster extent
 - Native C++ raster kernel (`raster_terrain_kernel`) exposing `Raster_GenerateHillshade` and `Raster_GenerateHeatmap`
 - Stateless per-request processing; future evolution paths include PNG tile generation, GeoTIFF/COG ingestion, and Redis tile caching
@@ -501,7 +503,7 @@ Raster terrain analysis API that generates hillshade and heatmap outputs from de
 ---
 
 ### 🗺️ Route Planner
-[![Route Planner: clicking the street network snaps the origin to the nearest intersection; A* draws the route to Esri HQ, then Dijkstra finds the same route while exploring more nodes](docs/media/readme/route-planner.gif)](https://brianpcoffey.com/Projects/Network)
+[![Route Planner: clicking the street network snaps the origin to the nearest intersection; A* draws the route to Esri HQ, then Dijkstra finds the same route while exploring more nodes](docs/media/readme/route-planner.gif)](https://gis.brianpcoffey.com/Projects/Network)
 
 Spatial graph routing API that computes shortest paths and service areas over a ~2,500-node / ~3,190-edge Redlands road network built from real OpenStreetMap data, rendered on a real Leaflet/OpenStreetMap map. Every node is an actual OSM point with true coordinates — real intersections plus curve vertices chosen by deviation-bounded (Douglas–Peucker) simplification, so no edge strays more than ~4 m from the true road — meaning both the network and computed routes trace the real shape of streets, ramps, and freeway curves on the base tiles. Coverage is dense across downtown Redlands and the area around Esri HQ. Supports Dijkstra and A* with a haversine heuristic; the native C++ engine accelerates Dijkstra when the shared library is present, while A* runs managed-only so the heuristic has full access to node coordinates at query time.
 
@@ -669,7 +671,7 @@ Last-mile dispatch planning as an actual optimization problem rather than a shor
 | Layer | Technology |
 |---|---|
 | Backend | ASP.NET Core 10, C# 14 |
-| Frontend | Bootstrap 5, Font Awesome, Vanilla JavaScript, DataTables, D3.js |
+| Frontend | Bootstrap 5, Font Awesome, Vanilla JavaScript, DataTables |
 | Razor Pages | ASP.NET Core Razor Pages |
 | Database | PostgreSQL via Npgsql + EF Core |
 | ORM | Entity Framework Core (code-first, fluent mappings, migrations) |
@@ -686,9 +688,9 @@ Last-mile dispatch planning as an actual optimization problem rather than a shor
 
 ### Frontend styles
 
-Bootstrap 5.3 supplies the grid, components and native color modes (`data-bs-theme`); a small layered set of stylesheets in `Portfolio.Web/wwwroot/css/` adds the palette, theming and page styles. `_Layout.cshtml` loads the global ones in this order: Bootstrap and Font Awesome (vendor), then `base.css` (palette tokens and base elements — every later file consumes its variables), `utilities.css` (intentionally empty of rules; kept so the link keeps resolving), `site.css` (shared component styles), `layout.css` (header, nav, footer, hero, project grids), `components.css` (shared components plus dark-mode theming for Bootstrap and DataTables) and `preferences.css` (user display and accessibility preferences: text scale, contrast, motion, underline, readable font, focus ring). Page stylesheets (e.g. `gis.css`, `spatialcompute.css`, `homefinder.css`) and vendor CSS such as DataTables link from each page's `Styles` section, which renders after the globals.
+Bootstrap 5.3 supplies the grid, components and native color modes (`data-bs-theme`); a small layered set of stylesheets in `Portfolio.Web/wwwroot/css/` adds the palette, theming and page styles. `_Layout.cshtml` loads the global ones in this order: Bootstrap and Font Awesome (vendor), then `base.css` (palette tokens and base elements — every later file consumes its variables), `site.css` (buttons, fields, dialogs, notices), `layout.css` (bar, titles, demo tiles, footer, page motion), `components.css` (cards, figures, tables, badges) and `preferences.css` (user display and accessibility preferences: text scale, contrast, motion, underline, readable font, focus ring). Page stylesheets (e.g. `gis.css`, `spatialcompute.css`, `homefinder.css`) and vendor CSS such as DataTables link from each page's `Styles` section, which renders after the globals.
 
-Tokens live in `base.css`: never hard-code palette colors, use `var(--text)`, `var(--surface)`, `var(--accent)`; dark mode is `body.dark-mode { --var: … }`. Leaflet and Esri basemap tiles stay light in both themes, so marks drawn over them use the theme-independent `--map-series-1…8` / `--map-muted` tokens, declared once in `:root` and never redefined in dark mode, while charts and SVG panels on the page surface use the theme-aware `--chart-1…8`. Page-specific rules are scoped under a page class, and `preferences.css` neutralizes every transition and animation when the user (or the OS) asks for reduced motion.
+Tokens live in `base.css`: never hard-code palette colors, use `var(--text)`, `var(--surface)`, `var(--accent)`; dark mode is `body.dark-mode { --var: … }`. Maps follow the theme as well (Esri maps switch their basemap, and `mapped.css` turns the OpenStreetMap day tiles over with a filter), while the marks drawn over them keep the theme-independent `--map-series-1…8` / `--map-muted` tokens, declared once in `:root` and never redefined in dark mode. Charts and SVG panels on the page surface use the theme-aware `--chart-1…8`. Each demo has one entry in `Portfolio.Web/Demos/DemoCatalog.cs` (name, one line, one sentence, group), which the home page, the list of demos and both of its pages read, and one drawing in `wwwroot/img/demos.svg`. Page-specific rules are scoped under a page class, and `preferences.css` neutralizes every transition and animation when the user (or the OS) asks for reduced motion.
 
 ---
 

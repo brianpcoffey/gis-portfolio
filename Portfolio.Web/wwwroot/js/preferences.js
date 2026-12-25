@@ -44,6 +44,9 @@
                 root.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
                 root.setAttribute('data-theme', v);
                 if (document.body) document.body.classList.toggle('dark-mode', dark);
+                // The colour of the browser's own bars, on phones.
+                var meta = document.querySelector('meta[name="theme-color"]');
+                if (meta) meta.content = dark ? '#0b0c0e' : '#f3f4f6';
             }
         },
         contrast: {
@@ -233,17 +236,33 @@
         }
     }
 
-    function cycleTheme() {
-        set('theme', prefs.theme === 'dark' ? 'light' : 'dark');
+    /** Runs a theme change so that the new look opens as a circle from the button that was pressed. */
+    function reveal(button, change) {
+        if (!document.startViewTransition || root.getAttribute('data-motion') === 'reduce') { change(); return; }
+        var box = button.getBoundingClientRect();
+        var x = box.left + box.width / 2, y = box.top + box.height / 2;
+        var radius = Math.hypot(Math.max(x, window.innerWidth - x), Math.max(y, window.innerHeight - y));
+        var at = 'px at ' + x + 'px ' + y + 'px)';
+        root.classList.add('theming');
+        var done = function () { root.classList.remove('theming'); };
+        var transition = document.startViewTransition(change);
+        transition.ready.then(function () {
+            root.animate(
+                { clipPath: ['circle(0' + at, 'circle(' + radius + at] },
+                { duration: 600, easing: 'cubic-bezier(0.3, 0, 0.1, 1)', pseudoElement: '::view-transition-new(root)' });
+        }).catch(function () { /* skipped, for example in a background tab: the change itself has run */ });
+        transition.finished.then(done, done);
+    }
+
+    function cycleTheme(e) {
+        reveal(e.currentTarget, function () { set('theme', prefs.theme === 'dark' ? 'light' : 'dark'); });
     }
 
     function updateThemeToggle() {
         var dark = prefs.theme === 'dark';
-        var icon = document.getElementById('themeIcon');
         var btn = document.getElementById('themeToggle');
-        // The icon shows the state you would switch *to*, so it reads as an
-        // action rather than a status indicator.
-        if (icon) icon.className = 'fa-solid ' + (dark ? 'fa-sun' : 'fa-moon');
+        // The icon (layout.css picks it) shows the state you would switch *to*, so it
+        // reads as an action rather than a status indicator.
         if (btn) {
             // A named toggle button: the name stays fixed and aria-pressed carries
             // the state, so screen readers announce "Dark mode, toggle button,
@@ -275,7 +294,11 @@
     function wireControls() {
         // Segmented buttons: <button data-pref="theme" data-value="dark">
         document.querySelectorAll('[data-pref][data-value]').forEach(function (b) {
-            b.addEventListener('click', function () { set(b.getAttribute('data-pref'), b.getAttribute('data-value')); });
+            var key = b.getAttribute('data-pref'), value = b.getAttribute('data-value');
+            b.addEventListener('click', function () {
+                if (key === 'theme' && value !== prefs.theme) reveal(b, function () { set(key, value); });
+                else set(key, value);
+            });
         });
         // Inputs: checkboxes (switches) and ranges
         document.querySelectorAll('input[data-pref]').forEach(function (inp) {

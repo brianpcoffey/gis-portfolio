@@ -12,8 +12,8 @@ $(document).ready(function () {
     $(document).on('click', '#btnNewMaterial', function () {
         showMaterialModal();
     });
-    // Row and detail-modal actions (delegated; replaces inline onclick handlers)
-    $(document).on('click', '#plantOpsInventoryTable [data-action], #plantOpsModals [data-action]', function () {
+    // Row actions (delegated; replaces inline onclick handlers)
+    $(document).on('click', '#plantOpsInventoryTable [data-action]', function () {
         const id = Number($(this).attr('data-id'));
         switch ($(this).attr('data-action')) {
             case 'edit': showMaterialModal(id); break;
@@ -32,7 +32,6 @@ function loadInventoryTable() {
         .then(data => {
             if (inventoryTable) {
                 inventoryTable.clear().rows.add(data).draw();
-                showToast('Inventory loaded', 'success');
                 return;
             }
             inventoryTable = $('#plantOpsInventoryTable').DataTable({
@@ -73,7 +72,6 @@ function loadInventoryTable() {
                 autoWidth: false,
                 language: { emptyTable: 'No inventory found.' }
             });
-            showToast('Inventory loaded', 'success');
         })
         .catch(err => {
             const message = plantOpsFailure('Failed to load inventory', err);
@@ -81,40 +79,6 @@ function loadInventoryTable() {
             showToast(message, 'danger');
         })
         .finally(() => $('#inventoryTableSpinner').addClass('d-none'));
-}
-
-function showMaterialDetailModal(material) {
-    let modalId = 'plantOpsMaterialDetailModal';
-    let $modals = $('#plantOpsModals');
-    $modals.empty();
-    let modalHtml = `
-<div class="modal fade" id="${modalId}" tabindex="-1" aria-labelledby="${modalId}Label" aria-modal="true" role="dialog">
-  <div class="modal-dialog">
-    <div class="modal-content theme-surface">
-      <div class="modal-header">
-        <h5 class="modal-title" id="${modalId}Label">Material Details</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-      </div>
-      <div class="modal-body">
-        <dl class="row mb-0">
-          <dt class="col-5">Name</dt><dd class="col-7">${PortfolioDom.escapeHtml(material.name)}</dd>
-          <dt class="col-5">SKU</dt><dd class="col-7">${PortfolioDom.escapeHtml(material.sku)}</dd>
-          <dt class="col-5">Qty On Hand</dt><dd class="col-7">${material.qtyOnHand}</dd>
-          <dt class="col-5">Unit Cost</dt><dd class="col-7">$${material.unitCost.toFixed(2)}</dd>
-          <dt class="col-5">Total Value</dt><dd class="col-7">$${material.totalValue.toFixed(2)}</dd>
-          <dt class="col-5">Reorder Point</dt><dd class="col-7">${material.reorderPoint}</dd>
-        </dl>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-        <button type="button" class="btn btn-accent" data-action="receive" data-id="${Number(material.id)}">Receive Stock</button>
-      </div>
-    </div>
-  </div>
-</div>`;
-    $modals.html(modalHtml);
-    let modal = new bootstrap.Modal(document.getElementById(modalId));
-    modal.show();
 }
 
 window.showReceiveStockModal = function (materialId) {
@@ -152,22 +116,13 @@ window.showReceiveStockModal = function (materialId) {
     let modal = new bootstrap.Modal(document.getElementById(modalId));
     modal.show();
 
-        $('#receiveStockForm').on('submit', function (e) {
-        e.preventDefault();
-        let formData = Object.fromEntries(new FormData(this).entries());
-        formData.quantity = parseFloat(formData.quantity);
-        window.apiFetch(`${window.PortfolioApi.routes.fiber.materials}/${materialId}/receive`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(formData)
-        })
-        .then(plantOpsJson)
-        .then(() => {
-            modal.hide();
-            showToast('Stock received', 'success');
-            loadInventoryTable();
-        })
-        .catch(err => showToast(plantOpsFailure('Failed to receive stock', err), 'danger'));
+    plantOpsSave(document.getElementById('receiveStockForm'), modal, {
+        url: `${window.PortfolioApi.routes.fiber.materials}/${materialId}/receive`,
+        method: 'POST',
+        payload: fields => ({ ...fields, quantity: parseFloat(fields.quantity) }),
+        saved: 'Stock received',
+        failed: 'Failed to receive stock',
+        reload: loadInventoryTable
     });
 };
 
@@ -222,15 +177,15 @@ function renderMaterialModal(material, isEdit, modalId, $modals) {
         </div>
         <div class="mb-3">
           <label class="form-label">Qty On Hand</label>
-          <input type="number" class="form-control" name="qtyOnHand" value="${material.qtyOnHand || ''}" step="any" required />
+          <input type="number" class="form-control" name="qtyOnHand" value="${material.qtyOnHand ?? ''}" step="any" required />
         </div>
         <div class="mb-3">
           <label class="form-label">Unit Cost</label>
-          <input type="number" class="form-control" name="unitCost" value="${material.unitCost || ''}" step="any" required />
+          <input type="number" class="form-control" name="unitCost" value="${material.unitCost ?? ''}" step="any" required />
         </div>
         <div class="mb-3">
           <label class="form-label">Reorder Point</label>
-          <input type="number" class="form-control" name="reorderPoint" value="${material.reorderPoint || ''}" step="any" required />
+          <input type="number" class="form-control" name="reorderPoint" value="${material.reorderPoint ?? ''}" step="any" required />
         </div>
       </div>
       <div class="modal-footer">
@@ -245,26 +200,18 @@ function renderMaterialModal(material, isEdit, modalId, $modals) {
     let modal = new bootstrap.Modal(document.getElementById(modalId));
     modal.show();
 
-    $('#materialForm').on('submit', function (e) {
-        e.preventDefault();
-        let formData = Object.fromEntries(new FormData(this).entries());
-        formData.qtyOnHand = parseFloat(formData.qtyOnHand);
-        formData.unitCost = parseFloat(formData.unitCost);
-        formData.reorderPoint = parseFloat(formData.reorderPoint);
-        let method = isEdit ? 'PUT' : 'POST';
-        let url = isEdit ? `${window.PortfolioApi.routes.fiber.materials}/${material.id}` : window.PortfolioApi.routes.fiber.materials;
-        window.apiFetch(url, {
-            method: method,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(formData)
-        })
-        .then(plantOpsJson)
-        .then(() => {
-            modal.hide();
-            showToast(`Material ${isEdit ? 'updated' : 'created'}`, 'success');
-            loadInventoryTable();
-        })
-        .catch(err => showToast(plantOpsFailure('Failed to save material', err), 'danger'));
+    plantOpsSave(document.getElementById('materialForm'), modal, {
+        url: isEdit ? `${window.PortfolioApi.routes.fiber.materials}/${material.id}` : window.PortfolioApi.routes.fiber.materials,
+        method: isEdit ? 'PUT' : 'POST',
+        payload: fields => ({
+            ...fields,
+            qtyOnHand: parseFloat(fields.qtyOnHand),
+            unitCost: parseFloat(fields.unitCost),
+            reorderPoint: parseFloat(fields.reorderPoint)
+        }),
+        saved: `Material ${isEdit ? 'updated' : 'created'}`,
+        failed: 'Failed to save material',
+        reload: loadInventoryTable
     });
 }
 window.renderMaterialModal = renderMaterialModal;
@@ -278,6 +225,7 @@ async function deleteMaterial(materialId) {
     .then(() => {
         showToast('Material deleted', 'success');
         loadInventoryTable();
+        loadDashboardStats();
     })
     .catch(err => showToast(plantOpsFailure('Failed to delete material', err), 'danger'));
 }

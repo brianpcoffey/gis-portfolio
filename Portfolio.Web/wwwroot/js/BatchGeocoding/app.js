@@ -2,6 +2,7 @@
 (function () {
     "use strict";
 
+    var MAX_ROWS = 1000;        // as BatchGeocodingService allows
     var _file = null;           // raw File object
     var _results = [];          // full result array from API
     var _dataTable = null;      // DataTables instance
@@ -29,31 +30,6 @@
     var filterBtns           = document.querySelectorAll(".filter-btn");
     var fmt                  = window.PortfolioFormat;
     var announce             = window.PortfolioUi.announce;
-
-    // Simple state-machine CSV parser that handles quoted fields with commas.
-    function parseCSVLine(line) {
-        var fields = [];
-        var field = "";
-        var inQuotes = false;
-        for (var i = 0; i < line.length; i++) {
-            var ch = line[i];
-            if (ch === '"') {
-                if (inQuotes && line[i + 1] === '"') {
-                    field += '"';
-                    i++;
-                } else {
-                    inQuotes = !inQuotes;
-                }
-            } else if (ch === "," && !inQuotes) {
-                fields.push(field.trim());
-                field = "";
-            } else {
-                field += ch;
-            }
-        }
-        fields.push(field.trim());
-        return fields;
-    }
 
     function countDataRows(csvText) {
         var lines = csvText.split(/\r?\n/).filter(function (l) { return l.trim() !== ""; });
@@ -98,7 +74,24 @@
     csvFileInput.addEventListener("change", function () {
         if (csvFileInput.files && csvFileInput.files.length > 0) {
             handleFile(csvFileInput.files[0]);
+            csvFileInput.value = ""; // so that the same file can be picked again after a change to it
         }
+    });
+
+    // A sample is ready to use with one click; the arrow next to it downloads it.
+    document.querySelectorAll("[data-sample]").forEach(function (button) {
+        button.addEventListener("click", function () {
+            var url = button.parentNode.querySelector("a").href;
+            window.apiFetch(url)
+                .then(function (res) {
+                    if (!res.ok) throw new Error("status " + res.status);
+                    return res.blob();
+                })
+                .then(function (blob) {
+                    handleFile(new File([blob], url.split("/").pop(), { type: "text/csv" }));
+                })
+                .catch(function (err) { showUploadAlert("The sample could not be loaded (" + err.message + ")."); });
+        });
     });
 
     function handleFile(file) {
@@ -110,17 +103,22 @@
             return;
         }
 
-        _file = file;
         var reader = new FileReader();
+        reader.onerror = function () { showUploadAlert("The file could not be read."); };
         reader.onload = function (e) {
             var text = e.target.result;
             var rowCount = countDataRows(text);
 
             if (rowCount === 0) {
                 showUploadAlert("The CSV file has no data rows. Please include at least one address row after the header.");
-                _file = null;
                 return;
             }
+            if (rowCount > MAX_ROWS) {
+                showUploadAlert("The CSV file has " + fmt.number(rowCount) + " data rows. The most is " + fmt.number(MAX_ROWS) + ".");
+                return;
+            }
+
+            _file = file;
 
             fileInfoName.textContent = file.name;
             fileInfoSize.textContent = formatBytes(file.size);
@@ -270,12 +268,13 @@
                 { title: "Original Address", render: $.fn.dataTable.render.text() },
                 { title: "Status",           width: "100px" },
                 { title: "Matched Address", render: $.fn.dataTable.render.text() },
-                { title: "Score",            width: "110px", orderable: false },
+                { title: "Score",            width: "96px", orderable: false },
                 { title: "Lat",              width: "90px"  },
                 { title: "Lng",              width: "90px"  }
             ],
             pageLength: 25,
             order: [[0, "asc"]],
+            autoWidth: false,
             language: {
                 emptyTable: "No results to display."
             }
@@ -289,8 +288,6 @@
         filterBtns.forEach(function (b) {
             var on = b === active;
             b.classList.toggle("active", on);
-            b.classList.toggle("btn-accent", on);
-            b.classList.toggle("btn-outline-accent", !on);
             b.setAttribute("aria-pressed", on ? "true" : "false");
         });
     }
@@ -348,7 +345,7 @@
     function csvEscape(value) {
         if (value === null || value === undefined) return "";
         var str = String(value);
-        if (str.indexOf(",") !== -1 || str.indexOf('"') !== -1 || str.indexOf("\n") !== -1) {
+        if (/[",\r\n]/.test(str)) {
             return '"' + str.replace(/"/g, '""') + '"';
         }
         return str;

@@ -2,19 +2,11 @@
 @model Portfolio.Web.Pages.Projects.Response.DetailsModel
 @{
 	Layout = "/Pages/Shared/_Layout.cshtml";
-	ViewData["Title"] = "Emergency Response Coverage Optimizer – Technical Details";
 }
 
-<div class="container py-5">
-	<div class="mb-4 d-flex align-items-center justify-content-between gap-3">
-		<h1 class="mb-0"><i class="fa-solid fa-truck-medical me-2" aria-hidden="true"></i>Emergency Response Coverage Optimizer – Technical Details</h1>
-		<a href="/Projects/Response" class="btn btn-outline-accent btn-sm flex-shrink-0" aria-label="Back to the Emergency Response Coverage Optimizer demo">
-			<i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Back to Demo
-		</a>
-	</div>
-
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">High-Level System Overview</h2>
+<div class="reading">
+	<section class="panel">
+		<h2>High-Level System Overview</h2>
 		<ul>
 			<li><strong>Purpose:</strong> Answer the question a fire chief has to defend in front of a city council — where do the stations go, and does the result meet the standard we are measured against?</li>
 			<li><strong>Domain:</strong> Public-safety response planning. The deliverables are the ones a deployment analyst actually produces: drive-time <code>isochrones</code>, a <code>p-median</code> siting, first-due <code>districting</code>, and an <code>NFPA 1710</code> compliance verdict.</li>
@@ -25,8 +17,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Algorithm</h2>
+	<section class="panel">
+		<h2>Algorithm</h2>
 		<ul>
 			<li><strong>Travel-time matrix:</strong> One row-major cost matrix of every candidate against every demand point, built by running Dijkstra once per candidate over a single prebuilt adjacency structure. 24 × 450 = 10,800 cells in roughly 18 ms.</li>
 			<li><strong>Distance to time happens outside the search:</strong> Edge costs stay in along-road kilometres and are converted to minutes only after the graph search finishes. A*'s haversine heuristic is admissible only while costs are distances; if minutes ever leaked into the edges it would quietly start returning suboptimal routes.</li>
@@ -39,8 +31,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">API Layer</h2>
+	<section class="panel">
+		<h2>API Layer</h2>
 		<ul>
 			<li><strong>Endpoints:</strong> <code>GET /api/v1/response/scenario</code>, <code>POST /api/v1/response/isochrone</code>, <code>POST /api/v1/response/optimize</code>.</li>
 			<li><strong>Versioning:</strong> <code>Asp.Versioning</code> with the version in the route template, matching every other API in the portfolio.</li>
@@ -52,8 +44,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Services and Native Boundary</h2>
+	<section class="panel">
+		<h2>Services and Native Boundary</h2>
 		<ul>
 			<li><strong>Kernel:</strong> <code>facility_location_kernel</code>, a C++20 shared library exposing <code>Facility_SolvePMedian</code> and <code>Facility_EvaluateCoverage</code> through a stable C ABI with status-code returns and caller-allocated output buffers.</li>
 			<li><strong>Where the boundary sits:</strong> The kernel takes flat primitive buffers — a cost matrix, a weight vector, a facility count — and returns candidate indices, an assignment array, and the distribution statistics. Everything that needs domain identifiers (candidate ids, demand ids, the NFPA verdict) is assembled in C#, so DTO construction lives in exactly one place.</li>
@@ -83,8 +75,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Engineering Decisions and Tradeoffs</h2>
+	<section class="panel">
+		<h2>Engineering Decisions and Tradeoffs</h2>
 		<ul>
 			<li><strong>Travel time only:</strong> The model reports travel time, not response time. Turnout time, dispatch processing, and traffic are all excluded, and the page says so. Real NFPA reporting adds roughly 60–80 seconds of turnout on top of everything shown here, so the absolute numbers are optimistic even though the comparisons between sitings are not.</li>
 			<li><strong>Nearest station always responds:</strong> Every demand point is assigned to its closest open station. Reality is unit availability — the first-due engine is frequently already on a call, and the second-due unit is the one that actually arrives. Modelling that needs a queueing model with call arrival rates and service times, which is a different project.</li>
@@ -96,8 +88,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Interview Discussion Points</h2>
+	<section class="panel">
+		<h2>Interview Discussion Points</h2>
 		<ul>
 			<li>NFPA 1710 is written as a 90th percentile, not a mean. Why does that distinction change where you put stations, and what does optimizing the mean hide?</li>
 			<li>p-median is NP-hard and Teitz-Bart is a local-search heuristic. How far from optimal can it be, and how would you bound that?</li>

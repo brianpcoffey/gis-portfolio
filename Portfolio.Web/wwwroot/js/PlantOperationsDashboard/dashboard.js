@@ -1,5 +1,5 @@
 // Plant Operations Dashboard - Dashboard JS
-// Handles dashboard stats, D3 charts, and ArcGIS map
+// Handles dashboard stats, graphs, and the ArcGIS map
 
 
 
@@ -32,6 +32,63 @@ window.plantOpsOk = plantOpsOk;
 window.plantOpsFailure = plantOpsFailure;
 window.plantOpsAlert = plantOpsAlert;
 
+// plantOpsSave: sends a dialog's form. payload(fields) makes the body, saved is the toast, reload() runs after it.
+// One save in flight at a time: a double click or a double Enter would otherwise send it twice, and receive the same
+// stock twice or issue one order number to two orders (FiberOrderService.NextOrderNumberAsync).
+function plantOpsSave(form, modal, { url, method, payload, saved, failed, reload }) {
+    let saving = false;
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (saving) return;
+        saving = true;
+        // aria-disabled rather than disabled keeps focus on the button; busy() also swallows the click that
+        // Enter in a field fires at the form's default button.
+        const done = PortfolioUi.busy({ buttons: [form.querySelector('button[type="submit"]')] });
+        // In a promise, so that a field that payload() cannot read ends in the catch below as well.
+        new Promise(resolve => resolve(window.apiFetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload(Object.fromEntries(new FormData(form).entries())))
+        })))
+            .then(plantOpsJson)
+            .then(() => {
+                // The modal is closing and its form is thrown away, so the button stays busy: no second save.
+                modal.hide();
+                showToast(saved, 'success');
+                reload();
+                loadDashboardStats();
+            })
+            .catch(err => {
+                saving = false;
+                done();
+                showToast(plantOpsFailure(failed, err), 'danger');
+            });
+    });
+}
+// plantOpsOptions: a status list; a status that is not in it stays in the form instead of turning into the first one.
+function plantOpsOptions(list, current) {
+    const all = current && !list.includes(current) ? [current, ...list] : list;
+    return all.map(s => `<option value="${PortfolioDom.escapeHtml(s)}"${current === s ? ' selected' : ''}>${PortfolioDom.escapeHtml(s)}</option>`).join('');
+}
+// plantOpsDay: a DataTables renderer for days. They are stored as midnight UTC, so the local day would be the one before
+// in America; the first ten characters are the day itself. Sorted by the stored value, not by the text.
+function plantOpsDay(value, type) {
+    if (!value) return '';
+    if (type === 'sort' || type === 'type') return value;
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString();
+}
+
+// Each label in a dialog names the field after it.
+document.addEventListener('show.bs.modal', e => {
+    e.target.querySelectorAll('label.form-label:not([for])').forEach((label, i) => {
+        const field = label.nextElementSibling;
+        if (!field) return;
+        field.id = field.id || `${e.target.id}Field${i}`;
+        label.htmlFor = field.id;
+    });
+});
+
 // Focus after a modal closes. Every modal here is built fresh in #plantOpsModals, and a save re-renders
 // the table that held its opener, so Bootstrap's own restore (data-api triggers only) finds nothing and
 // focus is left on the hidden modal. Remember the opener on show; after hide, focus it if it is still in
@@ -59,6 +116,7 @@ if (typeof loadPlantOpsMap !== 'function') {
     let plantOpsMapView = null;
     let plantOpsMapInstance = null;
     let plantOpsGraphicsLayer = null;
+    let plantOpsLinesLayer = null; // under the pins
 
     // Resolves true once the map is ready, false when the ArcGIS API is not available. The SDK script is
     // loaded from the page markup (deferred, SRI-pinned): after a network failure or an SRI block `$arcgis` is
@@ -86,13 +144,16 @@ if (typeof loadPlantOpsMap !== 'function') {
         const initialBasemap = basemapSelect ? basemapSelect.value : 'dark-gray-vector';
         plantOpsMapInstance = new Map({ basemap: initialBasemap });
         plantOpsGraphicsLayer = new GraphicsLayer();
-        plantOpsMapInstance.add(plantOpsGraphicsLayer);
+        plantOpsLinesLayer = new GraphicsLayer();
+        plantOpsMapInstance.addMany([plantOpsLinesLayer, plantOpsGraphicsLayer]);
 
         plantOpsMapView = new MapView({
             container: 'plantOpsMap',
             map: plantOpsMapInstance,
             center: [-98.5795, 39.8283], // Center of North America (USA)
-            zoom: 4
+            zoom: 4,
+            highlightOptions: { haloOpacity: 0, fillOpacity: 0 }, // the popup shows which pin is meant
+            popup: { dockEnabled: false, dockOptions: { buttonEnabled: false, breakpoint: false }, visibleElements: { actionBar: false, collapseButton: false } }
         });
 
         if (basemapSelect) {
@@ -118,45 +179,76 @@ if (typeof loadPlantOpsMap !== 'function') {
     }
 
     async function plotPlantOpsShipments(shipments) {
-        const [Graphic, Point, SimpleMarkerSymbol, PopupTemplate] = await window.$arcgis.import([
+        const [Graphic, Point, Polyline, PopupTemplate] = await window.$arcgis.import([
             '@arcgis/core/Graphic.js',
             '@arcgis/core/geometry/Point.js',
-            '@arcgis/core/symbols/SimpleMarkerSymbol.js',
+            '@arcgis/core/geometry/Polyline.js',
             '@arcgis/core/PopupTemplate.js'
         ]);
+        const el = PortfolioDom.el;
+        plantOpsMapView.closePopup?.();
         plantOpsGraphicsLayer.removeAll();
+        plantOpsLinesLayer.removeAll();
         shipments.forEach(s => {
             const lon = Number(s.destinationLng);
             const lat = Number(s.destinationLat);
             if (isNaN(lat) || isNaN(lon) || (lat === 0 && lon === 0)) return;
 
             // Status tokens (resolved for the current theme): in transit / delivered / other.
-            const color = s.status?.toLowerCase().includes('in transit')
+            const color = /in ?transit/i.test(s.status)
                 ? PortfolioCharts.status('success')
                 : s.status?.toLowerCase().includes('deliv')
                     ? PortfolioCharts.status('info')
                     : PortfolioCharts.status('warning');
 
+            const from = [Number(s.originLng), Number(s.originLat)];
+            if (isFinite(from[0]) && isFinite(from[1]) && (from[0] || from[1])) {
+                plantOpsLinesLayer.add(new Graphic({
+                    geometry: new Polyline({ paths: [plantOpsArc(from, [lon, lat])] }),
+                    symbol: { type: 'simple-line', color: `${color}aa`, width: 2, cap: 'round', join: 'round' }
+                }));
+            }
+
             plantOpsGraphicsLayer.add(new Graphic({
                 geometry: new Point({ longitude: lon, latitude: lat }),
-                symbol: new SimpleMarkerSymbol({
-                    color, size: 12,
-                    outline: { color: [255, 255, 255], width: 1 }
-                }),
+                symbol: PortfolioPins.picture(color, 'box'),
                 attributes: s,
                 popupTemplate: new PopupTemplate({
-                    title: `${PortfolioDom.escapeHtml(s.trackingNumber)} — ${PortfolioDom.escapeHtml(s.carrierName)}`,
-                    content: `Status: ${PortfolioDom.escapeHtml(s.status)}<br/>Dest: ${PortfolioDom.escapeHtml(s.destinationCity)}, ${PortfolioDom.escapeHtml(s.destinationState)}`
+                    title: PortfolioDom.escapeHtml(`${s.destinationCity}, ${s.destinationState}`),
+                    content: () => el('div', { class: 'map-card' },
+                        el('p', { class: 'map-card__lead' }, s.status),
+                        el('p', { class: 'map-card__foot' }, `${s.carrierName} · ${s.trackingNumber}`))
                 })
             }));
         });
-        const points = plantOpsGraphicsLayer.graphics.toArray();
-        if (points.length) {
-            plantOpsMapView.goTo(points, { padding: 50 });
+        // All pins and lines, with room around them.
+        const shown = [...plantOpsGraphicsLayer.graphics.toArray().map(g => [[g.geometry.longitude, g.geometry.latitude]]),
+            ...plantOpsLinesLayer.graphics.toArray().map(g => g.geometry.paths[0])];
+        if (shown.length) {
+            plantOpsMapView.goTo(new Polyline({ paths: shown }).extent.expand(1.35), { animate: document.documentElement.dataset.motion !== 'reduce' }).catch(() => { });
         } else {
             showToast('No shipments with coordinates found.', 'warning');
         }
     }
+
+    // From the plant to the customer in a light bow, as on a flight map.
+    function plantOpsArc(from, to) {
+        const bend = Math.hypot(to[0] - from[0], to[1] - from[1]) * 0.16, path = [];
+        for (let i = 0; i <= 32; i++) {
+            const t = i / 32;
+            path.push([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t + Math.sin(t * Math.PI) * bend]);
+        }
+        return path;
+    }
+
+    // After a shipment was added, changed or deleted.
+    window.reloadPlantOpsMap = function () {
+        if (!plantOpsMapView?.ready) return;
+        window.apiFetch(window.PortfolioApi.routes.fiber.shipments)
+            .then(plantOpsJson)
+            .then(plotPlantOpsShipments)
+            .catch(err => console.error(err));
+    };
 
     window.loadPlantOpsMap = function () {
         initPlantOpsMap()
@@ -189,19 +281,15 @@ function loadDashboardStats() {
         .then(plantOpsJson)
         .then(data => {
             updateDashboardBadges(data);
-            plantOpsChartData = data;
             renderDashboardCharts(data);
             describeDashboardCharts(data);
-            showToast('Dashboard loaded', 'success');
         })
         .catch(err => {
             const message = plantOpsFailure('Failed to load dashboard data', err);
-            plantOpsChartData = null;
             ['#plantOpsRevenueChart', '#plantOpsOrdersChart', '#plantOpsInventoryChart'].forEach(sel => {
-                // role="img" prunes its children from the accessibility tree, so the container stops being
-                // an image while it shows the error. The three cards show the failure as plain text and
-                // the danger toast below (role="alert") is the one announcement, not four.
-                $(sel).empty().removeAttr('role aria-label').append($('<div class="text-danger small"></div>').text(message));
+                // The three cards show the failure as plain text and the danger toast below (role="alert")
+                // is the one announcement, not four.
+                $(sel).empty().append($('<div class="text-danger small"></div>').text(message));
             });
             showToast(plantOpsFailure('Failed to load dashboard', err), 'danger');
         })
@@ -213,12 +301,12 @@ function loadDashboardStats() {
 }
 
 // One-sentence text equivalents of the three charts. PortfolioCharts.describe adds a visually hidden
-// paragraph after each chart and points the chart's aria-describedby at it (the charts are role="img").
+// paragraph after each chart and points the chart's aria-describedby at it.
 // Called once all three charts have rendered, so a failed render never leaves a stale description.
 function describeDashboardCharts(data) {
     const money = v => PortfolioFormat.money(v, { compact: true });
     const plural = (n, word) => `${PortfolioFormat.number(n)} ${word}${n === 1 ? '' : 's'}`;
-    const describe = (id, sentence) => PortfolioCharts.describe(document.getElementById(id), sentence);
+    const describe = (id, sentence) => PortfolioCharts.describe(document.querySelector(`#${id} svg`), sentence);
 
     // "<subject>, <total> in total: 5 Open, 4 Shipped." (at most eight entries, then "and N more")
     const describeCounts = (id, subject, emptyText, rows, labelKey) => {
@@ -247,222 +335,36 @@ function describeDashboardCharts(data) {
 }
 
 function updateDashboardBadges(data) {
-    $('#badgeActiveShipments').text(`${data.activeShipments ?? 0} Active Shipments`);
-    $('#badgeOpenOrders').text(`${data.openOrders ?? 0} Open Orders`);
-    $('#badgeLowStock').text(`${data.lowStockAlerts ?? 0} Low Stock`);
+    $('#badgeActiveShipments').text(PortfolioFormat.number(data.activeShipments ?? 0));
+    $('#badgeOpenOrders').text(PortfolioFormat.number(data.openOrders ?? 0));
+    $('#badgeLowStock').text(PortfolioFormat.number(data.lowStockAlerts ?? 0)).toggleClass('is-low', (data.lowStockAlerts ?? 0) > 0);
 }
 
-// The charts are drawn at the width their cards have now (outer width, in SVG units) and sized by their
-// viewBox: .plant-ops-chart svg (plantoperationsdashboard.css) makes each fill its card, so it scales down
-// with the window and never overflows it, and redrawPlantOpsCharts draws them again at the new width once a
-// resize has settled, which keeps the text at its real size. The three cards are equally wide (col-lg-4,
-// stacked at the same width below lg), so the width is measured once per draw, on the first card.
-const PLANT_OPS_CHART_HEIGHT = 320;
-const PLANT_OPS_CHART_MIN_WIDTH = 200;
-let plantOpsChartDrawnWidth = 0;
-function plantOpsChartWidth() {
-    const card = document.getElementById('plantOpsRevenueChart');
-    return card ? Math.max(card.clientWidth, PLANT_OPS_CHART_MIN_WIDTH) : 0;
-}
-function plantOpsChartFrame(container, outerWidth) {
-    const margin = { top: 24, right: 24, bottom: 40, left: 60 };
-    const svg = container.append('svg')
-        .attr('viewBox', `0 0 ${outerWidth} ${PLANT_OPS_CHART_HEIGHT}`)
-        .append('g')
-        .attr('transform', `translate(${margin.left},${margin.top})`);
-    return {
-        svg,
-        margin,
-        width: outerWidth - margin.left - margin.right,
-        height: PLANT_OPS_CHART_HEIGHT - margin.top - margin.bottom
-    };
-}
-
-// What the charts were last drawn from, so a resize can draw them again. Null until the data has loaded,
-// and again after a failed load (the cards then show the error and there is nothing to draw).
-let plantOpsChartData = null;
+// The three graphs (graph.js draws them, and again when their width changes).
 function renderDashboardCharts(data) {
-    const outerWidth = plantOpsChartWidth();
-    plantOpsChartDrawnWidth = outerWidth;
-    renderRevenueChart(data.revenueByMonth || [], outerWidth);
-    renderOrdersChart(data.ordersByStatus || [], outerWidth);
-    renderInventoryChart(data.inventoryByCategory || [], outerWidth);
+    const whole = v => PortfolioFormat.number(v);
+    renderPlantOpsChart('plantOpsRevenueChart', 'No revenue data.', (data.revenueByMonth || []).map(d => [d.month, d.revenue]),
+        v => PortfolioFormat.money(v, { compact: v >= 1000 }), v => (v >= 1000 ? `$${PortfolioFormat.number(v / 1000)}K` : `$${v}`));
+    renderPlantOpsChart('plantOpsOrdersChart', 'No order status data.',
+        (data.ordersByStatus || []).map(d => [/^in ?production$/i.test(d.status) ? 'In work' : d.status, d.count]), whole, whole);
+    renderPlantOpsChart('plantOpsInventoryChart', 'No inventory data.',
+        (data.inventoryByCategory || []).map(d => [d.category, d.count]), whole, whole);
 }
 
-// Draws the charts again at the width their cards have now. Waits until the resizing has settled, and does
-// nothing when only the height changed (the address bar of a phone browser sliding away fires resize too).
-let plantOpsResizeTimer = null;
-function redrawPlantOpsCharts() {
-    clearTimeout(plantOpsResizeTimer);
-    plantOpsResizeTimer = setTimeout(() => {
-        const width = plantOpsChartWidth();
-        if (!plantOpsChartData || width === 0 || width === plantOpsChartDrawnWidth) return;
-        renderDashboardCharts(plantOpsChartData);
-    }, 150);
-}
-window.addEventListener('resize', redrawPlantOpsCharts);
-
-function renderRevenueChart(revenueByMonth, outerWidth) {
-    const container = d3.select('#plantOpsRevenueChart');
-    container.selectAll('*:not(.plant-ops-spinner)').remove();
-    if (!revenueByMonth.length) {
-        container.append('div').attr('class', 'text-muted small').text('No revenue data.');
+function renderPlantOpsChart(id, emptyText, rows, format, tick) {
+    const svg = document.querySelector(`#${id} svg`);
+    if (!rows.length) {
+        PortfolioGraph.plot(svg, { height: 240, empty: emptyText });
         return;
     }
-    const { svg, width, height, margin } = plantOpsChartFrame(container, outerWidth);
-
-    const months = revenueByMonth.map(d => d.month);
-    const values = revenueByMonth.map(d => d.revenue);
-    const x = d3.scaleBand().domain(months).range([0, width]).padding(0.2);
-    const y = d3.scaleLinear().domain([0, d3.max(values) * 1.1]).range([height, 0]);
-
-    svg.append('g')
-        .attr('transform', `translate(0,${height})`)
-        .call(d3.axisBottom(x))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.append('g')
-        .call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('$,.0f')))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.selectAll('.bar')
-        .data(revenueByMonth)
-        .enter()
-        .append('rect')
-        .attr('class', 'bar')
-        .attr('x', d => x(d.month))
-        .attr('y', d => y(d.revenue))
-        .attr('width', x.bandwidth())
-        .attr('height', d => height - y(d.revenue))
-        .attr('fill', 'var(--accent)');
-
-    svg.append('text')
-        .attr('x', width / 2)
-        .attr('y', height + margin.bottom - 5)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Month');
-    svg.append('text')
-        .attr('transform', 'rotate(-90)')
-        .attr('y', -margin.left + 16)
-        .attr('x', -height / 2)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Revenue');
-}
-
-function renderOrdersChart(ordersByStatus, outerWidth) {
-    const container = d3.select('#plantOpsOrdersChart');
-    container.selectAll('*:not(.plant-ops-spinner)').remove();
-    if (!ordersByStatus.length) {
-        container.append('div').attr('class', 'text-muted small').text('No order status data.');
-        return;
-    }
-    const { svg, width, height, margin } = plantOpsChartFrame(container, outerWidth);
-
-    const statuses = ordersByStatus.map(d => d.status);
-    const counts = ordersByStatus.map(d => d.count);
-    const x = d3.scaleBand().domain(statuses).range([0, width]).padding(0.2);
-    const y = d3.scaleLinear().domain([0, d3.max(counts) * 1.1]).range([height, 0]);
-
-    svg.append('g')
-        .attr('transform', `translate(0,${height})`)
-        .call(d3.axisBottom(x))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.append('g')
-        .call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('d')))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.selectAll('.bar')
-        .data(ordersByStatus)
-        .enter()
-        .append('rect')
-        .attr('class', 'bar')
-        .attr('x', d => x(d.status))
-        .attr('y', d => y(d.count))
-        .attr('width', x.bandwidth())
-        .attr('height', d => height - y(d.count))
-        .attr('fill', 'var(--accent)');
-
-    svg.append('text')
-        .attr('x', width / 2)
-        .attr('y', height + margin.bottom - 5)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Order Status');
-    svg.append('text')
-        .attr('transform', 'rotate(-90)')
-        .attr('y', -margin.left + 16)
-        .attr('x', -height / 2)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Count');
-}
-
-function renderInventoryChart(inventoryByCategory, outerWidth) {
-    const container = d3.select('#plantOpsInventoryChart');
-    container.selectAll('*:not(.plant-ops-spinner)').remove();
-    if (!inventoryByCategory.length) {
-        container.append('div').attr('class', 'text-muted small').text('No inventory data.');
-        return;
-    }
-    const { svg, width, height, margin } = plantOpsChartFrame(container, outerWidth);
-
-    const categories = inventoryByCategory.map(d => d.category);
-    const counts = inventoryByCategory.map(d => d.count);
-    const x = d3.scaleBand().domain(categories).range([0, width]).padding(0.2);
-    const y = d3.scaleLinear().domain([0, d3.max(counts) * 1.1]).range([height, 0]);
-
-    svg.append('g')
-        .attr('transform', `translate(0,${height})`)
-        .call(d3.axisBottom(x))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.append('g')
-        .call(d3.axisLeft(y).ticks(6).tickFormat(d3.format('d')))
-        .selectAll('text')
-        .attr('class', 'small')
-        .attr('fill', 'var(--text-muted)');
-
-    svg.selectAll('.bar')
-        .data(inventoryByCategory)
-        .enter()
-        .append('rect')
-        .attr('class', 'bar')
-        .attr('x', d => x(d.category))
-        .attr('y', d => y(d.count))
-        .attr('width', x.bandwidth())
-        .attr('height', d => height - y(d.count))
-        .attr('fill', 'var(--accent)');
-
-    svg.append('text')
-        .attr('x', width / 2)
-        .attr('y', height + margin.bottom - 5)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Category');
-    svg.append('text')
-        .attr('transform', 'rotate(-90)')
-        .attr('y', -margin.left + 16)
-        .attr('x', -height / 2)
-        .attr('text-anchor', 'middle')
-        .attr('fill', 'var(--text-muted)')
-        .attr('class', 'small')
-        .text('Count');
+    const { bars, ticks, read } = PortfolioGraph.bands(rows.map(r => r[0]), rows.map(r => r[1]), format);
+    const most = Math.max(...rows.map(r => r[1]));
+    const to = PortfolioGraph.ceiling(most);
+    PortfolioGraph.plot(svg, {
+        height: 240,
+        x: { from: 0, to: rows.length, ticks },
+        y: { to, ticks: PortfolioCharts.ticks(0, to, 4).filter(v => most >= 10 || Number.isInteger(v)), format: tick },
+        bars,
+        read
+    });
 }

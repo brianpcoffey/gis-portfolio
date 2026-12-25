@@ -1,7 +1,7 @@
 // Toolbar controls: Compare Mode, Clear selection, Export, "+ New" collection and the basemap select.
 // Each handler is a named function; registerToolbarHandlers() attaches them (called from app.js).
 
-import { getState, setCompareMode, clearSelectionAndCompare, updateCollections } from './stateStore.js';
+import { getState, setCompareMode, clearSelectionAndCompare, toggleCompareFeature, updateCollections } from './stateStore.js';
 import { CollectionService } from './collectionService.js';
 import { MapManager } from './mapManager.js';
 import { UI } from './uiManager.js';
@@ -9,6 +9,8 @@ import { UI } from './uiManager.js';
 function onCompareModeClick() {
 
     const state = getState();
+    // The state one looks at is the first to compare.
+    if (!state.compareMode && !state.compareSet.size && state.selectedFeatureId) toggleCompareFeature(state.selectedFeatureId);
     setCompareMode(!state.compareMode);
 
 }
@@ -26,6 +28,11 @@ function onExportClick() {
     const state = getState();
 
     const data = Array.from(state.savedFeatures.values());
+
+    if (!data.length) {
+        UI.showToast("Export", "Save a state first, then export it.", "info");
+        return;
+    }
 
     const blob = new Blob(
         [JSON.stringify(data, null, 2)],

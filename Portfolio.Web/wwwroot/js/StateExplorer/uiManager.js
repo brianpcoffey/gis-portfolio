@@ -1,9 +1,9 @@
-﻿// All DOM rendering and UI behaviors. Uses delegation and single-time event wiring.
+// All DOM rendering and UI behaviors. Uses delegation and single-time event wiring.
 // UI methods do not mutate global variables directly; only the collection edit/delete handlers
 // call the API (through CollectionService).
 //
 // This file assembles the public `UI` object. The pieces live beside it:
-//   metadata.js    extractMetadataPairs (pure)
+//   metadata.js    the facts of a state and the search for one (pure)
 //   lists.js       saved-states list, collections list, statistics counters
 //   modals.js      collection / save / view dialogs
 //   comparison.js  comparison panel and Compare Mode button
@@ -12,11 +12,11 @@
 
 import { getState, updateCollections, setSelectedCollection } from './stateStore.js';
 import { CollectionService } from './collectionService.js';
-import { extractMetadataPairs } from './metadata.js';
+import { stateFacts, stateName } from './metadata.js';
 import { renderSavedFeaturesList, setCollectionsSignedIn, isCollectionsSignedIn, renderCollections, renderStats } from './lists.js';
 import { openCollectionModal, openSaveModal, closeSaveModal, openViewModal, closeViewModal, restoreCollectionFocus } from './modals.js';
 import { renderComparison, renderCompareIndicator } from './comparison.js';
-import { DEFAULT_COLLECTION_COLOR, query } from './uiHelpers.js';
+import { DEFAULT_COLLECTION_COLOR, factList, query } from './uiHelpers.js';
 
 export const UI = {
     DEFAULT_COLLECTION_COLOR,
@@ -73,7 +73,6 @@ export const UI = {
                             const newList = state.collections.map(c => String(c.id) === String(id) ? updated : c);
                             updateCollections(newList);
                             UI.showToast("Collection", "Collection updated", "success");
-                            setSelectedCollection(id);
                             // The re-render replaced the edit button that held focus.
                             if (!document.activeElement || document.activeElement === document.body) restoreCollectionFocus(null, id);
                         } catch (err) {
@@ -194,17 +193,6 @@ export const UI = {
         // authoritative saved state is in savedFeatures map
         const savedEntry = state.savedFeatures.get(fid);
 
-        const title = PortfolioDom.escapeHtml(feature.displayName || feature.Name || feature.name || "");
-        const description = PortfolioDom.escapeHtml(feature.Description || feature.description || "");
-
-        const metaPairs = extractMetadataPairs(feature);
-        let metaHtml = "";
-        if (metaPairs.length) {
-            metaHtml = `<dl class="row small mb-2">` +
-                metaPairs.map(([k, v]) => `<dt class="col-5 theme-text-muted">${PortfolioDom.escapeHtml(k)}</dt><dd class="col-7"><strong>${PortfolioDom.escapeHtml(v)}</strong></dd>`).join("") +
-                `</dl>`;
-        }
-
         let actionHtml = "";
         if (savedEntry) {
             actionHtml = `
@@ -219,16 +207,9 @@ export const UI = {
             `;
         }
 
-        const html = `
-            <h3 class="h5">${title}</h3>
-            <p class="small theme-text-muted mb-1">Feature ID: ${PortfolioDom.escapeHtml(fid)}</p>
-            ${metaHtml}
-            <p>${description}</p>
-            <div class="d-flex gap-2">
-                ${actionHtml}
-            </div>
-        `;
-        target.innerHTML = html;
+        target.innerHTML = `<div class="d-flex gap-2">${actionHtml}</div>`;
+        const facts = stateFacts(feature).map(fact => [fact.label, fact.text]);
+        target.prepend(PortfolioDom.el("h3", { class: "h5", text: stateName(feature) }), factList(facts));
 
         const saveBtn = query("btnSaveFromDetail");
         if (saveBtn) {

@@ -1,152 +1,82 @@
-/* Dark mode comes from the tokens in base.css and the shared overrides in components.css;
-   this file only holds what is specific to the page. */
+/* Only what is specific to the page: the weights and the scores. Colours come from the tokens in base.css. */
 
-/* Slider labels' icons: info tone from the status tokens (dark mode only). */
-body.dark-mode .form-label .fa-solid {
-    color: var(--status-info-text);
+/* A home in the list: its number as on the pin, the facts, and the score as a ring that fills. */
+@property --score {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 0%;
 }
 
-.basemap-select {
-    min-width: 160px;
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--input-border);
-    box-shadow: 0 2px 8px var(--shadow);
-    opacity: 0.92;
-    transition: opacity 0.2s ease;
+.home-result {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: start;
+    padding: 12px;
+    border-radius: 18px;
+    background: var(--well);
+    cursor: pointer;
+    transition: scale 0.4s var(--bouncy), background-color 0.2s;
 }
 
-.basemap-select:hover {
-    opacity: 1;
+.home-result + .home-result {
+    margin-top: 8px;
 }
 
-.basemap-select option {
-    background: var(--surface);
-    color: var(--text);
+.home-result:hover {
+    background: color-mix(in srgb, var(--text) 9%, var(--well));
 }
 
-/* Map popup (ArcGIS) follows the page tokens in dark mode */
-body.dark-mode .esri-popup__main-container {
-    background: var(--surface) !important;
-    color: var(--text) !important;
-    border-color: var(--border) !important;
+.home-result:active {
+    scale: 0.98;
 }
 
-body.dark-mode .esri-popup__header-title {
-    color: var(--text) !important;
+.home-result__rank {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--rank, var(--map-muted));
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
 }
 
-body.dark-mode .esri-popup__content {
-    color: var(--text) !important;
-}
-
-/* Slider thumb keeps the brand accent in dark mode (the track comes from Bootstrap). */
-body.dark-mode .form-range::-webkit-slider-thumb {
-    background: var(--accent);
-}
-
-.weight-budget-ring {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.weight-budget-ring svg {
+.home-result__facts > * {
     display: block;
 }
 
-.weight-budget-ring .ring-label {
-    position: absolute;
-    font-size: 0.65rem;
+.home-result__facts strong {
+    line-height: 1.25;
+}
+
+.home-result__facts small {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.home-result__score {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    font-size: 0.9rem;
     font-weight: 700;
-    color: var(--text);
-    pointer-events: none;
+    transition: --score 1.1s var(--smooth);
 }
 
-#budgetRing {
-    transition: stroke-dashoffset 0.35s ease, stroke 0.35s ease;
+.home-result__score::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--ring) var(--score), var(--track) 0);
+    mask: radial-gradient(closest-side, transparent calc(100% - 5.5px), #000 calc(100% - 5px));
 }
 
-#budgetRing.ring-valid {
-    stroke: var(--status-success-fill);
-}
-
-#budgetRing.ring-under {
-    stroke: var(--status-warning-fill);
-}
-
-#budgetRing.ring-over {
-    stroke: var(--status-danger-fill);
-}
-
-.weight-bar-container {
-    height: 5px;
-    background: var(--border);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 2px;
-}
-
-.weight-bar-fill {
-    height: 100%;
-    background: var(--accent);
-    border-radius: 3px;
-    transition: width 0.3s ease, background-color 0.3s ease;
-}
-
-.weight-bar-fill[data-weight-level="medium"] {
-    background: var(--status-warning-fill);
-}
-
-.weight-bar-fill[data-weight-level="high"] {
-    background: var(--status-danger-fill);
-}
-
-/* Slider max-clamped visual hint — dims the slider when at 0 max */
-input.weight-slider[max="0"] {
-    opacity: 0.35;
-    pointer-events: none;
-}
-
-.score-bar-container {
-    height: 5px;
-    background: var(--border);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 4px;
-}
-
-.score-bar-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 0.6s ease;
-}
-
-.score-bar-fill.score-excellent {
-    background: var(--status-success-fill);
-}
-
-.score-bar-fill.score-good {
-    background: var(--status-warning-fill);
-}
-
-.score-bar-fill.score-fair {
-    background: var(--status-danger-fill);
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .weight-bar-fill,
-    .score-bar-fill,
-    #budgetRing,
-    .basemap-select {
-        transition: none;
-    }
-}
-
-@media (max-width: 767.98px) {
-    .weight-budget-ring svg {
-        width: 40px;
-        height: 40px;
-    }
-}
+.score-excellent { --ring: var(--status-success-fill); }
+.score-good { --ring: var(--status-warning-fill); }
+.score-fair { --ring: var(--status-danger-fill); }

@@ -2,19 +2,11 @@
 @model Portfolio.Web.Pages.Projects.Geometry.DetailsModel
 @{
 	Layout = "/Pages/Shared/_Layout.cshtml";
-	ViewData["Title"] = "Geometry Toolkit – Technical Details";
 }
 
-<div class="container py-5">
-	<div class="mb-4 d-flex align-items-center justify-content-between gap-3">
-		<h1 class="mb-0"><i class="fa-solid fa-draw-polygon me-2" aria-hidden="true"></i>Geometry Toolkit – Technical Details</h1>
-		<a href="/Projects/Geometry" class="btn btn-outline-accent btn-sm flex-shrink-0" aria-label="Back to Geometry Toolkit demo">
-			<i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Back to Demo
-		</a>
-	</div>
-
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">High-Level System Overview</h2>
+<div class="reading">
+	<section class="panel">
+		<h2>High-Level System Overview</h2>
 		<ul>
 			<li><strong>Purpose:</strong> Demonstrate computational geometry workflows through triangulation and bounding-box clipping exposed as clean versioned APIs.</li>
 			<li><strong>Business problem:</strong> Shows how map-drawn coordinates can be transformed into derived geometry that is ready for GIS visualization and downstream analysis.</li>
@@ -24,10 +16,10 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Frontend Architecture</h2>
+	<section class="panel">
+		<h2>Frontend Architecture</h2>
 		<ul>
-			<li><strong>Page:</strong> <code>Pages/Projects/Geometry/Index.cshtml</code> provides JSON coordinate input, bounding-box controls, operation buttons, KPI cards, and an SVG viewport.</li>
+			<li><strong>Page:</strong> <code>Pages/Projects/Geometry/Index.cshtml</code> provides points to drag, JSON coordinate input, bounding-box controls, operation buttons, KPI cards, and an SVG viewport.</li>
 			<li><strong>Script:</strong> <code>wwwroot/js/Geometry/app.js</code> uses the existing IIFE pattern and shared <code>apiPost</code> helper.</li>
 			<li><strong>Rendering:</strong> Triangle and clipped polygon results are rendered as SVG polygons, which maps cleanly to future ArcGIS graphics or feature layers.</li>
 			<li><strong>State:</strong> The browser stores only the active point set and result payload; geometry rules remain server-side.</li>
@@ -35,8 +27,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">API Layer</h2>
+	<section class="panel">
+		<h2>API Layer</h2>
 		<ul>
 			<li><strong>Controller:</strong> <code>SpatialGeometryController</code> is versioned at <code>/api/v1/geometry</code> and allows anonymous portfolio access.</li>
 			<li><strong>Endpoints:</strong> <code>POST /api/v1/geometry/triangulate</code> accepts <code>GeometryPointSetDto</code>; <code>POST /api/v1/geometry/clip</code> accepts <code>PolygonClipRequestDto</code>.</li>
@@ -46,8 +38,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Services and Business Logic</h2>
+	<section class="panel">
+		<h2>Services and Business Logic</h2>
 		<ul>
 			<li><strong>Service:</strong> <code>SpatialGeometryService</code> validates requests, branches through <code>SpatialGeometryNativeBridge.IsAvailable</code>, and returns DTOs only.</li>
 			<li><strong>Managed fallback:</strong> Produces a fan triangulation from the first point and clamps polygon vertices into a bounding box. This keeps behavior deterministic and easy to test.</li>
@@ -57,8 +49,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Data Access Layer</h2>
+	<section class="panel">
+		<h2>Data Access Layer</h2>
 		<ul>
 			<li><strong>Current MVP:</strong> Geometry operations are stateless and do not use EF Core or PostgreSQL.</li>
 			<li><strong>Reasoning:</strong> The current feature focuses on request/response geometry processing rather than persisted datasets.</li>
@@ -67,8 +59,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Infrastructure and Deployment</h2>
+	<section class="panel">
+		<h2>Infrastructure and Deployment</h2>
 		<ul>
 			<li><strong>Native build:</strong> <code>native/spatial_geometry_kernel/CMakeLists.txt</code> builds the shared library and copies it to the .NET output path when compiled locally.</li>
 			<li><strong>Runtime fallback:</strong> The app remains functional without the native library, which keeps Render deployment simple.</li>
@@ -77,8 +69,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Engineering Decisions and Tradeoffs</h2>
+	<section class="panel">
+		<h2>Engineering Decisions and Tradeoffs</h2>
 		<ul>
 			<li><strong>MVP algorithm choice:</strong> Fan triangulation is not a replacement for Delaunay triangulation, but it validates the API shape, native bridge, output-buffer contract, and frontend rendering pipeline.</li>
 			<li><strong>Correctness over SIMD:</strong> Geometry is often branch-heavy and numerically sensitive. The C++ value is robust algorithms and data structures more than raw compiler optimisation.</li>
@@ -87,8 +79,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Interview Discussion Points</h2>
+	<section class="panel">
+		<h2>Interview Discussion Points</h2>
 		<ul>
 			<li>When is a simple polygon operation safe to implement directly, and when should it use GEOS or CGAL?</li>
 			<li>How do floating-point precision and degeneracy affect geometry correctness?</li>

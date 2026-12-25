@@ -1,105 +1,4 @@
-body.dark-mode .pagination .page-link {
-  background: var(--surface) !important;
-  color: var(--text) !important;
-  border: 1px solid var(--border) !important;
-  transition: background var(--transition), color var(--transition), border-color var(--transition);
-}
-body.dark-mode .pagination .page-link:hover,
-body.dark-mode .pagination .page-link:focus {
-  background: var(--accent-on-fill) !important;
-  color: var(--on-dark) !important;
-  border-color: var(--accent-on-fill) !important;
-}
-body.dark-mode .pagination .active .page-link,
-body.dark-mode .pagination .page-item.active .page-link {
-  background: var(--accent-on-fill) !important;
-  color: var(--on-dark) !important;
-  border-color: var(--accent-on-fill) !important;
-  z-index: 2;
-}
-body.dark-mode .pagination .disabled .page-link,
-body.dark-mode .pagination .page-item.disabled .page-link {
-  background: var(--surface) !important;
-  color: var(--text-muted) !important;
-  border-color: var(--border) !important;
-  opacity: 0.6;
-  pointer-events: none;
-}
-.dataTables_length label {
-    font-size: 0.95rem;
-    color: var(--text);
-    font-weight: 500;
-    margin-bottom: 0;
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-}
-
-.dataTables_length select {
-    border-radius: 0.375rem;
-    border: 1px solid var(--input-border);
-    padding: 0.25rem 0.75rem;
-    font-size: 0.95rem;
-    background: var(--surface);
-    color: var(--text);
-    margin-left: 0.25rem;
-    margin-right: 0.25rem;
-    min-width: 60px;
-    display: inline-block;
-}
-
-/* D-09b: the DataTables length menu and search box get the --input-border boundary of every other
-   form control. jquery.dataTables.min.css styles them at .dataTables_wrapper ... specificity, so
-   the rule must be as specific (same rule as batchgeocoding.css). */
-.dataTables_wrapper .dataTables_length select,
-.dataTables_wrapper .dataTables_filter input {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--input-border);
-    border-radius: 0.375rem;
-}
-
-@media (max-width: 600px) {
-    .dataTables_length label {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 0.25rem;
-    }
-    .dataTables_length select {
-        width: 100%;
-        min-width: 0;
-    }
-}
-
-@media (max-width: 991.98px) {
-    .dataTables_wrapper .dataTables_scroll {
-        overflow-x: auto;
-        -webkit-overflow-scrolling: touch;
-    }
-    .dataTable {
-        min-width: 600px;
-    }
-    .dataTables_wrapper .dataTables_filter,
-    .dataTables_wrapper .dataTables_info,
-    .dataTables_wrapper .dataTables_paginate {
-        white-space: normal;
-        word-break: break-word;
-    }
-}
-@media (max-width: 600px) {
-    .dataTables_wrapper .dataTables_filter,
-    .dataTables_wrapper .dataTables_info,
-    .dataTables_wrapper .dataTables_paginate {
-        display: block;
-        text-align: left;
-        margin-bottom: 0.5rem;
-    }
-    .dataTables_wrapper .dataTables_paginate {
-        margin-top: 0.5rem;
-    }
-}
-
-/* Only rules not covered by site.css or Bootstrap. */
+/* Only what is specific to the page. Tables, tabs and badges are in components.css. */
 
 /* Low-stock highlight: status tokens (was --accent-light with --surface text, 2.43:1). Badges keep
    their bg-danger fill, so they get light text; table rows tint the cell text instead. */
@@ -107,94 +6,42 @@ body.dark-mode .pagination .page-item.disabled .page-link {
     color: var(--on-dark);
     font-weight: bold;
 }
-tr.plant-ops-low-stock > td {
+/* As specific as this because components.css sets the color of every cell of a DataTable, and again of its odd rows. */
+body table.dataTable.table.table-striped > tbody > tr.plant-ops-low-stock > td,
+body table.table > tbody > tr.plant-ops-low-stock > td {
     color: var(--status-danger-text);
     font-weight: 600;
 }
-/* components.css sets the dark-mode cell colour on every .table cell (and again on striped / hovered
-   rows), all more specific than the rule above; this one outranks them so the tint shows in dark mode. */
-body.dark-mode .table > tbody > tr.plant-ops-low-stock > td {
+
+/* The three figures stand on the page, not in a card, so they are cards themselves. */
+.plant-figure {
+    background: var(--surface);
+}
+[class*="col"] > .plant-figure > .kpi-value {
+    font-size: clamp(1.5rem, 24cqi, 2.6rem);
+}
+.plant-figure .kpi-value.is-low {
     color: var(--status-danger-text);
 }
 
-.plant-ops-map-frame {
-    width: 100%;
-    min-height: 400px;
-    position: relative;
-}
-
-.plant-ops-map-wrapper {
-    height: 100%;
-    min-height: 400px;
-    width: 100%;
-    box-sizing: border-box;
-    padding: 16px;
-    background: var(--background);
-    border-radius: 12px;
-    border: 2px solid var(--border);
-    box-shadow: 0 6px 16px var(--shadow);
-    display: flex;
-    align-items: stretch;
-    justify-content: stretch;
-    overflow: hidden;
-}
-
 .plant-ops-map {
-    width: 100%;
-    height: 100%;
-    min-height: 368px;
-    border-radius: 8px;
+    height: clamp(360px, 60vh, 560px);
+    border-radius: 18px;
     overflow: hidden;
-    background: var(--background);
-    box-sizing: border-box;
-}
-
-#plantOpsMap .esri-view-root,
-#plantOpsMap .esri-view-surface,
-#plantOpsMap canvas {
-    width: 100% !important;
-    height: 100% !important;
-    border-radius: 8px;
-    box-sizing: border-box;
-}
-
-@media (max-width: 600px) {
-    .plant-ops-map-wrapper {
-        padding: 6px;
-        border-radius: 8px;
-    }
-    .plant-ops-map {
-        border-radius: 6px;
-    }
+    background: var(--surface-2);
 }
 
 .plant-ops-chart {
-    min-height: 320px;
-    width: 100%;
-    margin-bottom: 2rem;
-}
-/* dashboard.js draws each chart with a viewBox at the width its card had; this makes it fill the card, so a
-   window that shrinks never leaves the chart wider than the card while the chart is drawn again. */
-.plant-ops-chart svg {
-    display: block;
-    width: 100%;
-    height: auto;
+    position: relative;
+    min-height: 240px;
 }
 
-.plant-ops-tabs-card .tab-content {
-    width: 100%;
-    overflow-x: auto;
+.plant-ops-chart .plant-ops-spinner {
+    position: absolute;
+    inset: 0;
+    margin: auto;
 }
-.plant-ops-tabs-card .table {
+
+#ordersShipmentsTabsContent .table {
     min-width: 600px;
-    width: 100%;
-}
-@media (max-width: 767.98px) {
-    .plant-ops-tabs-card .tab-content {
-        padding: 0.25rem 0;
-    }
-    .plant-ops-tabs-card .table {
-        min-width: 400px;
-        font-size: 0.95rem;
-    }
 }

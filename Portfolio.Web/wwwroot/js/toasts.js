@@ -52,9 +52,7 @@
         body.appendChild(document.createTextNode(message));
         const closeBtn = document.createElement("button");
         closeBtn.type = "button";
-        // White glyph only on the dark fills (success, danger); warning/info fills are light.
-        const whiteClose = type === "success" || type === "danger";
-        closeBtn.className = "btn-close" + (whiteClose ? " btn-close-white" : "") + " me-2 m-auto";
+        closeBtn.className = "btn-close me-2 m-auto";
         // WCAG 2.5.8: at least 24x24 CSS px target.
         closeBtn.style.boxSizing = "border-box";
         closeBtn.style.minWidth = "24px";

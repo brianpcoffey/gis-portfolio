@@ -24,10 +24,12 @@
     var points = [];
     var zones = [];
     var lastResult = null;
+    var set = 0; // counts the point sets: a join of an earlier one is not shown
 
     runBtn.addEventListener("click", run);
     regenBtn.addEventListener("click", function () { rng(); regenerate(); });
     zonesSelect.addEventListener("change", regenerate);
+    pointCountInput.addEventListener("change", regenerate);
     // Palette colours are resolved per theme, so repaint when the theme flips.
     charts.onThemeChange(function () {
         drawScene(lastResult);
@@ -44,6 +46,7 @@
         pointCountInput.value = count;
         points = [];
         lastResult = null;
+        set++;
         for (var i = 0; i < count; i++) {
             // Cluster points loosely around a few centers so zone counts vary.
             var mode = rng();
@@ -54,6 +57,9 @@
         drawScene(null);
         zoneTable.replaceChildren();
         summary.textContent = "";
+        kpiPoints.textContent = fmt.number(count);
+        kpiZones.textContent = fmt.number(zones.length);
+        kpiUnassigned.textContent = "—";
         charts.describe(svg, fmt.number(count) + " points over " + zones.length + " zones, not yet joined. Choose Run Spatial Join.");
     }
 
@@ -91,21 +97,22 @@
         ];
     }
 
-    // Runs the join; the regenerate button is guarded too so the points cannot change mid-request.
+    // Runs the join.
     function run() {
         var request = { points: points, zones: zones };
-        var releaseRegen = PortfolioUi.busy({ buttons: [regenBtn] });
+        var of = set;
         PortfolioUi.runAction({
             trigger: runBtn,
             alert: alertBox,
             region: resultsPanel,
             request: function () { return apiPost(window.PortfolioApi.routes.spatialCompute.overlay.spatialJoin, request); },
-            render: render,
+            render: function (result) { if (of === set) { render(result); } },
             summary: function (result) {
+                if (of !== set) { return ""; }
                 return "Spatial join complete: " + fmt.number(result.assignedCount) + " points assigned, " +
                     fmt.number(result.unassignedCount) + " outside all zones.";
             }
-        }).then(releaseRegen);
+        });
     }
 
     function render(result) {
@@ -144,16 +151,15 @@
         zones.forEach(function (zone, index) {
             var polygon = charts.svg.el("polygon", {
                 points: zone.ring.map(toSvg).join(" "),
-                stroke: colorFor(palette, index),
-                "stroke-width": "0.5"
+                "class": "zone"
             });
             if (result) {
                 var intensity = result.zones[index].pointCount / maxCount;
                 polygon.setAttribute("fill", colorFor(palette, index));
                 polygon.setAttribute("fill-opacity", (0.12 + intensity * 0.55).toFixed(2));
             } else {
-                polygon.setAttribute("fill", "var(--surface)");
-                polygon.setAttribute("fill-opacity", "0.15");
+                polygon.setAttribute("fill", "var(--text-muted)");
+                polygon.setAttribute("fill-opacity", "0.12");
             }
             svg.appendChild(polygon);
         });
@@ -163,7 +169,7 @@
             var circle = charts.svg.el("circle", {
                 cx: (p.x * 100).toFixed(2),
                 cy: (100 - p.y * 100).toFixed(2),
-                r: "0.9"
+                r: "0.8"
             });
             if (p.zoneIndex >= 0) {
                 circle.setAttribute("fill", colorFor(palette, p.zoneIndex));
@@ -173,6 +179,18 @@
             }
             svg.appendChild(circle);
         });
+
+        if (result) { zones.forEach(function (zone, index) { drawCount(zone, result.zones[index].pointCount); }); }
+    }
+
+    // How many points the zone got, on a pill in its middle.
+    function drawCount(zone, count) {
+        var x = 0, y = 0;
+        zone.ring.forEach(function (p) { x += p.x * 100 / zone.ring.length; y += (100 - p.y * 100) / zone.ring.length; });
+        var text = fmt.number(count), width = 5 + text.length * 2.9;
+        svg.appendChild(charts.svg.el("rect", { "class": "zone-pill", x: x - width / 2, y: y - 4, width: width, height: 8, rx: 4 }));
+        var label = charts.svg.text(svg, x, y + 1.7, text, { size: 4.8, anchor: "middle", fill: "var(--text)" });
+        label.setAttribute("class", "zone-count");
     }
 
     // One row per zone: colour swatch (--swatch via setProperty, CSP-safe), name, point count.

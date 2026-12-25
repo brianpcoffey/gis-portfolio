@@ -56,8 +56,8 @@ function loadOrdersTable() {
                     { title: 'Qty', data: 'quantity', className: 'text-end' },
                     { title: 'Unit Price', data: 'unitPrice', render: function(d) { return formatCurrency(d); }, className: 'text-end' },
                     { title: 'Status', data: 'status', render: $.fn.dataTable.render.text() },
-                    { title: 'Order Date', data: 'orderDate', render: d => d ? new Date(d).toLocaleDateString() : '', className: 'text-nowrap' },
-                    { title: 'Ship Date', data: 'shipDate', render: d => d ? new Date(d).toLocaleDateString() : '', className: 'text-nowrap' },
+                    { title: 'Order Date', data: 'orderDate', render: plantOpsDay, className: 'text-nowrap' },
+                    { title: 'Ship Date', data: 'shipDate', render: plantOpsDay, className: 'text-nowrap' },
                     {
                         title: '',
                         data: null,
@@ -123,25 +123,25 @@ function renderOrderModal(order, isEdit, modalId, $modals) {
           </div>
           <div class="col-md-4">
             <label class="form-label">Quantity</label>
-            <input type="number" class="form-control" name="quantity" value="${order.quantity || ''}" min="1" required />
+            <input type="number" class="form-control" name="quantity" value="${order.quantity ?? ''}" min="1" required />
           </div>
           <div class="col-md-4">
             <label class="form-label">Unit Price</label>
-            <input type="number" class="form-control" name="unitPrice" value="${order.unitPrice || ''}" min="0" step="0.01" required />
+            <input type="number" class="form-control" name="unitPrice" value="${order.unitPrice ?? ''}" min="0" step="0.01" required />
           </div>
           <div class="col-md-4">
             <label class="form-label">Status</label>
             <select class="form-select" name="status" required>
-              ${['Draft','Pending','Confirmed','In Production','Shipped','Delivered'].map(s => `<option value="${s}"${order.status === s ? ' selected' : ''}>${s}</option>`).join('')}
+              ${plantOpsOptions(['Draft', 'Pending', 'Confirmed', 'In Production', 'Shipped', 'Delivered'], order.status)}
             </select>
           </div>
             <div class="col-md-6">
             <label class="form-label">Order Date</label>
-            <input type="date" class="form-control" name="orderDate" value="${order.orderDate ? order.orderDate.substring(0,10) : ''}" required />
+            <input type="date" class="form-control" name="orderDate" max="9999-12-31" value="${order.orderDate ? order.orderDate.substring(0,10) : ''}" required />
           </div>
           <div class="col-md-6">
             <label class="form-label">Ship Date</label>
-            <input type="date" class="form-control" name="shipDate" value="${order.shipDate ? order.shipDate.substring(0,10) : ''}" required />
+            <input type="date" class="form-control" name="shipDate" max="9999-12-31" value="${order.shipDate ? order.shipDate.substring(0,10) : ''}" required />
           </div>
         </div>
       </div>
@@ -157,46 +157,22 @@ function renderOrderModal(order, isEdit, modalId, $modals) {
     let modal = new bootstrap.Modal(document.getElementById(modalId));
     modal.show();
 
-    // One save in flight at a time: a double click or a double Enter would otherwise POST twice, and two
-    // overlapping creates can be issued the same order number (FiberOrderService.NextOrderNumberAsync).
-    let saving = false;
-    $('#orderForm').on('submit', function (e) {
-        e.preventDefault();
-        if (saving) return;
-        let formData = Object.fromEntries(new FormData(this).entries());
-        // Build payload for CreateFiberOrderDto
-        let payload = {
-            clientName: formData.clientName,
-            productName: formData.productName,
-            quantity: parseInt(formData.quantity),
-            unitPrice: parseFloat(formData.unitPrice),
-            status: formData.status,
-            orderDate: formData.orderDate ? new Date(formData.orderDate).toISOString() : null,
-            shipDate: formData.shipDate ? new Date(formData.shipDate).toISOString() : null
-        };
-        let method = isEdit ? 'PUT' : 'POST';
-        let url = isEdit ? `${window.PortfolioApi.routes.fiber.orders}/${order.id}` : window.PortfolioApi.routes.fiber.orders;
-        saving = true;
-        // aria-disabled rather than disabled keeps focus on the button; busy() also swallows the click that
-        // Enter in a field fires at the form's default button.
-        const done = PortfolioUi.busy({ buttons: [this.querySelector('button[type="submit"]')] });
-        window.apiFetch(url, {
-            method: method,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload)
-        })
-        .then(plantOpsJson)
-        .then(() => {
-            // The modal is closing and its form is thrown away, so the button stays busy: no second save.
-            modal.hide();
-            showToast(isEdit ? 'Order updated' : 'Order created', 'success');
-            loadOrdersTable();
-        })
-        .catch(err => {
-            saving = false;
-            done();
-            showToast(plantOpsFailure('Failed to save order', err), 'danger');
-        });
+    // The payload of CreateFiberOrderDto
+    plantOpsSave(document.getElementById('orderForm'), modal, {
+        url: isEdit ? `${window.PortfolioApi.routes.fiber.orders}/${order.id}` : window.PortfolioApi.routes.fiber.orders,
+        method: isEdit ? 'PUT' : 'POST',
+        payload: fields => ({
+            clientName: fields.clientName,
+            productName: fields.productName,
+            quantity: parseInt(fields.quantity, 10),
+            unitPrice: parseFloat(fields.unitPrice),
+            status: fields.status,
+            orderDate: fields.orderDate ? new Date(fields.orderDate).toISOString() : null,
+            shipDate: fields.shipDate ? new Date(fields.shipDate).toISOString() : null
+        }),
+        saved: isEdit ? 'Order updated' : 'Order created',
+        failed: 'Failed to save order',
+        reload: loadOrdersTable
     });
 }
 
@@ -207,6 +183,7 @@ window.deleteOrder = async function (orderId) {
         .then(() => {
             showToast('Order deleted', 'success');
             loadOrdersTable();
+            loadDashboardStats();
         })
         .catch(err => showToast(plantOpsFailure('Failed to delete order', err), 'danger'));
 };

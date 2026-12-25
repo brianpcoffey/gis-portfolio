@@ -1,98 +1,36 @@
 /**
- * navigation.js
- * Handles smooth scrolling, navbar height, and mobile menu
+ * navigation.js — the fixed bar: the large title shrinks into it, and the glass catches the light of the pointer.
+ * Everything else about the bar and the tabs is HTML and CSS.
  */
+(function () {
+    'use strict';
 
-document.addEventListener('DOMContentLoaded', function () {
-    initSmoothScroll();
-    initNavHeight();
-    initMobileMenu();
-});
+    var root = document.documentElement;
+    function calm() { return root.dataset.motion === 'reduce'; }
 
-function initSmoothScroll() {
-    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-        anchor.addEventListener('click', function (e) {
-            const targetId = this.getAttribute('href');
-            if (targetId === '#') return;
-
-            // Skip dropdown toggles — they are handled by Bootstrap
-            if (this.classList.contains('dropdown-toggle')) return;
-
-            const target = document.querySelector(targetId);
-            if (target) {
-                e.preventDefault();
-                const navHeight = document.querySelector('.navbar')?.offsetHeight || 0;
-                const targetPosition = target.getBoundingClientRect().top + window.scrollY - navHeight;
-
-                const reduceMotion = document.documentElement.dataset.motion === 'reduce';
-                window.scrollTo({
-                    top: targetPosition,
-                    behavior: reduceMotion ? 'auto' : 'smooth'
-                });
-
-                // Move focus too, so keyboard and screen-reader users continue from
-                // the target rather than from the link they activated (WCAG 2.4.3).
-                let added = false;
-                if (!target.hasAttribute('tabindex') &&
-                    !target.matches('a,button,input,select,textarea,[tabindex]')) {
-                    target.setAttribute('tabindex', '-1');
-                    added = true;
-                }
-                target.focus({ preventScroll: true });
-                if (added) target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true });
-                history.pushState(null, '', targetId);
-
-                closeMobileMenu();
-            }
-        });
-    });
-}
-
-/**
- * Publish the navbar height as --nav-h for full-height pages (network.css). Updates are
- * skipped while the mobile menu is open, so the page does not resize under it. That only
- * applies while the collapsed-menu layout is active (below Bootstrap's lg breakpoint, matching
- * navbar-expand-lg): `.show` stays on #navbarNav if the viewport widens past lg with the menu
- * open, and the toggler is then hidden, so the height must be published again.
- */
-function initNavHeight() {
-    const navbar = document.getElementById('mainNav');
-    if (!navbar || typeof ResizeObserver === 'undefined') return;
-
-    const menu = document.getElementById('navbarNav');
-    const collapsedLayout = window.matchMedia('(max-width: 991.98px)');
-    const update = () => {
-        if (collapsedLayout.matches && menu &&
-            (menu.classList.contains('show') || menu.classList.contains('collapsing'))) return;
-        document.documentElement.style.setProperty('--nav-h', navbar.offsetHeight + 'px');
-    };
-    new ResizeObserver(update).observe(navbar);
-    if (menu) menu.addEventListener('hidden.bs.collapse', update);
-    collapsedLayout.addEventListener('change', update);
-}
-
-function initMobileMenu() {
-    const navLinks = document.querySelectorAll('.navbar-nav .nav-link');
-    navLinks.forEach(link => {
-        // Dropdown toggles must not close the menu, or the profile dropdown could not open on mobile.
-        if (link.classList.contains('dropdown-toggle')) return;
-
-        link.addEventListener('click', closeMobileMenu);
-    });
-
-    // Close mobile menu when a dropdown *item* is clicked (e.g., "My Profile")
-    const dropdownItems = document.querySelectorAll('.navbar-nav .dropdown-item');
-    dropdownItems.forEach(item => {
-        item.addEventListener('click', closeMobileMenu);
-    });
-}
-
-function closeMobileMenu() {
-    const navbarCollapse = document.getElementById('navbarNav');
-    if (navbarCollapse && navbarCollapse.classList.contains('show')) {
-        const bsCollapse = bootstrap.Collapse.getInstance(navbarCollapse);
-        if (bsCollapse) {
-            bsCollapse.hide();
-        }
+    var title = document.querySelector('main h1');
+    if (title) {
+        new IntersectionObserver(function (entries) {
+            var entry = entries[entries.length - 1];
+            document.body.classList.toggle('scrolled', !entry.isIntersecting && entry.boundingClientRect.top < 100);
+        }, { rootMargin: '-40px 0px 0px' }).observe(title);
     }
-}
+
+    if (!window.matchMedia('(hover: hover)').matches) { return; }
+    var lit = document.querySelectorAll('.glass');
+    var pointer = null;
+    window.addEventListener('pointermove', function (event) {
+        if (calm()) { return; }
+        if (!pointer) {
+            requestAnimationFrame(function () {
+                lit.forEach(function (glass) {
+                    var box = glass.getBoundingClientRect();
+                    var angle = Math.atan2(pointer.clientY - box.top - box.height / 2, pointer.clientX - box.left - box.width / 2);
+                    glass.style.setProperty('--light', (Math.round(angle * 60 / Math.PI) * 3 + 90) + 'deg');
+                });
+                pointer = null;
+            });
+        }
+        pointer = event;
+    }, { passive: true });
+}());

@@ -240,7 +240,7 @@ Redis connection will be re-established automatically on cold start.
 
 ## Cold starts and the keep-warm ping
 
-On the free plan Render stops the service after 15 minutes without inbound HTTP, and the next request waits about a minute while it starts. The workflow `.github/workflows/keep-warm.yml` reduces that during working hours: a scheduled GitHub Actions job sends `GET https://brianpcoffey.com/health/live` so the instance stays up. Outside the window the free instance is still allowed to sleep.
+On the free plan Render stops the service after 15 minutes without inbound HTTP, and the next request waits about a minute while it starts. The workflow `.github/workflows/keep-warm.yml` reduces that during working hours: a scheduled GitHub Actions job sends `GET https://portfolio-uscj.onrender.com/health/live` (the service's own address, which works whatever the custom domain is) so the instance stays up. Outside the window the free instance is still allowed to sleep.
 
 | Setting | Value |
 |---------|-------|

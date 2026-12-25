@@ -19,8 +19,7 @@
     // Response-time ramp used for the demand circles, in minutes.
     var RAMP_MAX_MINUTES = 12;
 
-    // The OpenStreetMap raster tiles stay light in both themes, so the neutral marker colour
-    // drawn over them is fixed; every coloured series uses the (theme-independent) status fills.
+    // The neutral marker colour shows on light and dark tiles, so it is fixed; every coloured series uses the (theme-independent) status fills.
     var SLATE = "#64748b";
 
     function drawDemand(assignments) {
@@ -93,13 +92,10 @@
 
         state.scenario.candidates.forEach(function (candidate) {
             var isChosen = !!chosen[candidate.id];
-            var marker = L.circleMarker([candidate.latitude, candidate.longitude], {
-                radius: isChosen ? 10 : candidate.isExisting ? 7 : 4,
-                fillColor: isChosen ? chosenFill : candidate.isExisting ? SLATE : "transparent",
-                fillOpacity: isChosen ? 0.95 : candidate.isExisting ? 0.85 : 0,
-                color: isChosen || candidate.isExisting ? outline : SLATE,
-                weight: isChosen ? 2.5 : 1.2
-            }).addTo(map);
+            var at = [candidate.latitude, candidate.longitude];
+            var marker = (isChosen || candidate.isExisting
+                ? window.PortfolioPins.marker(at, { kind: "balloon", color: isChosen ? chosenFill : SLATE, sign: "cross", small: !isChosen })
+                : L.circleMarker(at, { radius: 4.5, fillColor: outline, fillOpacity: 0.9, color: SLATE, weight: 1.5 })).addTo(map);
 
             var tip = el("span", {}, el("strong", { text: candidate.label }));
             if (candidate.isExisting) { tip.append(document.createElement("br"), "In service today"); }
@@ -133,13 +129,19 @@
         group.addTo(map);
         state.isochroneLayer = group;
 
-        var legend = ISOCHRONE_BANDS.map(function (band, i) {
-            return "≤" + band + " min: " + result.bandCounts[i];
-        }).join(" · ");
+        // The legend of the bands, each with the intersections in it.
+        var bands = ISOCHRONE_BANDS.map(function (band) { return "Within " + band + " min"; });
+        bands.push("Beyond " + ISOCHRONE_BANDS[ISOCHRONE_BANDS.length - 1] + " min");
+        var legend = bands.map(function (band, i) {
+            var swatch = el("span", { class: "legend__swatch", "aria-hidden": "true" });
+            swatch.style.setProperty("--swatch", bandColor(i, ramp));
+            return el("span", { class: "legend__item" }, swatch, band + ": " + result.bandCounts[i] + " ");
+        });
+        if (result.unreachableNodes > 0) { legend.push(el("span", { class: "legend__item", text: "Out of reach: " + result.unreachableNodes })); }
+        window.PortfolioRoom.show();
         R.setComparison([
-            el("strong", { text: "Isochrone from " + candidate.label + ":" }),
-            " " + legend + " · beyond " + ISOCHRONE_BANDS[ISOCHRONE_BANDS.length - 1] + " min: " +
-                result.bandCounts[ISOCHRONE_BANDS.length] + " · unreachable: " + result.unreachableNodes
+            el("strong", { text: "Drive time from " + candidate.label + ", in intersections " }),
+            el.apply(null, ["span", { class: "legend mt-1" }].concat(legend))
         ]);
     }
 
@@ -170,8 +172,8 @@
         state.scenario.demandPoints.forEach(function (d) { lats.push(d.latitude); lngs.push(d.longitude); });
         state.scenario.candidates.forEach(function (c) { lats.push(c.latitude); lngs.push(c.longitude); });
         if (lats.length === 0) { return; }
-        map.fitBounds([[Math.min.apply(null, lats), Math.min.apply(null, lngs)],
-                       [Math.max.apply(null, lats), Math.max.apply(null, lngs)]], { padding: [24, 24] });
+        window.PortfolioMap.fit(map, [[Math.min.apply(null, lats), Math.min.apply(null, lngs)],
+                                      [Math.max.apply(null, lats), Math.max.apply(null, lngs)]], 12);
     }
 
     R.drawDemand = drawDemand;

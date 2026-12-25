@@ -93,6 +93,7 @@
             },
             render: function (result) {
                 state.lastResult = result;
+                state.showsToday = false;
                 R.render(result);
             },
             summary: function (result) {
@@ -111,6 +112,7 @@
     }
 
     function resetToExisting() {
+        state.showsToday = true;
         R.clearIsochrone();
         if (state.assignmentLayer) { map.removeLayer(state.assignmentLayer); state.assignmentLayer = null; }
         R.drawDemand(state.lastResult ? state.lastResult.baselineAssignments : null);
@@ -131,7 +133,7 @@
 
     function showIsochroneForFirstStation() {
         if (!state.scenario) { return; }
-        var stationId = state.lastResult && state.lastResult.chosenCandidateIds.length > 0
+        var stationId = !state.showsToday && state.lastResult && state.lastResult.chosenCandidateIds.length > 0
             ? state.lastResult.chosenCandidateIds[0]
             : state.scenario.existingStationIds[0];
         if (stationId == null) { return; }
@@ -159,6 +161,12 @@
     // layers.js (map-marker clicks) and results.js (station buttons) request isochrones through here.
     R.requestIsochrone = requestIsochrone;
 
+    // Turned off, the bands that are on the map go as well.
+    R.dom.showIsochrone.addEventListener("change", function () {
+        if (R.dom.showIsochrone.checked || !state.isochroneLayer) { return; }
+        R.clearIsochrone();
+        comparison.classList.add("d-none");
+    });
     optimizeBtn.addEventListener("click", optimize);
     isochroneBtn.addEventListener("click", showIsochroneForFirstStation);
     resetBtn.addEventListener("click", resetToExisting);

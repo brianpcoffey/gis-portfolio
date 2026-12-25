@@ -6,6 +6,7 @@
     "use strict";
 
     var charts = window.PortfolioCharts;
+    var graph = window.PortfolioGraph;
     var fmt = window.PortfolioFormat;
     var ui = window.PortfolioUi;
     var el = window.PortfolioDom.el;
@@ -35,7 +36,7 @@
     var summary = document.getElementById("fleetSummary");
     var convergenceSvg = document.getElementById("fleetConvergenceSvg");
     var scheduleSvg = document.getElementById("fleetScheduleSvg");
-    var resultsPanel = convergenceSvg.closest(".card");
+    var resultsPanel = convergenceSvg.closest(".dock");
     var kpiVehicles = document.getElementById("fleetKpiVehicles");
     var kpiDistance = document.getElementById("fleetKpiDistance");
     var kpiLongest = document.getElementById("fleetKpiLongest");
@@ -170,6 +171,7 @@
         kpiLongest.textContent = fmt.unit(longest, "km");
         kpiImprovement.textContent = fmt.percent(result.improvementPercent);
 
+        window.PortfolioRoom.show();
         buildRouteList(result);
         drawMap(result);
         drawConvergence(result);
@@ -196,14 +198,25 @@
         var rows = result.routes.map(function (route) {
             var swatch = el("span", { class: "legend__swatch", "aria-hidden": "true" });
             swatch.style.setProperty("--swatch", seriesVar(route.vehicleIndex));
-            return el("div", { class: route.feasible ? "geo-cell-item" : "geo-cell-item geo-cell-anomaly" },
-                el("div", { class: "d-flex align-items-center justify-content-between" },
+            var row = el("button", {
+                type: "button", "aria-pressed": "false", title: "Show this route alone",
+                class: "geo-cell-item w-100 text-start d-block" + (route.feasible ? "" : " geo-cell-anomaly")
+            },
+                el("span", { class: "d-flex align-items-center justify-content-between" },
                     el("span", { class: "d-inline-flex align-items-center gap-2" },
                         swatch, "Vehicle " + (route.vehicleIndex + 1)),
                     el("strong", { text: fmt.unit(route.distanceKm, "km") })),
-                el("div", { class: "geo-cell-meta",
+                el("span", { class: "geo-cell-meta d-block",
                     text: route.stopIds.length + " stops · " + Math.round(route.load) + "/" + Math.round(capacity) +
                         " kg · back " + fmt.clock(route.returnMinutes) }));
+            row.addEventListener("click", function () {
+                var alone = row.getAttribute("aria-pressed") !== "true";
+                rows.forEach(function (other) {
+                    if (other.hasAttribute("aria-pressed")) { other.setAttribute("aria-pressed", String(alone && other === row)); }
+                });
+                showAlone(alone ? route.vehicleIndex : null);
+            });
+            return row;
         });
 
         if (result.unservedStopIds.length > 0) {
@@ -219,8 +232,22 @@
         routeList.replaceChildren.apply(routeList, rows);
     }
 
+    var stopPlaying = function () { };
+    var onMap = []; // { vehicle, line } and { vehicle, marker }: what belongs to a vehicle
+
+    // One vehicle's route with the others faded, or (null) all of them.
+    function showAlone(vehicle) {
+        onMap.forEach(function (part) {
+            var clear = vehicle === null || part.vehicle === vehicle;
+            if (part.line) { part.line.setStyle({ opacity: clear ? 1 : 0.12 }); if (clear && vehicle !== null) { part.line.bringToFront(); } }
+            if (part.marker) { part.marker.setOpacity(clear ? 1 : 0.2); part.marker.setZIndexOffset(clear && vehicle !== null ? 500 : 0); }
+        });
+        if (vehicle !== null) { window.PortfolioRoom.show(); }
+    }
+
     function drawMap(result) {
         overlay.clearLayers();
+        onMap = [];
         if (!scenario) {
             return;
         }
@@ -229,19 +256,23 @@
         var series = charts.mapPalette(VEHICLE_SERIES);
         var onDark = charts.token("on-dark");
 
-        // Routes first so the markers sit on top of the polylines.
+        // Routes first so the markers sit on top of the lines.
+        var lines = [];
+        stopPlaying();
         if (result) {
             result.routes.forEach(function (route) {
                 if (!route.path || route.path.length < 2) { return; }
                 var latlngs = route.path.map(function (c) { return [c.y, c.x]; });
-                L.polyline(latlngs, {
+                var line = window.PortfolioMap.route(latlngs, {
                     color: series[route.vehicleIndex % VEHICLE_SERIES],
-                    weight: 4,
-                    opacity: 0.85,
-                    lineJoin: "round",
-                    lineCap: "round",
+                    weight: 4.5,
                     dashArray: route.vehicleIndex >= VEHICLE_SERIES ? "10 6" : null
                 }).addTo(overlay);
+                lines.push(line);
+                onMap.push({ vehicle: route.vehicleIndex, line: line });
+            });
+            stopPlaying = window.PortfolioMap.play(1600, function (share) {
+                lines.forEach(function (line) { line.grow(share); });
             });
         }
 
@@ -261,14 +292,10 @@
         scenario.stops.forEach(function (stop) {
             var assigned = assignment[stop.id];
             var served = assigned !== undefined;
-            var marker = L.circleMarker([stop.latitude, stop.longitude], {
-                radius: served ? 7 : 5,
-                fillColor: served ? series[assigned % VEHICLE_SERIES] : MAP_UNSERVED,
-                color: onDark,
-                weight: served ? 1.6 : 1,
-                fillOpacity: served ? 0.95 : 0.5,
-                dashArray: served ? null : "2 2"
-            }).addTo(overlay);
+            var at = [stop.latitude, stop.longitude];
+            var marker = (served
+                ? window.PortfolioPins.marker(at, { kind: "stop", color: series[assigned % VEHICLE_SERIES], sign: sequence[stop.id] })
+                : L.circleMarker(at, { radius: 7, fillColor: MAP_UNSERVED, color: onDark, weight: 2, fillOpacity: 0.7 })).addTo(overlay);
 
             var tip = el("span", {}, el("strong", { text: stop.label }), document.createElement("br"),
                 Math.round(stop.demand) + " kg · window " + fmt.clock(stop.readyMinutes) + "–" + fmt.clock(stop.dueMinutes));
@@ -279,183 +306,121 @@
                 tip.append(document.createElement("br"), el("em", { text: "Unserved" }));
             }
             marker.bindTooltip(tip, { direction: "top" });
+            if (served) { onMap.push({ vehicle: assigned, marker: marker }); }
 
             bounds.push([stop.latitude, stop.longitude]);
         });
 
-        var depot = L.circleMarker([scenario.depotLatitude, scenario.depotLongitude], {
-            radius: 10,
-            fillColor: MAP_DEPOT,
-            color: onDark,
-            weight: 2.5,
-            fillOpacity: 0.95
-        }).addTo(overlay);
+        var depot = window.PortfolioPins.marker([scenario.depotLatitude, scenario.depotLongitude],
+            { kind: "balloon", color: MAP_DEPOT, sign: "depot" }).addTo(overlay);
         depot.bindTooltip(el("strong", { text: scenario.depotLabel }), { direction: "top" });
         bounds.push([scenario.depotLatitude, scenario.depotLongitude]);
 
         if (bounds.length > 0) {
-            map.fitBounds(bounds, { padding: [30, 30] });
+            window.PortfolioMap.fit(map, bounds, 20);
         }
     }
 
     function drawConvergence(result) {
-        charts.svg.clear(convergenceSvg);
-        var svg = charts.svg;
-
-        var left = 13, right = 97, top = 5, bottom = 36;
-
-        svg.line(convergenceSvg, left, top, left, bottom, { width: 0.3 });
-        svg.line(convergenceSvg, left, bottom, right, bottom, { width: 0.3 });
-        svg.text(convergenceSvg, (left + right) / 2, 44, "Local-search pass", { size: 2.6, anchor: "middle" });
-        svg.text(convergenceSvg, 3.2, (top + bottom) / 2, "Objective", { size: 2.6, anchor: "middle", rotate: -90 });
-
         if (!result || !result.iterationCosts || result.iterationCosts.length < 2) {
-            svg.text(convergenceSvg, (left + right) / 2, (top + bottom) / 2,
-                "Run the optimizer to trace convergence", { size: 3, anchor: "middle" });
+            graph.plot(convergenceSvg, { height: 220, empty: "Optimize to see the cost fall" });
             charts.describe(convergenceSvg, "Objective convergence chart. The optimizer has not been run yet.");
             return;
         }
 
         var costs = result.iterationCosts;
-        var maxCost = costs[0];
-        var minCost = costs[costs.length - 1];
-        for (var i = 0; i < costs.length; i++) {
-            if (costs[i] > maxCost) { maxCost = costs[i]; }
-            if (costs[i] < minCost) { minCost = costs[i]; }
-        }
+        var last = costs.length - 1;
+        var most = Math.max.apply(null, costs);
+        var least = Math.min.apply(null, costs);
 
         // Pad the value axis so a nearly flat trace is still readable.
-        var span = maxCost - minCost;
-        if (span < 1e-6) { span = Math.max(maxCost * 0.02, 1); }
-        var lo = minCost - span * 0.25;
-        var hi = maxCost + span * 0.15;
+        var span = most - least;
+        if (span < 1e-6) { span = Math.max(most * 0.02, 1); }
+        var from = least - span * 0.25;
+        var to = most + span * 0.2;
 
-        var xAt = charts.scale.linear([0, Math.max(costs.length - 1, 1)], [left, right]);
-        var yFor = charts.scale.linear([lo, hi], [bottom, top]);
-
-        var q;
-        for (q = 0; q <= 3; q++) {
-            var value = lo + (hi - lo) * q / 3;
-            var gy = yFor(value);
-            svg.line(convergenceSvg, left, gy, right, gy, { stroke: "var(--border)", width: 0.18 });
-            svg.text(convergenceSvg, left - 1.2, gy + 0.9, fmt.number(value), { size: 2.2, anchor: "end" });
-        }
-
-        var points = costs.map(function (cost, index) {
-            return xAt(index).toFixed(2) + "," + yFor(cost).toFixed(2);
-        }).join(" ");
-
-        convergenceSvg.appendChild(svg.el("polyline", {
-            points: points,
-            fill: "none",
-            stroke: "var(--chart-series)",
-            "stroke-width": "0.7",
-            "stroke-linejoin": "round"
-        }));
-
-        markPoint(xAt(0), yFor(costs[0]), "Clarke-Wright " + fmt.number(costs[0]), "start");
-        markPoint(xAt(costs.length - 1), yFor(costs[costs.length - 1]),
-            "Final " + fmt.number(costs[costs.length - 1]), "end");
-
-        svg.text(convergenceSvg, (left + right) / 2, top + 2,
-            fmt.percent(result.improvementPercent) + " lower after " + (costs.length - 1) + " passes",
-            { size: 2.6, anchor: "middle", fill: "var(--accent-text)" });
+        graph.plot(convergenceSvg, {
+            height: 220,
+            x: {
+                from: 0, to: Math.max(last, 1), title: "Search passes",
+                ticks: charts.ticks(0, last, 5).filter(Number.isInteger).map(function (v) { return [v, fmt.number(v)]; })
+            },
+            y: { from: from, to: to, ticks: charts.ticks(from, to, 4), format: function (v) { return fmt.number(v); }, title: "Cost" },
+            line: { points: costs.map(function (cost, i) { return [i, cost]; }), area: true },
+            dots: [
+                { x: 0, y: costs[0], label: "Start " + fmt.number(costs[0]) },
+                { x: last, y: costs[last], label: fmt.number(costs[last]), side: "end" }
+            ],
+            read: costs.map(function (cost, i) {
+                return { x: i, y: cost, title: i ? "Pass " + fmt.number(i) : "Clarke-Wright start", value: fmt.number(cost, { decimals: 1 }) };
+            })
+        });
 
         charts.describe(convergenceSvg, "Objective convergence chart: " + fmt.number(costs[0]) + " after construction, " +
-            fmt.number(costs[costs.length - 1]) + " after " + (costs.length - 1) + " local-search passes, " +
+            fmt.number(costs[last]) + " after " + last + " local-search passes, " +
             fmt.percent(result.improvementPercent) + " lower.");
-
-        function markPoint(cx, cy, label, anchor) {
-            convergenceSvg.appendChild(svg.el("circle", {
-                cx: cx.toFixed(2), cy: cy.toFixed(2), r: "0.9", fill: "var(--status-danger-fill)"
-            }));
-            svg.text(convergenceSvg, cx, cy - 2, label, { size: 2.3, anchor: anchor, fill: "var(--text)" });
-        }
     }
 
+    var ROW = 38; // one vehicle in the schedule, in pixels
+
     function drawSchedule(result) {
-        charts.svg.clear(scheduleSvg);
-        var svg = charts.svg;
-
-        var left = 12, right = 98, top = 6;
-
         if (!result || result.routes.length === 0 || !scenario) {
-            svg.text(scheduleSvg, (left + right) / 2, 28,
-                "Run the optimizer to build the dispatch schedule", { size: 3, anchor: "middle" });
+            graph.plot(scheduleSvg, { height: 220, empty: "Optimize to see the day" });
             charts.describe(scheduleSvg, "Vehicle schedule timeline. The optimizer has not been run yet.");
             return;
         }
 
-        var shiftStart = scenario.shiftStartMinutes;
-        var shiftEnd = scenario.shiftEndMinutes;
-        var rowHeight = Math.min(8, (54 - top) / result.routes.length);
-        var barHeight = rowHeight * 0.55;
-
-        var xFor = charts.scale.linear([shiftStart, shiftEnd], [left, right]);
-
-        // Hour gridlines across the shift.
-        var hour;
-        for (hour = Math.ceil(shiftStart / 60) * 60; hour <= shiftEnd; hour += 60) {
-            var gx = xFor(hour);
-            svg.line(scheduleSvg, gx, top - 2, gx, top + rowHeight * result.routes.length,
-                { stroke: "var(--border)", width: 0.18 });
-            svg.text(scheduleSvg, gx, top - 3, fmt.clock(hour), { size: 2.2, anchor: "middle" });
-        }
-
+        var shift = [scenario.shiftStartMinutes, scenario.shiftEndMinutes];
         var byId = {};
         scenario.stops.forEach(function (s) { byId[s.id] = s; });
 
-        result.routes.forEach(function (route, rowIndex) {
-            var y = top + rowIndex * rowHeight;
-            var color = seriesVar(route.vehicleIndex);
+        graph.frame(scheduleSvg, result.routes.length * ROW + 30, function (width) {
+            var left = 34, top = 26, right = width - 4;
+            var xFor = charts.scale.linear(shift, [left, right]);
+            var foot = top + result.routes.length * ROW;
 
-            svg.text(scheduleSvg, left - 1.5, y + barHeight * 0.85, "V" + (route.vehicleIndex + 1),
-                { size: 2.4, anchor: "end" });
+            // Hours across the shift, as many as there is room for.
+            var every = Math.ceil(62 / ((right - left) / ((shift[1] - shift[0]) / 60)));
+            for (var hour = Math.ceil(shift[0] / 60) * 60, n = 0; hour <= shift[1]; hour += 60, n++) {
+                if (n % every) { continue; }
+                var gx = Math.round(xFor(hour)) + 0.5;
+                graph.add(scheduleSvg, "line", { x1: gx, x2: gx, y1: top - 4, y2: foot, "class": "graph-grid" });
+                graph.add(scheduleSvg, "text", {
+                    x: gx, y: 12, "class": "graph-tick", "text-anchor": n === 0 ? "start" : gx > right - 24 ? "end" : "middle"
+                }, fmt.clock(hour));
+            }
 
-            svg.line(scheduleSvg, left, y + barHeight / 2, right, y + barHeight / 2,
-                { stroke: "var(--border)", width: 0.15 });
+            result.routes.forEach(function (route, row) {
+                var middle = top + row * ROW + ROW / 2;
+                var color = seriesVar(route.vehicleIndex);
+                graph.add(scheduleSvg, "text", { x: 2, y: middle + 4, "class": "graph-name" }, "V" + (route.vehicleIndex + 1));
+                graph.add(scheduleSvg, "line", { x1: left, x2: right, y1: middle, y2: middle, "class": "graph-grid" });
 
-            route.stopIds.forEach(function (stopId, index) {
-                var stop = byId[stopId];
-                if (!stop) { return; }
+                route.stopIds.forEach(function (stopId, index) {
+                    var stop = byId[stopId];
+                    if (!stop) { return; }
 
-                // Time window behind, actual service in front.
-                appendRect(xFor(stop.readyMinutes), y,
-                    Math.max(xFor(stop.dueMinutes) - xFor(stop.readyMinutes), 0.3),
-                    barHeight, color, 0.16);
-
-                var arrive = route.arrivalMinutes[index];
-                appendRect(xFor(arrive), y + barHeight * 0.15,
-                    Math.max(xFor(arrive + stop.serviceMinutes) - xFor(arrive), 0.5),
-                    barHeight * 0.7, color, 0.95)
-                    .appendChild(titleFor(stop, arrive, route.vehicleIndex));
+                    // Time window behind, actual service in front.
+                    pill(xFor(stop.readyMinutes), xFor(stop.dueMinutes), middle, 24, color, "schedule-window");
+                    var arrive = route.arrivalMinutes[index];
+                    graph.add(pill(xFor(arrive), xFor(arrive + stop.serviceMinutes), middle, 16, color, "schedule-visit"), "title", {},
+                        stop.label + " — vehicle " + (route.vehicleIndex + 1) + ", ETA " + fmt.clock(arrive) +
+                        ", window " + fmt.clock(stop.readyMinutes) + "–" + fmt.clock(stop.dueMinutes));
+                });
             });
         });
 
-        svg.text(scheduleSvg, (left + right) / 2, top + rowHeight * result.routes.length + 5,
-            "Solid blocks are arrival and service; the pale band behind each is the customer's window.",
-            { size: 2.3, anchor: "middle" });
-
         charts.describe(scheduleSvg, "Vehicle schedule timeline for " + result.routes.length + " vehicles across the " +
-            fmt.clock(shiftStart) + " to " + fmt.clock(shiftEnd) + " shift. Each block is a stop's arrival and service " +
+            fmt.clock(shift[0]) + " to " + fmt.clock(shift[1]) + " shift. Each block is a stop's arrival and service " +
             "time inside its customer window.");
-
-        function titleFor(stop, arrive, vehicleIndex) {
-            var title = svg.el("title");
-            title.textContent = stop.label + " — vehicle " + (vehicleIndex + 1) +
-                ", ETA " + fmt.clock(arrive) +
-                ", window " + fmt.clock(stop.readyMinutes) + "–" + fmt.clock(stop.dueMinutes);
-            return title;
-        }
     }
 
-    function appendRect(x, y, width, height, fill, opacity) {
-        var rect = charts.svg.el("rect", {
-            x: x.toFixed(2), y: y.toFixed(2), width: width.toFixed(2), height: height.toFixed(2),
-            rx: "0.3", fill: fill, "fill-opacity": String(opacity)
+    function pill(from, to, middle, height, color, name) {
+        var width = Math.max(to - from, 5);
+        return graph.add(scheduleSvg, "rect", {
+            x: from.toFixed(1), y: middle - height / 2, width: width.toFixed(1), height: height,
+            rx: Math.min(width / 2, height / 2).toFixed(1), fill: color, "class": name
         });
-        scheduleSvg.appendChild(rect);
-        return rect;
     }
 
     // `var(--chart-N)` for SVG fills and CSS swatches (follows the theme without a redraw).

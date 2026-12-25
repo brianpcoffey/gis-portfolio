@@ -15,8 +15,8 @@
     return out;
   }
 
-  // --map-series-1..8: the light series colours for marks drawn over basemap tiles, which stay light
-  // in both themes (so, unlike palette(), the result does not change with the theme).
+  // --map-series-1..8: the series colours for marks drawn over basemap tiles. Chosen to show on light and
+  // dark tiles (so, unlike palette(), the result does not change with the theme).
   function mapPalette(n) {
     var out = [], count = n === undefined ? 8 : n;
     for (var i = 0; i < count; i++) { out.push(token("map-series-" + ((i % 8) + 1))); }

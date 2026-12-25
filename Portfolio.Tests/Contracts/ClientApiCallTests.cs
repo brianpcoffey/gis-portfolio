@@ -89,7 +89,7 @@ public class ClientApiCallTests
             .ToList();
 
         // Assert
-        Assert.Contains(files, f => Path.GetFileName(f) == "site.js"); // the scan really covered the scripts
+        Assert.Contains(files, f => Path.GetFileName(f) == "preferences.js"); // the scan really covered the scripts
         Assert.Contains(files, f => Path.GetExtension(f) == ".cshtml"); // and the pages
         Assert.True(
             violations.Count == 0,

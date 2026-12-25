@@ -2,8 +2,8 @@
 // Each opener builds on a single Modal instance; the confirm buttons dispatch ui:* events (see uiManager.js).
 
 import { getState } from './stateStore.js';
-import { extractMetadataPairs } from './metadata.js';
-import { DEFAULT_COLLECTION_COLOR, HEX_COLOR, query } from './uiHelpers.js';
+import { stateFacts, stateName } from './metadata.js';
+import { DEFAULT_COLLECTION_COLOR, HEX_COLOR, el, factList, query } from './uiHelpers.js';
 
 let saveModalInstance = null;
 let viewModalInstance = null;
@@ -101,62 +101,29 @@ export function openViewModal(detail = {}) {
     if (!modalEl) return;
     viewModalInstance = bootstrap.Modal.getOrCreateInstance(modalEl);
 
-    // Find saved entry in state by savedId or featureId
     const state = getState();
-    let saved;
-    if (detail.savedId) {
-        saved = Array.from(state.savedFeatures.values()).find(s => String(s.id || s.Id || "") === String(detail.savedId));
-    }
-    if (!saved && detail.featureId) {
-        saved = state.savedFeatures.get(String(detail.featureId));
-    }
-    if (!saved) {
-        // fallback: show minimal info
-        query("viewSavedTitle").textContent = `Saved State`;
-        query("viewSavedMeta").innerHTML = "";
-    } else {
-        const title = saved.Name || saved.displayName || saved.name || `State ${saved.FeatureId || saved.featureId || ""}`;
-        const desc = (saved.Description || saved.description || "").toString();
-        query("viewSavedTitle").textContent = title;
+    const saved = Array.from(state.savedFeatures.values()).find(s => detail.savedId && String(s.id || s.Id) === String(detail.savedId))
+        || state.savedFeatures.get(String(detail.featureId));
+    if (!saved) return;
 
-        const metaPairs = extractMetadataPairs(saved);
-        if (metaPairs.length) {
-            const html = metaPairs.map(p => `<div><strong>${PortfolioDom.escapeHtml(p[0])}:</strong> ${PortfolioDom.escapeHtml(String(p[1]))}</div>`).join("");
-            query("viewSavedMeta").innerHTML = html;
-        } else {
-            query("viewSavedMeta").innerHTML = "";
-        }
+    // The saved record holds the note and the collection; the facts belong to the state itself.
+    const featureId = String(saved.featureId || saved.FeatureId);
+    const feature = state.features.find(f => String(f.featureId || f.FeatureId) === featureId);
+    query("viewSavedTitle").textContent = stateName(saved) || stateName(feature) || `State ${featureId}`;
 
-        const zoomBtn = query("btnViewZoom");
-        if (zoomBtn) {
-            zoomBtn.dataset.featureId = String(saved.FeatureId || saved.featureId || "");
-        }
+    const note = String(saved.description || saved.Description || "").trim();
+    const when = new Date(saved.dateSaved || saved.DateSaved);
+    const rows = [
+        ["Collection", saved.collectionName || saved.CollectionName],
+        ["Saved", Number.isNaN(when.getTime()) ? "" : when.toLocaleDateString()],
+        ...stateFacts(feature).map(fact => [fact.label, fact.text])
+    ].filter(([, text]) => text);
+    query("viewSavedMeta").replaceChildren(...(note ? [el("p", { class: "se-note", text: note })] : []), factList(rows));
 
-        const removeBtn = query("btnViewRemove");
-        if (removeBtn) {
-            removeBtn.dataset.savedId = String(saved.id || saved.Id || "");
-            removeBtn.dataset.featureId = String(saved.FeatureId || saved.featureId || "");
-        }
-    }
-
-    // wire buttons (idempotent)
-    const zoomBtn = query("btnViewZoom");
-    if (zoomBtn) {
-        zoomBtn.onclick = () => {
-            const fid = zoomBtn.dataset.featureId;
-            document.dispatchEvent(new CustomEvent("ui:zoomSaved", { detail: { featureId: fid } }));
-        };
-    }
-    const removeBtn = query("btnViewRemove");
-    if (removeBtn) {
-        removeBtn.onclick = async () => {
-            const savedId = removeBtn.dataset.savedId || "";
-            const featureId = removeBtn.dataset.featureId || "";
-            if (!await confirmDialog("Remove saved state?", { confirmText: "Remove" })) return;
-            document.dispatchEvent(new CustomEvent("ui:removeSaved", { detail: { savedId, featureId } }));
-            if (viewModalInstance) viewModalInstance.hide();
-        };
-    }
+    query("btnViewZoom").onclick = () => {
+        viewModalInstance.hide();
+        document.dispatchEvent(new CustomEvent("ui:zoomSaved", { detail: { featureId } }));
+    };
     viewModalInstance.show();
 }
 

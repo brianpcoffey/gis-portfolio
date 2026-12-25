@@ -48,6 +48,12 @@ namespace Portfolio.Tests.Golden
         [InlineData("8 Cedar Aly, Madison, WI 53703", "8", "Cedar", "Alley", "", "Madison", "WI", "53703", "8 Cedar Alley, Madison, WI 53703", 1.0)]
         [InlineData("1234 Mission Road Floor 3, San Francisco, CA 94110", "1234", "Mission", "Road", "", "Floor 3 San Francisco", "CA", "94110", "1234 Mission Road, Floor 3 San Francisco, CA 94110", 1.0)]
         [InlineData("42 Elm Street Apt 5B, Portland, OR", "42", "Elm", "Street", "Apt 5B", "Portland", "OR", "", "42 Elm Street Apt 5B, Portland, OR", 0.8571428571428571)]
+        [InlineData("456 oak ave chicago illinois", "456", "Oak", "Avenue", "", "Chicago", "IL", "", "456 Oak Avenue, Chicago, IL", 0.8333333333333334)]
+        [InlineData("20 Oak St, New York, New York 10001", "20", "Oak", "Street", "", "New York", "NY", "10001", "20 Oak Street, New York, NY 10001", 1.0)]
+        [InlineData("5 Elk Rd, Charleston, West Virginia 25301", "5", "Elk", "Road", "", "Charleston", "WV", "25301", "5 Elk Road, Charleston, WV 25301", 1.0)]
+        [InlineData("10 Main St, Port Washington 11050", "10", "Main", "Street", "", "Port Washington", "", "11050", "10 Main Street, Port Washington, 11050", 0.8333333333333334)]
+        [InlineData("10 Main St, Port Washington, New York 11050", "10", "Main", "Street", "", "Port Washington", "NY", "11050", "10 Main Street, Port Washington, NY 11050", 1.0)]
+        [InlineData("1 Main St, New York", "1", "Main", "Street", "", "New York", "", "", "1 Main Street, New York", 0.6666666666666666)]
         public async Task Parse_PinsEveryField(
             string raw,
             string houseNumber,

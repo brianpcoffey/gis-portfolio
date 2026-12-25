@@ -4,9 +4,9 @@
 
 .batch-geocoding-page .upload-zone {
     border: 2px dashed var(--input-border);
-    border-radius: 12px;
+    border-radius: 20px;
     padding: 2rem 1rem;
-    background: var(--background);
+    background: var(--surface-2);
     cursor: pointer;
     transition: border-color var(--transition), background var(--transition);
     user-select: none;
@@ -15,22 +15,20 @@
 .batch-geocoding-page .upload-zone:hover,
 .batch-geocoding-page .upload-zone:focus {
     border-color: var(--accent);
-    background: var(--surface);
+    background: var(--accent-soft);
 }
 
 /* Keyboard focus ring comes from preferences.css (:focus-visible) */
 
 .batch-geocoding-page .upload-zone.dragover {
     border-color: var(--accent);
-    background: var(--surface);
-    box-shadow: 0 0 0 4px rgba(var(--accent-rgb), 0.15);
+    background: var(--accent-soft);
 }
 
 .batch-geocoding-page .format-example {
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 0.6rem 0.85rem;
+    background: var(--surface-2);
+    border-radius: var(--radius-s);
+    padding: 0.7rem 0.95rem;
     font-size: 0.8rem;
     color: var(--text-muted);
     line-height: 1.5;
@@ -38,49 +36,9 @@
 }
 
 .batch-geocoding-page .file-info-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
+    background: var(--surface-2);
+    border-radius: var(--radius-s);
     padding: 0.75rem 1rem;
-    transition: border-color var(--transition);
-}
-
-.batch-geocoding-page .file-info-card:hover {
-    border-color: var(--accent);
-}
-
-.batch-geocoding-page .summary-bar {
-    padding-bottom: 0.5rem;
-    border-bottom: 1px solid var(--border);
-    margin-bottom: 1rem;
-}
-
-.batch-geocoding-page .kpi-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    padding: 0.75rem 0.5rem;
-    transition: box-shadow var(--transition);
-}
-
-.batch-geocoding-page .kpi-card:hover {
-    box-shadow: 0 4px 12px var(--shadow);
-}
-
-.batch-geocoding-page .kpi-value {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--text);
-    line-height: 1.1;
-}
-
-.batch-geocoding-page .kpi-label {
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-top: 0.15rem;
 }
 
 .batch-geocoding-page .kpi-success .kpi-value {
@@ -157,7 +115,7 @@
     position: absolute;
     inset: 0;
     background: color-mix(in srgb, var(--surface) 80%, transparent);
-    border-radius: 12px;
+    border-radius: var(--radius);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -165,45 +123,33 @@
     z-index: 10;
 }
 
-/* DataTables length/filter controls: jquery.dataTables.css gives these a hard-coded #aaa border at the
-   same specificity as a page rule, so the wrapper is part of the selector to make the token win in light mode. */
-.batch-geocoding-page .dataTables_wrapper .dataTables_length label,
-.batch-geocoding-page .dataTables_wrapper .dataTables_filter label {
-    font-size: 0.9rem;
-    color: var(--text);
-}
-
-.batch-geocoding-page .dataTables_wrapper .dataTables_length select,
-.batch-geocoding-page .dataTables_wrapper .dataTables_filter input {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--input-border);
-    border-radius: 0.375rem;
-}
-
-/* Dark mode pagination: Bootstrap variables, tokens only. */
-body.dark-mode .batch-geocoding-page .pagination {
-    --bs-pagination-color: var(--text);
-    --bs-pagination-bg: var(--surface);
-    --bs-pagination-border-color: var(--border);
-    --bs-pagination-hover-color: var(--on-dark);
-    --bs-pagination-hover-bg: var(--accent-on-fill);
-    --bs-pagination-hover-border-color: var(--accent-on-fill);
-    --bs-pagination-focus-color: var(--on-dark);
-    --bs-pagination-focus-bg: var(--accent-on-fill);
-    --bs-pagination-active-color: var(--on-dark);
-    --bs-pagination-active-bg: var(--accent-on-fill);
-    --bs-pagination-active-border-color: var(--accent-on-fill);
-    --bs-pagination-disabled-color: var(--text-muted);
-    --bs-pagination-disabled-bg: var(--surface);
-    --bs-pagination-disabled-border-color: var(--border);
-}
-
 @media (prefers-reduced-motion: reduce) {
     .batch-geocoding-page .upload-zone,
-    .batch-geocoding-page .file-info-card,
-    .batch-geocoding-page .kpi-card,
     .batch-geocoding-page .score-bar-fill {
         transition: none;
     }
+}
+
+/* The samples: use one with a click, or download it with the arrow. */
+.batch-geocoding-page .samples {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.batch-geocoding-page .samples li {
+    display: flex;
+    gap: 6px;
+}
+
+.batch-geocoding-page .samples button {
+    flex: 1;
+    justify-content: space-between;
+}
+
+.batch-geocoding-page .samples a {
+    width: 34px;
+    padding: 0;
 }

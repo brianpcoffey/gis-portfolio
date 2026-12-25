@@ -11,6 +11,7 @@
 
     var MASK_DISPLAY_SIZE = 512;
     var charts = window.PortfolioCharts;
+    var graph = window.PortfolioGraph;
     var fmt = window.PortfolioFormat;
     var ui = window.PortfolioUi;
 
@@ -93,6 +94,20 @@
     // in step whichever one the visitor used.
     swipeRange.addEventListener("input", function () {
         applySwipeFraction(parseFloat(swipeRange.value) / 100);
+    });
+
+    // A click on a box of the picture picks that change. (The list below is the way for the keyboard.)
+    maskCanvas.addEventListener("click", function (event) {
+        if (!detection) { return; }
+        var area = maskCanvas.getBoundingClientRect(), x = (event.clientX - area.left) / area.width * scene.width,
+            y = (event.clientY - area.top) / area.height * scene.height;
+        var hit = detection.blobs.filter(function (b) { return x >= b.minX - 1 && x <= b.maxX + 2 && y >= b.minY - 1 && y <= b.maxY + 2; })
+            .sort(function (a, b) { return a.area - b.area; })[0];
+        selectedBlobId = !hit || hit.id === selectedBlobId ? 0 : hit.id;
+        renderBlobList();
+        drawMask();
+        var row = blobList.querySelector('[aria-pressed="true"]');
+        if (row) { blobList.scrollTop += row.getBoundingClientRect().top - blobList.getBoundingClientRect().top - 8; }
     });
 
     blobList.addEventListener("click", function (event) {
@@ -395,60 +410,46 @@
     }
 
     function drawHistogram() {
-        charts.svg.clear(histogramSvg);
-
-        var left = 8, right = 97, top = 4, bottom = 44;
-
-        charts.svg.line(histogramSvg, left, top, left, bottom, { width: 0.3 });
-        charts.svg.line(histogramSvg, left, bottom, right, bottom, { width: 0.3 });
-        charts.svg.text(histogramSvg, (left + right) / 2, 53, "CVA magnitude", { size: 2.6, anchor: "middle" });
-
         if (!detection || !detection.histogram || detection.histogram.length === 0) {
-            charts.svg.text(histogramSvg, (left + right) / 2, (top + bottom) / 2,
-                "Run a detection to build the histogram", { size: 3, anchor: "middle" });
+            graph.plot(histogramSvg, { height: 260, empty: "Run a detection to see the changes" });
             charts.describe(histogramSvg, "Change vector analysis magnitude histogram. No detection has been run yet.");
             return;
         }
 
         var bins = detection.histogram;
-        var maxCount = 0;
-        var i;
-        for (i = 0; i < bins.length; i++) {
-            if (bins[i] > maxCount) { maxCount = bins[i]; }
-        }
-        if (maxCount <= 0) { maxCount = 1; }
+        var from = detection.histogramMin;
+        var to = Math.max(detection.histogramMax, from + 1e-6);
+        var width = (to - from) / bins.length;
+        var most = Math.max.apply(null, bins.concat(1));
 
         // Log counts: the unchanged population outnumbers the changed one by two orders of
         // magnitude, so a linear axis would flatten the second mode to nothing.
-        var logMax = Math.log(1 + maxCount);
-        var barWidth = (right - left) / bins.length;
+        var log = function (count) { return Math.log10(1 + count); };
+        var ticks = [0];
+        for (var c = 10; c < most * 3; c *= 10) { ticks.push(log(c)); }
 
-        for (i = 0; i < bins.length; i++) {
-            if (bins[i] <= 0) { continue; }
-            var barHeight = (Math.log(1 + bins[i]) / logMax) * (bottom - top);
-            histogramSvg.appendChild(charts.svg.el("rect", {
-                x: (left + i * barWidth).toFixed(3),
-                y: (bottom - barHeight).toFixed(3),
-                width: Math.max(barWidth * 0.9, 0.15).toFixed(3),
-                height: barHeight.toFixed(3),
-                fill: "var(--chart-series)"
-            }));
-        }
-
-        var span = detection.histogramMax - detection.histogramMin;
-        if (span > 0) {
-            var t = (detection.threshold - detection.histogramMin) / span;
-            t = Math.max(0, Math.min(1, t));
-            var x = left + t * (right - left);
-            var line = charts.svg.line(histogramSvg, x, top, x, bottom, { stroke: "var(--status-danger-fill)", width: 0.45 });
-            line.setAttribute("stroke-dasharray", "1.6 1.2");
-            charts.svg.text(histogramSvg, Math.min(x + 1, right - 12), top + 3,
-                detection.thresholdMode + " " + detection.threshold.toFixed(3),
-                { size: 2.4, anchor: "start", fill: "var(--status-danger-text)" });
-        }
-
-        charts.svg.text(histogramSvg, left, bottom + 3.6, detection.histogramMin.toFixed(2), { size: 2.2, anchor: "start" });
-        charts.svg.text(histogramSvg, right, bottom + 3.6, detection.histogramMax.toFixed(2), { size: 2.2, anchor: "end" });
+        graph.plot(histogramSvg, {
+            height: 260,
+            x: {
+                from: from, to: to, title: "Size of change",
+                ticks: charts.ticks(from, to, 5).map(function (v) { return [v, String(v)]; })
+            },
+            y: {
+                to: Math.max(log(most) * 1.04, ticks[ticks.length - 1]), ticks: ticks, title: "Pixels",
+                format: function (v) { var n = Math.round(Math.pow(10, v) - 1); return n < 1000 ? String(n) : n / 1000 + "K"; }
+            },
+            bars: bins.map(function (count, i) {
+                var at = from + i * width;
+                return { from: at, to: at + width, value: log(count), faint: at + width <= detection.threshold };
+            }),
+            rules: [{
+                x: Math.max(from, Math.min(to, detection.threshold)), label: "Changed from " + detection.threshold.toFixed(3),
+                color: "var(--status-danger-fill)"
+            }],
+            read: bins.map(function (count, i) {
+                return { x: from + (i + 0.5) * width, title: "About " + (from + (i + 0.5) * width).toFixed(2), value: fmt.number(count) + " pixels" };
+            })
+        });
 
         charts.describe(histogramSvg, "Change vector analysis magnitude histogram on a log count axis, " +
             detection.histogramMin.toFixed(2) + " to " + detection.histogramMax.toFixed(2) + ". The " +
@@ -476,11 +477,11 @@
                     el("strong", { text: "#" + blob.id + " " + label }),
                     el("span", { text: blob.area + " px" })),
                 el("div", { class: "geo-cell-meta",
-                    text: "centroid (" + blob.centroidX.toFixed(1) + ", " + blob.centroidY.toFixed(1) +
-                        ") · mean magnitude " + blob.meanMagnitude.toFixed(3) }),
+                    text: "At " + Math.round(blob.centroidX) + ", " + Math.round(blob.centroidY) +
+                        " · size of change " + blob.meanMagnitude.toFixed(2) }),
                 el("div", { class: "progress mt-1 change-blob-confidence", role: "progressbar", "aria-label": "Relative confidence",
                     "aria-valuenow": percent, "aria-valuemin": "0", "aria-valuemax": "100" }, bar),
-                el("div", { class: "geo-cell-meta", text: "relative confidence " + percent + "%" }));
+                el("div", { class: "geo-cell-meta", text: percent + "% confidence" }));
         });
 
         blobList.replaceChildren.apply(blobList, rows);

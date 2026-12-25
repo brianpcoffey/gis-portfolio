@@ -5,36 +5,18 @@
     ViewData["Title"] = "Sign In";
 }
 
-<section class="login-section" aria-labelledby="loginHeading">
-    <div class="login-card-wrapper">
-        <div class="login-card-inner">
+<section class="sign-in" aria-labelledby="loginHeading">
+    <h1 id="loginHeading">Sign In</h1>
+    <p>Keep your saved places and searches.</p>
 
-            <div class="login-brand" aria-hidden="true">
-                <i class="fa-solid fa-map-location-dot"></i>
-            </div>
+    <a class="btn btn-google btn-lg mt-4"
+       href="/Login?handler=Google&ReturnUrl=@Uri.EscapeDataString(Model.ReturnUrl ?? "/")">
+        <img src="https://developers.google.com/identity/images/g-logo.png"
+             alt=""
+             class="btn-google-logo"
+             aria-hidden="true" />
+        Continue with Google
+    </a>
 
-            <h1 id="loginHeading" class="login-title">Welcome back</h1>
-            <p class="login-subtitle">Sign in to manage your saved features and collections.</p>
-
-            <a class="btn btn-google btn-lg login-google-btn"
-               href="/Login?handler=Google&ReturnUrl=@Uri.EscapeDataString(Model.ReturnUrl ?? "/")">
-                <img src="https://developers.google.com/identity/images/g-logo.png"
-                     alt=""
-                     class="btn-google-logo"
-                     aria-hidden="true" />
-                Continue with Google
-            </a>
-
-            <p class="login-privacy">
-                <i class="fa-solid fa-lock fa-xs me-1" aria-hidden="true"></i>
-                Your account is secured via Google OAuth. We never store your password.
-            </p>
-
-            <a href="/" class="login-back-link">
-                <i class="fa-solid fa-arrow-left fa-xs me-1" aria-hidden="true"></i>
-                Back to portfolio
-            </a>
-
-        </div>
-    </div>
+    <p class="fine">Google signs you in. This site never sees your password.</p>
 </section>
