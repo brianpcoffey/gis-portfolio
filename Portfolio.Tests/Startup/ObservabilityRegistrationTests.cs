@@ -474,8 +474,8 @@ public class ObservabilityRegistrationTests
         Assert.Equal(HttpStatusCode.Unauthorized, byGuid.StatusCode);
         Assert.Equal(HttpStatusCode.Unauthorized, byGoogleId.StatusCode);
         Assert.Equal(3, spans.Count);
-        Assert.Contains(spans, s => s.Tags["url.query"] == "?address=Redacted&location=Redacted");
-        Assert.Contains(spans, s => s.Tags["url.path"] == "/api/v1/users/Redacted" && s.Tags["url.query"] == "?x=Redacted");
+        Assert.Contains(spans, s => s.Tags["url.query"] == "address=Redacted&location=Redacted");
+        Assert.Contains(spans, s => s.Tags["url.path"] == "/api/v1/users/Redacted" && s.Tags["url.query"] == "x=Redacted");
         Assert.Contains(spans, s => s.Tags["url.path"] == "/api/v1/users/google/Redacted");
         foreach (var value in spans.SelectMany(s => s.Tags.Values))
         {
