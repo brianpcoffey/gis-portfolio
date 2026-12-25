@@ -743,6 +743,8 @@ When Redis is not configured, geocoding cache falls back to `MemoryDistributedCa
    dotnet restore
    ```
 
+   Every package version is in `Directory.Packages.props` (central package management); see [Package versions](#package-versions).
+
 4. **Apply database migrations** (runs automatically at startup, but can also be run manually):
    ```bash
    dotnet ef database update --project Portfolio.Repositories --startup-project Portfolio.Web
@@ -775,6 +777,19 @@ dotnet test
 `dotnet test` prints the current test count (xUnit + Moq). Besides unit tests it includes golden and contract tests and in-process host tests that boot the real pipeline on `TestServer` with an EF InMemory database and fake ArcGIS handlers — no real database, no network. The suite is **path-agnostic**: it passes whether or not the native shared libraries have been built, and with `PORTFOLIO_DISABLE_NATIVE=1` set (native-gated cases report *Skipped* when a kernel isn't loaded). Tests assert the computed result rather than which implementation produced it — an earlier convention of asserting `NativeAccelerated == false` meant that building the kernels locally broke tests. Native/managed equivalence is covered by `Portfolio.Tests/Services/NativeParityTests.cs`, by the CI `native-parity` job (which runs the whole suite with all kernels loaded, then again with native disabled) and by the benchmark harness, which checksums both paths for every workload. CI gates coverage with ratcheting floors, overall and for `Portfolio.Web`, set in the `env` block of `.github/workflows/ci.yml`.
 
 **Browser E2E.** `Portfolio.E2E` drives the real app in headless Chromium (Playwright) on a real Kestrel port, with EF InMemory and a faked ArcGIS server client, so it needs no database and no secrets. Its browser tests report *Skipped* unless `PORTFOLIO_E2E=1`, so a plain `dotnet test` needs no browser. To run them: `dotnet build Portfolio.E2E -c Release`, install the browser once with `pwsh Portfolio.E2E/bin/Release/net10.0/playwright.ps1 install chromium`, then `PORTFOLIO_E2E=1 dotnet test Portfolio.E2E -c Release` (PowerShell: `$env:PORTFOLIO_E2E="1"`). The ArcGIS and Leaflet CDNs are fetched live, so their SRI pins are really checked (an outage skips the affected tests; a retired or blocked URL fails them); OpenStreetMap tiles are stubbed, and any other host, including ArcGIS geocoding, is aborted and fails the test. A failed test leaves a Playwright trace and a screenshot in `Portfolio.E2E/artifacts/`. CI runs this as the separate `e2e` job; it is not part of the coverage run and does not gate deploys yet.
+
+### Package versions
+
+Versions live in one file, `Directory.Packages.props`; the project files name packages without a version (the metrics tool in `tools/metrics/csmetrics`, which is not in the solution, has its own). Dependabot looks for updates every week and opens pull requests, and never merges them. A package with a known vulnerability, direct or transitive, fails the build (`NuGetAudit`).
+
+Everything is on its newest release for .NET 10, except where a comment in that file says why not:
+
+| Package | Held on | Reason |
+|---|---|---|
+| ASP.NET Core, EF Core, `Microsoft.Extensions.*`, Npgsql | 10.x | 11.x belongs to .NET 11; these move together with the target framework, the SDK in `global.json` and the Docker images |
+| `Microsoft.OpenApi` | 2.x | `Microsoft.AspNetCore.OpenApi` 10 needs a version below 3.0 |
+| `xunit.v3`, `xunit.runner.visualstudio` | 3.x | 4.x drops the VSTest mode of `dotnet test` that the coverage run uses |
+| `Deque.AxeCore.Playwright` | 4.13 | 4.14 adds an accessibility rule that the Details pages and Batch Geocoding fail until the redesign is in |
 
 ---
 
