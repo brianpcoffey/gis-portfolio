@@ -292,9 +292,11 @@ html:not(.js) #themeToggle {
     text-align: center;
 }
 
+/* On a phone the width sets the limit: "Standardization" has to fit in a wide font (Android, Linux) and in larger text too. */
 .large-title h1 {
     margin: 0;
-    font-size: clamp(2.1rem, 1.5rem + 2.8vw, 3.7rem);
+    overflow-wrap: break-word;
+    font-size: min(10.6vw, clamp(2.1rem, 1.5rem + 2.8vw, 3.7rem));
     font-weight: 750;
     letter-spacing: -0.035em;
     line-height: 1.06;
@@ -332,18 +334,10 @@ html:not(.js) #themeToggle {
 
 .opening .large-title h1 {
     color: inherit;
-    font-size: clamp(2.7rem, 1.5rem + 5vw, 5.9rem);
+    font-size: min(10.6vw, clamp(2.7rem, 1.5rem + 5vw, 5.9rem));
     font-weight: 800;
     letter-spacing: -0.05em;
     line-height: 0.98;
-}
-
-/* The longest word still fits beside the edges of the narrowest phones. */
-@media (max-width: 359.98px) {
-    .large-title h1,
-    .opening .large-title h1 {
-        font-size: 10.6vw;
-    }
 }
 
 .opening .large-title p {
