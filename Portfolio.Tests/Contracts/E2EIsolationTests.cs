@@ -14,7 +14,7 @@ public class E2EIsolationTests
     private static readonly string RepositoryRoot =
         Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, "..", "..", "..", ".."));
 
-    // Text formats only: build output, images, fonts and the résumé PDF cannot carry a hand-written route.
+    // Text formats only: build output, images and fonts cannot carry a hand-written route.
     private static readonly HashSet<string> TextExtensions = new(StringComparer.OrdinalIgnoreCase)
     {
         ".cs", ".cshtml", ".csproj", ".props", ".targets", ".json", ".js", ".mjs", ".css", ".html", ".htm",
