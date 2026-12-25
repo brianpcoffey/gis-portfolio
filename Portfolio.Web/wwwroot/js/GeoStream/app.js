@@ -129,6 +129,7 @@
     // ---- The stream: a dozen vehicles drive around, and every two seconds their latest positions go to the server. It stops
     // by itself after a minute, when the page is hidden, and when a request fails.
 
+    var rng = PortfolioCharts.rng(20260412); // seeded, shared with the other pages
     var EVERY_MS = 2000, TURNS = 30, KEEP = 60;
     var streaming = false, round = 0, timer = 0, turns = 0, vehicles = [], track = [];
 
@@ -136,9 +137,9 @@
         vehicles = [];
         for (var i = 0; i < 12; i++) {
             vehicles.push({
-                id: 201 + i, speed: 8 + Math.random() * 14, heading: Math.random() * 360,
-                latitude: AREA.south + (0.2 + Math.random() * 0.6) * (AREA.north - AREA.south),
-                longitude: AREA.west + (0.2 + Math.random() * 0.6) * (AREA.east - AREA.west)
+                id: 201 + i, speed: 8 + rng() * 14, heading: rng() * 360,
+                latitude: AREA.south + (0.2 + rng() * 0.6) * (AREA.north - AREA.south),
+                longitude: AREA.west + (0.2 + rng() * 0.6) * (AREA.east - AREA.west)
             });
         }
         track = [];
@@ -149,8 +150,8 @@
         var now = new Date().toISOString();
         vehicles.forEach(function (v) {
             // Now and then one speeds; at the edge it turns around.
-            v.speed = Math.random() < 0.05 ? 34 + Math.random() * 10 : Math.max(4, Math.min(26, (v.speed > 30 ? 16 : v.speed) + (Math.random() - 0.5) * 6));
-            v.heading = (v.heading + (Math.random() - 0.5) * 50 + 360) % 360;
+            v.speed = rng() < 0.05 ? 34 + rng() * 10 : Math.max(4, Math.min(26, (v.speed > 30 ? 16 : v.speed) + (rng() - 0.5) * 6));
+            v.heading = (v.heading + (rng() - 0.5) * 50 + 360) % 360;
             var away = v.speed * 12 / 111320, turn = v.heading * Math.PI / 180; // twelve seconds of driving, so that one sees it
             var north = v.latitude + Math.cos(turn) * away, east = v.longitude + Math.sin(turn) * away / 0.83;
             if (north < AREA.south || north > AREA.north || east < AREA.west || east > AREA.east) { v.heading = (v.heading + 180) % 360; }
