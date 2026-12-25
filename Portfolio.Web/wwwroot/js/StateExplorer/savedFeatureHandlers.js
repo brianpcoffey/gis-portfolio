@@ -9,9 +9,8 @@ import { UI } from './uiManager.js';
 
 function onZoomSaved(e) {
 
-    MapManager.zoomToFeature(
-        e.detail.featureId
-    );
+    MapManager.zoomToFeature(e.detail.featureId);
+    window.PortfolioRoom?.show();
 
 }
 
@@ -21,6 +20,9 @@ async function onRemoveSaved(e) {
     // Expects both savedId (db id) and featureId (external)
     const savedId = String(e.detail.savedId || "");
     const featureKey = String(e.detail.featureId || "");
+
+    // The note goes with it.
+    if (!await confirmDialog("Remove this saved state?", { confirmText: "Remove" })) return;
 
     try {
 
@@ -42,7 +44,9 @@ async function onRemoveSaved(e) {
         );
 
     }
-    catch { }
+    catch {
+        // FeatureService has already said so.
+    }
 
 }
 

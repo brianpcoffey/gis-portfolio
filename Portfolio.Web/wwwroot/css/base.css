@@ -1,40 +1,49 @@
+/* The design tokens and the base elements. The colors, springs and type are the ones of apps.brianpcoffey.com and
+   brianpcoffey.com, so the three sites are one family. Scripts read many of these tokens as concrete colors
+   (charts.js token()), so every color here is a plain value and dark mode redefines it on <body>. */
+
 :root {
     --primary: #1a365d;
     --primary-light: #2c5282;
     --primary-rgb: 26, 54, 93;
-    --accent: #38a169;
-    --accent-light: #48bb78;
-    --background: #f7fafc;
+    --accent: #2f8f6b;
+    --accent-light: #57bd93;
+    --background: #f3f4f6;
     --surface: #ffffff;
-    --text: #1a202c;
-    /* Was #718096 — 3.83:1 on --background, under the 4.5:1 AA floor. */
-    --text-muted: #5a6a7d;
-    --border: #e2e8f0;
-    --shadow: rgba(0, 0, 0, 0.08);
-    --transition: 0.3s ease;
-    --hero-gradient: linear-gradient(135deg, #1a365d 0%, #2c5282 50%, #38a169 100%);
+    /* One step into a surface: fields, tiles and tracks that sit on a card. */
+    --surface-2: #f3f4f6;
+    --text: #14171a;
+    --text-muted: #5b6168;
+    --border: #dfe1e5;
+    --shadow: rgba(20, 23, 26, 0.08);
+    --transition: 0.25s ease;
 
     /* Contrast-safe accent tokens (WCAG 2.1 AA, 1.4.3).
-       --accent (#38a169) carries white text at only 3.25:1, and
-       --accent-light at 2.43:1 — both fail the 4.5:1 floor for normal
-       text. --accent alone stays for decorative fills, borders and focus
-       rings (1.4.11 needs only 3:1). Anything that carries *text* uses
-       one of these instead:
-         --accent-on-fill   white text on it   → 5.23:1
-         --accent-on-fill-h hover, still white → 7.87:1
+       --accent is for decorative fills, borders and focus rings (1.4.11 needs only 3:1).
+       Anything that carries *text* uses one of these instead:
+         --accent-on-fill   white text on it
+         --accent-on-fill-h hover, still white
          --accent-text      accent-coloured text on the page background
-                            → 4.99:1 light, 8.79:1 dark
          --accent-soft      tinted surface behind --accent-text */
-    --accent-on-fill: #2c7a53;
-    --accent-on-fill-h: #215c3f;
-    --accent-on-fill-rgb: 44, 122, 83;
-    --accent-text: #2c7a53;
-    --accent-soft: #e6f4ec;
+    --accent-on-fill: #1f6f52;
+    --accent-on-fill-h: #185a42;
+    --accent-on-fill-rgb: 31, 111, 82;
+    --accent-text: #1f6f52;
+    --well: rgba(20, 23, 26, 0.055); /* rows and tracks set into a card or a glass sheet */
+    --track: rgba(20, 23, 26, 0.16);
+    --accent-soft: #ddefe4;
+
+    /* The neutral button, as on the apps site. */
+    --fill: #2a2e33;
+    --on-fill: #ffffff;
+
+    /* Liquid Glass: only the bar, the tabs and floating controls. */
+    --glass: rgba(255, 255, 255, 0.64);
+    --shine: rgba(255, 255, 255, 0.95);
+    --glass-mark: rgba(20, 23, 26, 0.1);
 
     /* Focus, form-control borders, status, and chart tokens.
-       --focus-ring      keyboard focus ring, >=3:1 on the page and surface
-                          (1.4.11). --focus-ring-on-dark replaces it on the
-                          gradient / footer surfaces (see preferences.css).
+       --focus-ring      keyboard focus ring, >=3:1 on the page and surface (1.4.11).
        --input-border     form-control boundary, >=3:1 on surface (1.4.11).
        --accent-rgb       --accent as a channel triplet for rgba(var(...), a).
        --status-*         text / fill / soft tints for success, danger,
@@ -42,18 +51,17 @@
                           background, white (dark on warning) is >=4.5:1 on
                           the fill.
        --chart-*          categorical series colours, theme-aware. */
-    --focus-ring: #2c7a53;
-    --focus-ring-on-dark: #ffffff;
-    --input-border: #7a8699;
-    --accent-rgb: 56, 161, 105;
+    --focus-ring: #14171a;
+    --input-border: #848a93;
+    --accent-rgb: 47, 143, 107;
 
-    --status-success-text: #2c7a53;
-    --status-success-fill: #2c7a53;
-    --status-success-rgb: 44, 122, 83;
+    --status-success-text: #1f6f52;
+    --status-success-fill: #1f6f52;
+    --status-success-rgb: 31, 111, 82;
     --status-danger-text: #c53030;
     --status-danger-fill: #c53030;
     --status-danger-rgb: 197, 48, 48;
-    --status-warning-text: #975a16;
+    --status-warning-text: #8a5210;
     --status-warning-fill: #d69e2e;
     --status-warning-rgb: 214, 158, 46;
     --status-info-text: #2b6cb0;
@@ -82,9 +90,11 @@
     --chart-7: #a16207;
     --chart-8: #4f46e5;
     --chart-series: #2c5282;
+    --graph: #2563eb;            /* a graph with one series (graph.css) */
+    --graph-card: #e9ebee;
 
-    /* Marks drawn over basemap tiles (Leaflet / Esri). The tiles stay light in both
-       themes, so these are declared here only and never redefined in body.dark-mode:
+    /* Marks drawn over basemap tiles (Leaflet / Esri). They mean the same in both themes,
+       so they are declared here only and never redefined in body.dark-mode:
        --map-series-1..8 equal the light --chart-1..8, --map-muted is the neutral for
        nodes, edges and unselected outlines. Read them with PortfolioCharts.mapPalette()
        / token("map-muted"); charts and SVG panels on the page surface keep --chart-*. */
@@ -100,28 +110,49 @@
 
     --on-dark: #ffffff;
     --on-dark-muted: rgba(255, 255, 255, 0.9);
-    --code-color: #b02a6e;
+    --code-color: #4a4f57;
+
+    /* Springs like the ones iOS uses, as curves. They go with about .6s, .5s and .8s. */
+    --smooth: linear(0, .028, .095, .183, .279, .376, .467, .551, .625, .691, .747, .794, .834, .867, .894, .917, .934, .949, .96, .969, .977, .982, .987, .99, .993, .995, .996, .997, 1);
+    --snappy: linear(0, .036, .124, .238, .362, .482, .592, .689, .771, .837, .89, .931, .961, .982, .997, 1.006, 1.012, 1.014, 1.015, 1.015, 1.013, 1.011, 1.01, 1.008, 1.006, 1.005, 1.003, 1.002, 1);
+    --bouncy: linear(0, .059, .192, .35, .506, .644, .757, .844, .909, .953, .983, 1.001, 1.01, 1.014, 1.015, 1.014, 1.012, 1.009, 1.007, 1.005, 1);
+
+    /* Space: the page's side margin, the gap between cards, and the height the fixed bar takes. */
+    --side: max(clamp(16px, 4vw, 40px), env(safe-area-inset-left), env(safe-area-inset-right));
+    --gap: clamp(14px, 1.8vw, 22px);
+    --bar: calc(env(safe-area-inset-top) + 76px);
+    --radius: 26px;
+    --radius-s: 14px;
 }
 
 body.dark-mode {
-    --background: #1a202c;
-    --surface: #2d3748;
-    --text: #f7fafc;
-    --text-muted: #a0aec0;
-    --border: #4a5568;
-    --shadow: rgba(0, 0, 0, 0.25);
-    --hero-gradient: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #2d6a4f 100%);
+    --background: #0b0c0e;
+    --surface: #1a1c1f;
+    --surface-2: #26292d;
+    --text: #f3f4f6;
+    --text-muted: #a4aab2;
+    --border: #34383d;
+    --shadow: rgba(0, 0, 0, 0.3);
 
     /* On dark surfaces the relationship inverts: a *lighter* green is what
        reaches contrast against the background, while filled buttons keep
        the darker green so their white label stays legible. */
-    --accent-text: #68d391;
-    --accent-soft: rgba(104, 211, 145, 0.14);
+    --accent-on-fill: #23795a;
+    --accent-text: #6fd0a5;
+    --well: rgba(255, 255, 255, 0.075);
+    --track: rgba(255, 255, 255, 0.22);
+    --accent-soft: #17332a;
 
-    --focus-ring: #68d391;
-    /* --input-border, --accent-rgb, --focus-ring-on-dark, --on-dark* and the
-       *-fill / *-rgb status tokens are theme-independent on purpose. */
-    --status-success-text: #68d391;
+    --fill: #f3f4f6;
+    --on-fill: #14171a;
+
+    --glass: rgba(36, 38, 42, 0.68);
+    --shine: rgba(255, 255, 255, 0.34);
+    --glass-mark: rgba(255, 255, 255, 0.16);
+
+    --focus-ring: #f3f4f6;
+    /* --input-border, --accent-rgb, --on-dark* and the *-fill / *-rgb status tokens are theme-independent on purpose. */
+    --status-success-text: #6fd0a5;
     --status-danger-text: #fc8181;
     --status-warning-text: #f6c26b;
     --status-info-text: #90cdf4;
@@ -145,97 +176,118 @@ body.dark-mode {
     --chart-7: #facc15;
     --chart-8: #818cf8;
     --chart-series: #63b3ed;
-    --code-color: #f783ac;
+    --graph: #60a5fa;
+    --graph-card: #363a40;
+    --code-color: #c9ced5;
 }
 
 html {
-    font-size: 14px;
+    font-size: calc(106.25% * var(--user-font-scale, 1));
     scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    background: #f3f4f6;
 }
 
-@media (min-width: 768px) {
-    html {
-        font-size: 16px;
-    }
-}
-
-html, body {
-    height: 100%;
-    margin: 0;
-    padding: 0;
+html[data-bs-theme="dark"] {
+    color-scheme: dark;
+    background: #0b0c0e;
 }
 
 body {
-    font-family: 'Segoe UI', 'Roboto', -apple-system, BlinkMacSystemFont, sans-serif;
-    background-color: var(--background);
-    color: var(--text);
-    transition: background-color var(--transition), color var(--transition);
-    line-height: 1.6;
-    min-height: 100vh;
+    /* Bootstrap's own variables follow the tokens. They are declared on <body>, where dark mode redefines the tokens. */
+    --bs-body-bg: var(--surface);
+    --bs-body-color: var(--text);
+    --bs-emphasis-color: var(--text);
+    --bs-heading-color: var(--text);
+    --bs-secondary-color: var(--text-muted);
+    --bs-secondary-bg: var(--surface-2);
+    --bs-tertiary-color: var(--text-muted);
+    --bs-tertiary-bg: var(--surface-2);
+    --bs-border-color: var(--border);
+    --bs-border-color-translucent: var(--border);
+    --bs-link-color: var(--accent-text);
+    --bs-link-hover-color: var(--text);
+    --bs-code-color: var(--code-color);
+    --bs-primary: var(--status-info-fill);
+    --bs-primary-rgb: var(--status-info-rgb);
+    --bs-info: var(--status-info-fill);
+    --bs-info-rgb: var(--status-info-rgb);
+    --bs-success: var(--status-success-fill);
+    --bs-success-rgb: 31, 111, 82;
+    --bs-danger: var(--status-danger-fill);
+    --bs-danger-rgb: 197, 48, 48;
+
+    min-height: 100svh;
+    margin: 0;
     display: flex;
     flex-direction: column;
-}
-
-main {
-    flex: 1 0 auto;
+    background: var(--background);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
 }
 
 a {
-    /* --accent is 3.10:1 against the page background — fine for a border, not
-       for link text. --accent-text is the AA-safe member of the ramp and
-       already flips to the lighter green under .dark-mode. */
+    /* --accent-text is the AA-safe member of the ramp and already flips to the lighter green under .dark-mode. */
     color: var(--accent-text);
     text-decoration: none;
-    transition: color var(--transition);
+    text-underline-offset: 0.18em;
 }
 
 a:hover {
-    color: var(--accent-on-fill-h);
-}
-
-body.dark-mode a:hover {
-    /* Going darker on a dark surface would lose contrast, so invert the move. */
-    color: var(--accent-light);
+    color: var(--text);
 }
 
 /* A link inside a sentence is told apart from the text around it by more than its colour (WCAG 1.4.1; axe
    link-in-text-block): the link colour is under 3:1 against the text colour, most of all in dark mode.
-   Only plain anchors in prose: every link that is a control or a layout piece (button, nav item, footer
-   icon, card) carries a class and keeps its own look. */
+   Only plain anchors in prose: every link that is a control or a layout piece carries a class and keeps its own look. */
 p a:not([class]),
 li a:not([class]),
 .form-text a:not([class]),
 .list-group-item a:not([class]) {
     text-decoration: underline;
-    text-underline-offset: 0.15em;
 }
 
 h1, h2, h3, h4, h5, h6 {
-    font-weight: 700;
-    color: var(--text);
     margin-bottom: 0.5em;
+    color: var(--text);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+}
+
+p, li {
+    text-wrap: pretty;
 }
 
 /* Bootstrap's #d63384 is 4.29:1 on --background; pre > code keeps inheriting. */
 code {
     color: var(--code-color);
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
-.section-title {
-    position: relative;
-    display: inline-block;
-    font-size: 2rem;
-    font-weight: 700;
+hr {
+    border-color: var(--border);
+    opacity: 1;
 }
 
-.section-title::after {
-    content: '';
-    position: absolute;
-    bottom: -8px;
-    left: 50%;
-    transform: translateX(-50%);
-    width: 60px;
-    height: 4px;
-    background: var(--accent);
-    border-radius: 2px;
+/* The line icons of the bar and the tabs, written straight into the markup. */
+.i {
+    display: block;
+    flex: none;
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.9;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+/* An anchor stops below the fixed bar. */
+[id] {
+    scroll-margin-top: calc(var(--bar) + 20px);
 }

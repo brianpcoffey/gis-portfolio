@@ -21,6 +21,8 @@
     var kpiNfpa = R.dom.kpiNfpa;
 
     function render(result) {
+        window.PortfolioRoom.show();
+        R.clearIsochrone();
         updateKpis(result.optimized, result.meetsNfpa1710);
         R.drawDemand(result.assignments);
         R.drawStations(result.chosenCandidateIds);
@@ -69,7 +71,7 @@
         kpiP90.textContent = fmt.unit(stats.p90Minutes, "min");
         kpiFirst.textContent = fmt.percent(stats.percentWithinFirstThreshold);
         kpiSecond.textContent = fmt.percent(stats.percentWithinSecondThreshold);
-        kpiNfpa.textContent = meetsNfpa ? "PASS" : "FAIL";
+        kpiNfpa.textContent = meetsNfpa ? "Met" : "Not met";
         kpiNfpa.style.color = meetsNfpa ? "var(--status-success-text)" : "var(--status-danger-text)";
     }
 

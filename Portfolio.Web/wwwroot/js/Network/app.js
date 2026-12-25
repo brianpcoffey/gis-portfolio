@@ -26,6 +26,7 @@
     var showExplored     = document.getElementById("showExplored"); // optional checkbox
     var alertUi          = PortfolioUi.inlineAlert(alertBox);
 
+    var NODE_RADIUS      = 2;      // of an intersection; the whole town is in view, so they stay small
     var graph            = null;   // RoadGraphDto
     var nodeById         = {};     // id -> node
     var degree           = {};     // id -> degree (from edges)
@@ -33,23 +34,23 @@
     var originNodeId     = null;
     var nodeMarkers      = {};     // id -> L.CircleMarker (junctions only)
     var edgeGroup        = null;   // L.FeatureGroup of the street polylines
-    var routePolyline    = null;
+    var routeLine        = null;   // PortfolioMap.route
+    var originPin        = null;
+    var stopPlaying      = function () { };
     var serviceAreaLayer = null;
     var exploredLayer    = null;   // L.LayerGroup of settled-node dots
     var lastResult       = null;
     var C                = readColors();
 
     // Canvas/Leaflet need concrete colours, so resolve the tokens once. Every mark sits over the
-    // OpenStreetMap tiles, which stay light in both themes, so they use the theme-independent
-    // map tokens (--map-series-N, --map-muted), the white --on-dark halo and the status fills:
+    // OpenStreetMap tiles, light or dark, so they use the theme-independent
+    // map tokens (--map-series-N, --map-muted) and the status fills:
     // the colours never change with the theme and nothing needs restyling when it flips.
     function readColors() {
         var pal = Charts.mapPalette(8);
         return {
             node:     Charts.token("map-muted"),
-            outline:  Charts.token("on-dark"),
-            origin:   pal[0],                    // --map-series-1
-            route:    pal[0],
+            route:    pal[0],                    // --map-series-1
             astar:    pal[4],                    // --map-series-5
             dijkstra: Charts.status("warning"),
             area:     Charts.status("warning"),
@@ -82,7 +83,8 @@
 
     if (showExplored) {
         showExplored.addEventListener("change", function () {
-            if (lastResult) renderExplored(lastResult);
+            var spread = lastResult && renderExplored(lastResult);
+            if (spread) spread(1);
         });
     }
 
@@ -105,6 +107,7 @@
                 mapHint.classList.remove("d-none");
             })
             .catch(function (err) {
+                startSelect.options[0].textContent = "Not available";
                 alertUi.show("Could not load road graph: " + err.message);
             });
     }
@@ -167,21 +170,18 @@
 
         var hq = nodeById[graph.destinationNodeId];
         if (hq) {
-            var hqMarker = L.circleMarker([hq.latitude, hq.longitude], {
-                radius: 10, fillColor: C.dest, color: C.outline, weight: 2.5, fillOpacity: 0.95
-            }).addTo(map);
-            hqMarker.bindTooltip(PortfolioDom.el("strong", { text: "🏁 " + (hq.label || "Esri HQ") }),
-                { direction: "top", className: "network-tooltip" });
-            nodeMarkers[hq.id] = hqMarker;
+            PortfolioPins.marker([hq.latitude, hq.longitude], { kind: "balloon", color: C.dest, sign: "flag" })
+                .bindTooltip(PortfolioDom.el("strong", { text: hq.label || "Esri HQ" }), { direction: "top" })
+                .addTo(map);
         }
 
         // Junction markers only (curve vertices are drawn by the edges above).
         junctionIds.forEach(function (id) {
             var node = nodeById[id];
             var marker = L.circleMarker([node.latitude, node.longitude], {
-                radius: 5, fillColor: C.node, color: C.outline, weight: 1.2, fillOpacity: 0.85
+                radius: NODE_RADIUS, fillColor: C.node, fillOpacity: 0.55, stroke: false
             }).addTo(map);
-            marker.bindTooltip(PortfolioDom.el("span", { text: node.label || ("Node " + id) }), { direction: "top", className: "network-tooltip" });
+            marker.bindTooltip(PortfolioDom.el("span", { text: node.label || ("Node " + id) }), { direction: "top" });
             marker.on("click", function (ev) {
                 L.DomEvent.stopPropagation(ev); // don't also trigger map-click snap
                 setOrigin(id);
@@ -190,8 +190,8 @@
         });
 
         if (lats.length > 0) {
-            map.fitBounds([[Math.min.apply(null, lats), Math.min.apply(null, lngs)],
-                           [Math.max.apply(null, lats), Math.max.apply(null, lngs)]], { padding: [24, 24] });
+            PortfolioMap.fit(map, [[Math.min.apply(null, lats), Math.min.apply(null, lngs)],
+                                   [Math.max.apply(null, lats), Math.max.apply(null, lngs)]], 12);
         }
     }
 
@@ -212,9 +212,15 @@
         mapHint.classList.add("d-none");
 
         junctionIds.forEach(function (jid) {
-            if (nodeMarkers[jid]) nodeMarkers[jid].setStyle({ fillColor: C.node, radius: 5 });
+            if (nodeMarkers[jid]) nodeMarkers[jid].setStyle({ fillColor: C.node, radius: NODE_RADIUS, fillOpacity: 0.55 });
         });
-        if (nodeMarkers[id]) nodeMarkers[id].setStyle({ fillColor: C.origin, radius: 8 }).bringToFront();
+        var at = nodeById[id];
+        if (originPin) { map.removeLayer(originPin); originPin = null; }
+        if (at) {
+            originPin = PortfolioPins.marker([at.latitude, at.longitude], { kind: "here" })
+                .bindTooltip(PortfolioDom.el("strong", { text: at.label || "Start" }), { direction: "top" })
+                .addTo(map);
+        }
 
         clearRoute();
     }
@@ -227,7 +233,7 @@
         return PortfolioUi.runAction({
             trigger: trigger,
             alert: alertUi,
-            region: document.querySelector(".network-panel"),
+            region: document.querySelector(".sheet-right"),
             request: request,
             render: render,
             summary: summary
@@ -261,8 +267,9 @@
             function () { return apiPost(window.PortfolioApi.routes.spatialCompute.network.route, request); },
             function (result) {
                 lastResult = result;
-                renderExplored(result);
+                window.PortfolioRoom.show();
                 renderRoute(result);
+                playResult(result);
                 updateKpis(result);
                 updateTurnByTurn(result);
                 setNativeStatus(result.nativeAccelerated);
@@ -287,8 +294,12 @@
             nodes: graph.nodes,
             edges: graph.edges,
             originNodeId: origin,
-            maxCost: parseFloat(maxCostInput.value) || 1.5
+            maxCost: parseFloat(maxCostInput.value)
         };
+        if (!(request.maxCost > 0)) {
+            alertUi.show("Enter a distance above 0 km.");   // role="alert": speaks itself
+            return;
+        }
 
         clearRoute();
 
@@ -296,6 +307,7 @@
             function () { return apiPost(window.PortfolioApi.routes.spatialCompute.network.serviceArea, request); },
             function (result) {
                 var ids = result.reachableNodeIds || [];
+                window.PortfolioRoom.show();
                 renderServiceArea(ids);
                 kpiExplored.textContent = Fmt.number(ids.length);
                 kpiAlgo.textContent = "Area";
@@ -312,18 +324,21 @@
         var ids = result.exploredNodeIds || [];
         if (ids.length === 0) return;
 
+        // The nodes come in the order they were looked at, so the search spreads as it really did.
         var color = result.algorithmUsed === "astar" ? C.astar : C.dijkstra;
-        var group = L.layerGroup();
-        for (var i = 0; i < ids.length; i++) {
-            var n = nodeById[ids[i]];
-            if (!n) continue;
-            L.circleMarker([n.latitude, n.longitude], {
-                pane: "explored", radius: 3, stroke: false,
-                fillColor: color, fillOpacity: 0.5, interactive: false
-            }).addTo(group);
-        }
-        group.addTo(map);
+        var group = L.layerGroup().addTo(map);
+        var shown = 0;
         exploredLayer = group;
+        return function (share) {
+            for (var upTo = Math.round(ids.length * share); shown < upTo; shown++) {
+                var n = nodeById[ids[shown]];
+                if (!n) continue;
+                L.circleMarker([n.latitude, n.longitude], {
+                    pane: "explored", radius: 4, stroke: false,
+                    fillColor: color, fillOpacity: 0.42, interactive: false
+                }).addTo(group);
+            }
+        };
     }
 
     function hasRoute(result) {
@@ -336,20 +351,19 @@
             return;
         }
         var latlngs = result.path.map(function (c) { return [c.y, c.x]; });
-        routePolyline = L.polyline(latlngs, {
-            color: C.route, weight: 5, opacity: 0.95,
-            lineJoin: "round", lineCap: "round", className: "network-route-line"
-        }).addTo(map);
-
-        highlightRouteNodes(result);
-
-        map.fitBounds(routePolyline.getBounds(), { padding: [50, 50] });
+        routeLine = PortfolioMap.route(latlngs, { color: C.route, weight: 6 }).addTo(map);
+        PortfolioMap.fit(map, routeLine.getBounds(), 40);
     }
 
-    function highlightRouteNodes(result) {
-        (result.nodeIds || []).forEach(function (id) {
-            if (nodeMarkers[id] && id !== graph.destinationNodeId && id !== originNodeId)
-                nodeMarkers[id].setStyle({ fillColor: C.route, radius: 6 });
+    // First the search spreads over the streets, then the route it found is drawn.
+    function playResult(result) {
+        stopPlaying();
+        var spread = renderExplored(result);
+        var line = routeLine;
+        if (line) { line.grow(0); }
+        stopPlaying = PortfolioMap.play(spread ? 2000 : 900, function (share) {
+            if (spread) { spread(Math.min(1, share / 0.8)); }
+            if (line) { line.grow(spread ? Math.max(0, (share - 0.8) / 0.2) : share); }
         });
     }
 
@@ -361,23 +375,25 @@
             var inArea = idSet[id];
             nodeMarkers[id].setStyle({
                 fillColor: inArea ? C.area : C.node,
-                radius: inArea ? 7 : 5,
-                fillOpacity: inArea ? 0.95 : 0.5
+                radius: inArea ? 5 : NODE_RADIUS,
+                fillOpacity: inArea ? 0.9 : 0.4
             });
         });
     }
 
     function clearRoute() {
-        if (routePolyline) { map.removeLayer(routePolyline); routePolyline = null; }
+        stopPlaying();
+        if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
         if (serviceAreaLayer) { map.removeLayer(serviceAreaLayer); serviceAreaLayer = null; }
         if (exploredLayer) { map.removeLayer(exploredLayer); exploredLayer = null; }
         lastResult = null;
 
         junctionIds.forEach(function (id) {
             if (id === originNodeId) return;
-            if (nodeMarkers[id]) nodeMarkers[id].setStyle({ fillColor: C.node, radius: 5, fillOpacity: 0.85 });
+            if (nodeMarkers[id]) nodeMarkers[id].setStyle({ fillColor: C.node, radius: NODE_RADIUS, fillOpacity: 0.55 });
         });
 
+        [kpiDistance, kpiTime, kpiExplored, kpiAlgo].forEach(function (figure) { figure.textContent = "—"; });
         routeStepsRegion.classList.add("d-none");
         routeStepsList.replaceChildren();
         routeStepsEmpty.style.display = "";
@@ -392,7 +408,7 @@
     function updateKpis(result) {
         if (result.distanceKm != null) {
             var mi = result.distanceKm * 0.621371;
-            kpiDistance.textContent = Fmt.number(result.distanceKm, { decimals: 1 }) + " / " + Fmt.number(mi, { decimals: 1 }) + " mi";
+            kpiDistance.textContent = Fmt.number(result.distanceKm, { decimals: 1 }) + " / " + Fmt.number(mi, { decimals: 1 });
         } else {
             kpiDistance.textContent = "—";
         }
@@ -412,9 +428,8 @@
             if (!isEnd && !isJunction(id)) return;   // skip shape vertices
             var node = nodeById[id];
             var label = (node && node.label) ? node.label : ("Node " + id);
-            var prefix = idx === 0 ? "🟦 " : idx === ids.length - 1 ? "🏁 " : "";
             var li = document.createElement("li");
-            li.textContent = prefix + label;
+            li.textContent = label;
             routeStepsList.appendChild(li);
         });
 

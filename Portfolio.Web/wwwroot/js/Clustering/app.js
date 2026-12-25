@@ -25,9 +25,17 @@
     var rng = charts.rng(1337);
     var points = [];
     var lastResult = null;
+    var lastEpsilon = 0; // the radius that lastResult was found with
+    var set = 0; // counts the point sets: clusters of an earlier one are not shown
+
+    // Once there are clusters, a turned control finds them anew by itself.
+    var cluster = PortfolioUi.oneAtATime(run);
+    function again() { if (lastResult || cluster.busy()) { cluster(); } }
 
     epsilonInput.addEventListener("input", function () { epsilonValue.textContent = Number(epsilonInput.value).toFixed(2); });
-    runBtn.addEventListener("click", run);
+    epsilonInput.addEventListener("change", again);
+    minPointsInput.addEventListener("change", again);
+    runBtn.addEventListener("click", cluster);
     regenBtn.addEventListener("click", function () { rng(); regenerate(); });
     datasetSelect.addEventListener("change", regenerate);
     // Palette colours are resolved per theme, so repaint when the theme flips.
@@ -50,6 +58,7 @@
         var mode = datasetSelect.value;
         points = [];
         lastResult = null;
+        set++;
         if (mode === "blobs") {
             addBlob(0.28, 0.30, 0.05, 35);
             addBlob(0.70, 0.35, 0.05, 30);
@@ -71,6 +80,8 @@
         drawPoints(null);
         legend.replaceChildren();
         summary.textContent = "";
+        kpiPoints.textContent = fmt.number(points.length);
+        kpiClusters.textContent = kpiNoise.textContent = "—";
         charts.describe(svg, fmt.number(points.length) + " sample points, not yet clustered. Choose Run DBSCAN.");
     }
 
@@ -86,7 +97,7 @@
         }
     }
 
-    // Runs DBSCAN; the regenerate button is guarded too so the points cannot change mid-request.
+    // Runs DBSCAN.
     function run() {
         var request = {
             epsilon: Number(epsilonInput.value),
@@ -94,17 +105,22 @@
             points: points
         };
 
-        var releaseRegen = PortfolioUi.busy({ buttons: [regenBtn] });
-        PortfolioUi.runAction({
+        var of = set;
+        return PortfolioUi.runAction({
             trigger: runBtn,
             alert: alertBox,
             region: resultsPanel,
             request: function () { return apiPost(window.PortfolioApi.routes.spatialCompute.clustering.dbscan, request); },
-            render: render,
+            render: function (result) {
+                if (of !== set) { return; }
+                lastEpsilon = request.epsilon;
+                render(result);
+            },
             summary: function (result) {
+                if (of !== set) { return ""; }
                 return result.clusterCount + " clusters, " + result.noiseCount + " noise points.";
             }
-        }).then(releaseRegen);
+        });
     }
 
     function render(result) {
@@ -160,7 +176,8 @@
         charts.svg.clear(svg);
         var list = labelled || points.map(function (p) { return { x: p.x, y: p.y, clusterId: -2 }; });
         var palette = charts.palette(8);
-        var unclustered = charts.status("info");
+        var unclustered = "var(--graph)";
+        drawReach(list, palette);
         list.forEach(function (p) {
             if (p.clusterId >= 0 && markerFor(p.clusterId) !== "circle") {
                 svg.appendChild(shapedMarker(p, palette[p.clusterId % palette.length]));
@@ -181,6 +198,22 @@
                 circle.setAttribute("fill", palette[p.clusterId % palette.length]);
             }
             svg.appendChild(circle);
+        });
+    }
+
+    // How far each point of a cluster reaches (epsilon). In one group per cluster, so that the discs melt into one shape.
+    function drawReach(list, palette) {
+        var groups = {};
+        list.forEach(function (p) {
+            if (p.clusterId < 0) { return; }
+            var group = groups[p.clusterId];
+            if (!group) {
+                group = groups[p.clusterId] = charts.svg.el("g", { "class": "cluster-reach", fill: palette[p.clusterId % palette.length] });
+                svg.appendChild(group);
+            }
+            group.appendChild(charts.svg.el("circle", {
+                cx: (p.x * 100).toFixed(2), cy: (100 - p.y * 100).toFixed(2), r: (lastEpsilon * 100).toFixed(1)
+            }));
         });
     }
 

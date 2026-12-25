@@ -1,0 +1,7 @@
+@model Demo
+@* One demo on the home page and in the list: the whole tile is the link. The drawings are in wwwroot/img/demos.svg. *@
+<a class="tile tint-@Model.Group" href="@Model.Url">
+    <h3>@Model.Title</h3>
+    <p>@Model.Line</p>
+    <svg class="drawing" viewBox="0 0 320 200" aria-hidden="true"><use href="/img/demos.svg#@Model.Slug" /></svg>
+</a>

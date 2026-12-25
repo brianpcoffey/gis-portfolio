@@ -1,8 +1,20 @@
-﻿<!DOCTYPE html>
+@{
+    // On a demo's two pages the catalog gives the title, the text for search engines, the header and the tabs.
+    var route = ViewContext.RouteData.Values["page"] as string;
+    var demo = DemoCatalog.ForPage(route);
+    var isDetails = demo is not null && route == $"/Projects/{demo.Slug}/Details";
+    var title = demo is null ? ViewData["Title"] as string : isDetails ? $"How {demo.Title} Works" : demo.Title;
+    var summary = demo is null
+        ? $"{DemoCatalog.All.Count} live GIS demos by Brian Coffey: maps, routing, terrain and spatial analysis with ASP.NET Core, PostgreSQL, C++ and ArcGIS."
+        : demo.Summary;
+    var origin = $"{Context.Request.Scheme}://{Context.Request.Host}";
+}
+<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f4f6" />
 
     @* Apply saved display/accessibility preferences before first paint (prevents theme flash) *@
     <script>
@@ -21,7 +33,9 @@
                 if (p.theme !== 'dark' && p.theme !== 'light') p.theme = D.theme;
                 var r = document.documentElement;
                 var dark = p.theme === 'dark';
+                r.classList.add('js');
                 r.setAttribute('data-bs-theme', dark ? 'dark' : 'light');
+                document.querySelector('meta[name="theme-color"]').content = dark ? '#0b0c0e' : '#f3f4f6';
                 r.setAttribute('data-theme', p.theme);
                 r.setAttribute('data-contrast', p.contrast);
                 var reduce = p.motion === 'reduce' || (p.motion === 'auto' && matchMedia('(prefers-reduced-motion: reduce)').matches);
@@ -34,14 +48,6 @@
         })();
     </script>
 
-    @* Copy leads with the .NET stack, not GIS. The spatial work is the strongest
-       evidence of initiative here, but it is evidence — the role being applied for
-       is backend/full-stack .NET, and every one of these strings is what a
-       recruiter's first impression is built from. *@
-    <title>@ViewData["Title"] – Brian Coffey</title>
-    <meta name="description" content="Full-stack software engineer building secure C# and ASP.NET Core services — REST APIs, Entity Framework Core, PostgreSQL, Docker, and native C++ interop." />
-    <meta name="keywords" content="Software Engineer, C#, .NET, ASP.NET Core, Entity Framework Core, PostgreSQL, REST APIs, Docker, Full-Stack, Backend, GIS, ArcGIS" />
-
     @* The .ico is declared alone and deliberately. It carries three hand-tuned
        entries (16/32/48) — the 16px one drops the satellite nodes and switches to
        the lighter green, because the full mark turns to mush at tab size. Browsers
@@ -49,111 +55,113 @@
        artwork down instead, so favicon.svg stays in wwwroot as the design source
        but is not linked. asp-append-version busts the cached scaffold icon. *@
     <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true" />
-    <link rel="canonical" href="@($"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}")" />
+    <title>@title – Brian Coffey</title>
+    <meta name="description" content="@summary" />
+    <link rel="canonical" href="@origin@Context.Request.Path" />
 
-    @* Social preview. og:image was missing entirely, which is why every share of
-       this site — LinkedIn cards included — fell back to a blank placeholder.
-       The image is a real render from the route planner: the A* path across
-       Redlands to Esri HQ over the OSM basemap. Absolute URL because crawlers do
-       not resolve relative og:image paths. summary_large_image upgrades the card
-       from a thumbnail strip to the full-width preview. *@
-    @{
-        var siteOrigin = $"{Context.Request.Scheme}://{Context.Request.Host}";
-        const string SocialBlurb = "Full-stack software engineer building secure C# and ASP.NET Core services — REST APIs, Entity Framework Core, PostgreSQL, Docker, and native C++ interop.";
-    }
+    @* Social preview: og:image is absolute because crawlers don't resolve a relative one. *@
     <meta property="og:type" content="website" />
-    <meta property="og:site_name" content="Brian Coffey — Full-Stack .NET Engineer" />
-    <meta property="og:title" content="@ViewData["Title"] – Brian Coffey" />
-    <meta property="og:description" content="@SocialBlurb" />
-    <meta property="og:url" content="@($"{siteOrigin}{Context.Request.Path}")" />
-    <meta property="og:image" content="@($"{siteOrigin}/img/og-preview.jpg")" />
+    <meta property="og:site_name" content="GIS Portfolio – Brian Coffey" />
+    <meta property="og:title" content="@title – Brian Coffey" />
+    <meta property="og:description" content="@summary" />
+    <meta property="og:url" content="@origin@Context.Request.Path" />
+    <meta property="og:image" content="@origin/img/og-preview.jpg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="628" />
     <meta property="og:image:alt" content="Route Planner: an A* shortest path traced across the Redlands street network to Esri HQ." />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="@ViewData["Title"] – Brian Coffey" />
-    <meta name="twitter:description" content="@SocialBlurb" />
-    <meta name="twitter:image" content="@($"{siteOrigin}/img/og-preview.jpg")" />
 
     <link href="~/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
-
     <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
 
-    @* Order matters: base.css defines the palette variables every later file
-       consumes, utilities.css the shared helpers. Each is linked rather than
-       @imported so asp-append-version can bust its cache independently. *@
+    @* Order matters: base.css defines the tokens every later file uses. Each file is linked rather than
+       @@imported so asp-append-version can bust its cache independently. *@
     <link rel="stylesheet" href="~/css/base.css" asp-append-version="true" />
-    <link rel="stylesheet" href="~/css/utilities.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/layout.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/components.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/preferences.css" asp-append-version="true" />
 
-    @* Page-level stylesheets (and vendor CSS such as DataTables) render here. The page Styles
-       section comes after preferences.css; the DataTables CSS used to load in <head> before
-       base.css. Computed styles on Batch Geocoding and Plant Ops are unchanged (reviewed). *@
+    @* Page-level stylesheets (and vendor CSS such as DataTables) render here. *@
     @await RenderSectionAsync("Styles", required: false)
 </head>
 <body>
     <script>document.body.classList.toggle('dark-mode', document.documentElement.getAttribute('data-bs-theme') === 'dark');</script>
     <a class="skip-link" href="#mainContent">Skip to main content</a>
     <div id="a11yAnnounce" class="visually-hidden" role="status" aria-live="polite"></div>
-    <header>
-        <nav class="navbar navbar-expand-lg" aria-label="Main navigation" id="mainNav">
-            <div class="container">
-                <a class="navbar-brand d-flex align-items-center gap-2" href="/">
-                    <i class="fa-solid fa-globe text-accent" aria-hidden="true"></i>
-                    <span class="fw-bold">Brian Coffey</span>
+    <header class="site-bar">
+        @if (demo is not null)
+        {
+            <a class="back glass" href="/Projects" aria-label="All demos">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>Demos</span>
+            </a>
+        }
+        else if (route == "/Index")
+        {
+            <a class="back glass" href="https://brianpcoffey.com" aria-label="Brian Coffey, all sites">
+                <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>Brian Coffey</span>
+            </a>
+        }
+        <span class="bar-title" aria-hidden="true">@(route == "/Index" ? "Maps" : demo?.Title ?? title)</span>
+        @if (demo is not null)
+        {
+            <nav class="tabs glass" aria-label="@demo.Title">
+                <a href="@demo.Url" aria-current="@(isDetails ? null : "page")">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3.5 6.5v13L9 17l6 3 5.5-2.5v-13L15 7z" /><path d="M9 4v13M15 7v13" /></svg><span>Demo</span>
                 </a>
-                <button class="navbar-toggler hamburger-btn" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav"
-                        aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
-                    <span class="hamburger-bar"></span>
-                    <span class="hamburger-bar"></span>
-                    <span class="hamburger-bar"></span>
-                </button>
-                <div class="collapse navbar-collapse" id="navbarNav">
-                    <ul class="navbar-nav ms-auto mb-2 mb-lg-0 align-items-center gap-lg-3">
-                        <li class="nav-item">
-                            <a class="nav-link" href="/#skills">Skills</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/Projects">Projects</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/#about">About</a>
-                        </li>
-                        <li class="nav-item">
-                            <a class="nav-link" href="/#contact">Contact</a>
-                        </li>
-                        <li class="nav-item">
-                            <button id="themeToggle" class="theme-toggle-btn btn" type="button" aria-pressed="false" aria-label="Dark mode">
-                                <i id="themeIcon" class="fa-solid fa-moon" aria-hidden="true"></i>
-                            </button>
-                        </li>
-                        @await Html.PartialAsync("_LoginPartial")
-                    </ul>
-                </div>
-            </div>
-        </nav>
+                <a href="@demo.DetailsUrl" aria-current="@(isDetails ? "page" : null)">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 11v5.5M12 7.6v.1" /></svg><span>How It Works</span>
+                </a>
+            </nav>
+        }
+        else
+        {
+            <nav class="tabs glass" aria-label="Main">
+                <a href="/" aria-current="@(route == "/Index" ? "page" : null)">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v8.5a1 1 0 0 1-1 1h-4.5V14h-5v6.5H5a1 1 0 0 1-1-1z" /></svg><span>Home</span>
+                </a>
+                <a href="/Projects" aria-current="@(route == "/Projects/Index" ? "page" : null)">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3.5 6.5v13L9 17l6 3 5.5-2.5v-13L15 7z" /><path d="M9 4v13M15 7v13" /></svg><span>Demos</span>
+                </a>
+                <a href="/Accessibility" aria-current="@(route == "/Accessibility" ? "page" : null)">
+                    <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M18 7h2M4 17h2M11 17h9" /><circle cx="15.5" cy="7" r="2.5" /><circle cx="8.5" cy="17" r="2.5" /></svg><span>Display</span>
+                </a>
+            </nav>
+        }
+        <div class="bar-tools">
+            <button id="themeToggle" class="round glass" type="button" aria-pressed="false" aria-label="Dark mode" title="Dark mode">
+                <svg class="i moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" /></svg>
+                <svg class="i sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 3v1.5M12 19.5V21M3 12h1.5M19.5 12H21M5.6 5.6l1.1 1.1M17.3 17.3l1.1 1.1M18.4 5.6l-1.1 1.1M6.7 17.3l-1.1 1.1" /></svg>
+            </button>
+            @await Html.PartialAsync("_LoginPartial")
+        </div>
     </header>
 
     <main id="mainContent" tabindex="-1">
+        @if (demo is not null && (isDetails || !demo.FullMap))
+        {
+            <header class="opening tint-@demo.Group">
+                <canvas data-scene="@demo.Slug" aria-hidden="true"></canvas>
+                <div class="large-title">
+                    <h1>@demo.Title</h1>
+                    <p>@demo.Line</p>
+                </div>
+            </header>
+        }
         @RenderBody()
     </main>
 
-    <footer class="site-footer">
-        <div class="container text-center py-4">
-            <div class="footer-links mb-3">
-                <a href="https://linkedin.com/in/brianpatrickcoffey" target="_blank" rel="noopener" aria-label="LinkedIn"><i class="fa-brands fa-linkedin" aria-hidden="true"></i></a>
-                <a href="https://github.com/brianpcoffey" target="_blank" rel="noopener" aria-label="GitHub"><i class="fa-brands fa-github" aria-hidden="true"></i></a>
-            </div>
-            @* The controls themselves live on the profile page, but the profile page
-               requires sign-in — so anonymous visitors get the same partial via this
-               public page. Footer rather than nav keeps the header uncluttered. *@
-            <p class="mb-2 small">
-                <a class="footer-text-link" href="/Accessibility">Accessibility &amp; display settings</a>
-            </p>
-            <p class="mb-0 small">&copy; @DateTime.Now.Year Brian Coffey. All rights reserved.</p>
+    <footer>
+        <div class="line">
+            <p>&copy; @DateTime.Now.Year Brian Coffey</p>
+            <nav aria-label="More">
+                <a href="https://brianpcoffey.com">brianpcoffey.com</a>
+                <a href="https://apps.brianpcoffey.com">Apps</a>
+                <a href="https://github.com/brianpcoffey/gis-portfolio">GitHub</a>
+                <a href="https://linkedin.com/in/brianpatrickcoffey">LinkedIn</a>
+                <a href="/Accessibility">Accessibility</a>
+                <a href="/Privacy">Privacy</a>
+            </nav>
         </div>
     </footer>
 
@@ -167,10 +175,18 @@
     <script src="~/js/ui.js" asp-append-version="true" defer></script>
     <script src="~/js/format.js" asp-append-version="true" defer></script>
     <script src="~/js/charts.js" asp-append-version="true" defer></script>
-    <script src="~/js/site.js" asp-append-version="true" defer></script>
+    <script src="~/js/controls.js" asp-append-version="true" defer></script>
     <script src="~/js/preferences.js" asp-append-version="true" defer></script>
     <script src="~/js/navigation.js" asp-append-version="true" defer></script>
     <script src="~/js/animations.js" asp-append-version="true" defer></script>
+    @if (demo is not null && (isDetails || !demo.FullMap))
+    {
+        <script src="~/js/scenes.js" asp-append-version="true" defer></script>
+    }
+    @if (demo is not null && demo.FullMap && !isDetails)
+    {
+        <script src="~/js/mapped.js" asp-append-version="true" defer></script>
+    }
 
     @* Warning: inline <script> blocks in a page's Scripts section run immediately, BEFORE the
        deferred layout scripts above (bootstrap, PortfolioApi, showToast, PortfolioDom). Page inline

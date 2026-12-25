@@ -1,14 +1,5 @@
 /* Page-specific rules only. Colours come from the brand and status tokens in base.css. */
 
-.state-explorer-page .se-map {
-    height: 600px;
-}
-
-.state-explorer-page .se-basemap {
-    min-width: 150px;
-    max-width: 100%;
-}
-
 .state-explorer-page .se-scroll-sm {
     max-height: 200px;
     overflow-y: auto;
@@ -34,6 +25,7 @@
 
 /* Collections list: the row is a div; the name is its own button, so no button nests in a button */
 .state-explorer-page .se-collection-select {
+    justify-content: flex-start;
     color: inherit;
     text-decoration: none;
     min-width: 0;
@@ -45,32 +37,21 @@
 
 .state-explorer-page .se-color-dot {
     display: inline-block;
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    border: 1px solid var(--input-border);
 }
 
 .state-explorer-page #collectionsList .list-group-item.active {
-    background-color: var(--accent-on-fill);
-    border-color: var(--accent-on-fill);
-    color: var(--on-dark);
-}
-
-.state-explorer-page #collectionsList .list-group-item.active .se-collection-select {
-    color: var(--on-dark);
-}
-
-.state-explorer-page #collectionsList .list-group-item.active .btn-outline-secondary {
-    --bs-btn-color: var(--on-dark);
-    --bs-btn-border-color: var(--on-dark);
-    --bs-btn-hover-color: var(--accent-on-fill);
-    --bs-btn-hover-bg: var(--on-dark);
-    --bs-btn-hover-border-color: var(--on-dark);
+    border-color: transparent;
+    border-radius: 12px;
+    background-color: var(--accent-soft);
+    color: var(--text);
 }
 
 /* Saved-state rows: the name is a button too, styled as text */
 .state-explorer-page .se-saved-select {
+    justify-content: flex-start;
     color: inherit;
     text-decoration: none;
     min-width: 0;
@@ -83,6 +64,80 @@
     cursor: not-allowed;
 }
 
-.state-explorer-page .se-compare-desc {
-    max-width: 360px;
+/* The facts of a state: what it is on the left, how much on the right. */
+.se-facts {
+    margin: 0 0 14px;
+    font-size: 0.9rem;
+}
+
+.se-facts > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 6px 0;
+    border-bottom: 1px solid var(--border);
+}
+
+.se-facts > div:last-child {
+    border-bottom: 0;
+}
+
+.se-facts dt {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.se-facts dd {
+    margin: 0;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+}
+
+.se-note {
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+}
+
+/* The comparison: one column for each state. */
+.se-compare {
+    margin: 0;
+    font-size: 0.9rem;
+}
+
+.se-compare th,
+.se-compare td {
+    min-width: 104px;
+    vertical-align: top;
+}
+
+.se-compare tbody th {
+    color: var(--text-muted);
+    font-weight: 400;
+}
+
+.se-compare td {
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+}
+
+.se-compare-name {
+    display: block;
+    color: var(--text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.se-compare-tools {
+    display: flex;
+    gap: 6px;
+    margin-top: 4px;
+}
+
+.se-compare-bar {
+    display: block;
+    height: 4px;
+    margin-top: 4px;
+    border-radius: 2px;
+    background: linear-gradient(var(--graph), var(--graph)) 0 / calc(100% * var(--share)) 100% no-repeat, var(--track);
 }

@@ -99,6 +99,28 @@ namespace Portfolio.Services.Services
             "DC","PR","VI","GU","MP","AS"
         };
 
+        // Names spelled out. West Virginia stands before Virginia, because the first match counts.
+        private static readonly (string Name, string Abbreviation)[] StateNames =
+        [
+            ("Alabama", "AL"), ("Alaska", "AK"), ("Arizona", "AZ"), ("Arkansas", "AR"), ("California", "CA"),
+            ("Colorado", "CO"), ("Connecticut", "CT"), ("Delaware", "DE"), ("Florida", "FL"), ("Georgia", "GA"),
+            ("Hawaii", "HI"), ("Idaho", "ID"), ("Illinois", "IL"), ("Indiana", "IN"), ("Iowa", "IA"),
+            ("Kansas", "KS"), ("Kentucky", "KY"), ("Louisiana", "LA"), ("Maine", "ME"), ("Maryland", "MD"),
+            ("Massachusetts", "MA"), ("Michigan", "MI"), ("Minnesota", "MN"), ("Mississippi", "MS"),
+            ("Missouri", "MO"), ("Montana", "MT"), ("Nebraska", "NE"), ("Nevada", "NV"), ("New Hampshire", "NH"),
+            ("New Jersey", "NJ"), ("New Mexico", "NM"), ("New York", "NY"), ("North Carolina", "NC"),
+            ("North Dakota", "ND"), ("Ohio", "OH"), ("Oklahoma", "OK"), ("Oregon", "OR"), ("Pennsylvania", "PA"),
+            ("Rhode Island", "RI"), ("South Carolina", "SC"), ("South Dakota", "SD"), ("Tennessee", "TN"),
+            ("Texas", "TX"), ("Utah", "UT"), ("Vermont", "VT"), ("West Virginia", "WV"), ("Virginia", "VA"),
+            ("Washington", "WA"), ("Wisconsin", "WI"), ("Wyoming", "WY"), ("District of Columbia", "DC")
+        ];
+
+        // Words that no town is called by themselves: "Port Washington" and "West New York" are towns, not "Port" and "West".
+        private static readonly HashSet<string> TownPrefixes = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Port","Fort","Ft","Mount","Mt","Point","Lake","New","Old","North","South","East","West"
+        };
+
         private static readonly Regex ZipTokenPattern = new(@"^\d{5}(-\d{4})?$", RegexOptions.Compiled);
         private static readonly Regex NormalizeSpaces = new(@"\s+", RegexOptions.Compiled);
 
@@ -256,6 +278,8 @@ namespace Portfolio.Services.Services
                 parts.City = ToTitleCase(string.Join(" ", cursor.Tokens[cursor.Pos..(cursor.End + 1)]));
             }
 
+            SplitStateFromCity(parts);
+
             return BuildStandardized(parts, ComputeConfidence(parts));
         }
 
@@ -274,6 +298,29 @@ namespace Portfolio.Services.Services
             {
                 parts.State = tokens[cursor.End].ToUpperInvariant();
                 cursor.End--;
+            }
+        }
+
+        // A state that is spelled out ("Chicago Illinois") is not found at the tail and ends up behind the city. It is taken
+        // from there as long as a city is left, so "New York" alone stays the city.
+        private static void SplitStateFromCity(ParsedParts parts)
+        {
+            if (parts.State.Length > 0)
+                return;
+
+            foreach (var (name, abbreviation) in StateNames)
+            {
+                if (!parts.City.EndsWith(" " + name, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var town = parts.City[..^(name.Length + 1)];
+                if (!TownPrefixes.Contains(town))
+                {
+                    parts.City = town;
+                    parts.State = abbreviation;
+                }
+
+                return;
             }
         }
 

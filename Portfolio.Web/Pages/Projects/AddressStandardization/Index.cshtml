@@ -2,42 +2,13 @@
 @model Portfolio.Web.Pages.Projects.AddressStandardization.IndexModel
 @{
 	Layout = "/Pages/Shared/_Layout.cshtml";
-	ViewData["Title"] = "Address Standardization & Validation";
 }
 
 @section Styles {
+	<link rel="stylesheet" href="~/css/graph.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
 	<link rel="stylesheet" href="~/css/addressstandardization.css" asp-append-version="true" />
 }
-
-<div class="project-hero py-4 mb-4">
-	<div class="container">
-		<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-			<div>
-				<h1 class="mb-1">
-					<i class="fa-solid fa-address-card me-2" aria-hidden="true"></i>Address Standardization &amp; Validation
-				</h1>
-				<p class="text-muted theme-text-muted mb-0">
-					Parse freeform addresses into structured components and validate them against ArcGIS geocoding.
-				</p>
-			</div>
-			<div class="d-flex flex-wrap align-items-center gap-2">
-				<span class="badge badge-gis fs-6">
-					<i class="fa-solid fa-satellite-dish me-1" aria-hidden="true"></i>ArcGIS Geocoding
-				</span>
-				<span class="badge as-badge-nlp fs-6">
-					<i class="fa-solid fa-brain me-1" aria-hidden="true"></i>NLP Parsing
-				</span>
-				<a class="btn btn-outline-accent btn-sm"
-				   href="/Projects/AddressStandardization/Details"
-				   aria-label="View technical details for Address Standardization"
-				   title="Technical Details">
-					<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-				</a>
-			</div>
-		</div>
-	</div>
-</div>
 
 <div class="address-standardization-page">
 
@@ -47,17 +18,17 @@
 			<div class="col-12 as-input-zone">
 
 				<div id="asAlert" class="alert alert-warning alert-dismissible fade d-none mb-3" role="alert">
-					<i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>
+
 					<span id="asAlertMsg"></span>
 					<button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
 				</div>
 
-				<div class="card shadow-sm theme-card">
+				<div class="card theme-card">
 					<div class="card-body p-4">
 
 						<div class="d-flex align-items-center justify-content-between mb-1">
 							<label for="asRawAddress" class="form-label fw-semibold mb-0">
-								<i class="fa-solid fa-keyboard me-1 text-accent" aria-hidden="true"></i>Raw Address
+								Raw Address
 							</label>
 							<div id="asAnalyzingIndicator" class="as-analyzing-indicator d-none">
 								<span class="spinner-border spinner-border-sm text-accent me-1" role="status" aria-hidden="true"></span>
@@ -79,10 +50,10 @@
 
 						<div class="d-flex flex-wrap gap-2 mb-3">
 							<button id="asBtnParse" class="btn btn-outline-accent" disabled>
-								<i class="fa-solid fa-search me-1" aria-hidden="true"></i>Parse Address
+								Parse Address
 							</button>
 							<button id="asBtnValidate" class="btn btn-accent" disabled>
-								<i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>Parse &amp; Validate
+								Parse &amp; Validate
 							</button>
 						</div>
 
@@ -93,7 +64,7 @@
 									data-bs-target="#asExamples"
 									aria-expanded="false"
 									aria-controls="asExamples">
-								<i class="fa-solid fa-lightbulb me-1" aria-hidden="true"></i>Try an example address
+								Try an example address
 								<i class="fa-solid fa-chevron-down ms-1 as-chevron" aria-hidden="true"></i>
 							</button>
 							<div class="collapse mt-2" id="asExamples">
@@ -140,10 +111,10 @@
 		<div class="row g-4">
 
 			<div class="col-lg-7">
-				<div class="card shadow-sm h-100 theme-card">
+				<div class="card h-100 theme-card">
 					<div class="card-header theme-card-header d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center gap-2">
-							<i class="fa-solid fa-code-branch text-accent" aria-hidden="true"></i>
+
 							<h2 class="h6 mb-0">Parse Results</h2>
 						</div>
 						<div id="asParseSpinner" class="d-none">
@@ -183,12 +154,10 @@
 							</table>
 
 							<div class="mb-1 d-flex align-items-center justify-content-between">
-								<small class="theme-text-muted text-uppercase fw-semibold as-caps">Parse Confidence</small>
+								<small class="theme-text-muted fw-semibold">Parse Confidence</small>
 								<small id="asConfidenceLabel" class="fw-semibold"></small>
 							</div>
-							<div class="as-confidence-chart-container mb-1">
-								<div id="confidence-chart"></div>
-							</div>
+							<div id="confidence-chart" class="meter mb-1" role="img" aria-label="Parse confidence 0%"></div>
 
 						</div>
 					</div>
@@ -196,10 +165,10 @@
 			</div>
 
 			<div class="col-lg-5">
-				<div class="card shadow-sm h-100 theme-card">
+				<div class="card h-100 theme-card">
 					<div class="card-header theme-card-header d-flex align-items-center justify-content-between">
 						<div class="d-flex align-items-center gap-2">
-							<i class="fa-solid fa-shield-halved text-accent" aria-hidden="true"></i>
+
 							<h2 class="h6 mb-0">Validation Results</h2>
 						</div>
 						<div id="asValidateSpinner" class="d-none">
@@ -215,35 +184,34 @@
 
 						<div id="asValidateResult" class="d-none flex-grow-1 d-flex flex-column">
 
-							<div id="asTierCard" class="as-tier-badge-card rounded mb-3 p-3 text-center">
+							<div id="asTierCard" class="as-tier-badge-card mb-3 p-3 text-center">
 								<div id="asTierIcon" class="fs-3 mb-1"></div>
-								<div id="asTierLabel" class="fw-bold text-uppercase"></div>
+								<div id="asTierLabel" class="fw-bold"></div>
 								<div id="asTierScore" class="small mt-1 opacity-75"></div>
 							</div>
 
 							<div class="mb-2">
-								<div class="small theme-text-muted text-uppercase fw-semibold mb-1 as-caps">ArcGIS Matched Address</div>
+								<div class="small theme-text-muted fw-semibold mb-1">ArcGIS Match</div>
 								<div id="asMatchedAddress" class="fw-semibold"></div>
 							</div>
 
 							<div id="asFallbackAlert" class="alert alert-info d-none py-2 px-3 small mb-2" role="alert">
-								<i class="fa-solid fa-circle-info me-1" aria-hidden="true"></i>
+
 								Full address could not be matched. Result is based on City, State, and ZIP only.
 							</div>
 
 							<div id="asUnresolvedAlert" class="alert alert-warning d-none py-2 px-3 small mb-2" role="alert">
-								<i class="fa-solid fa-triangle-exclamation me-1" aria-hidden="true"></i>
+
 								Address could not be verified against ArcGIS. Check the parsed components for errors &mdash; the state abbreviation or ZIP may be invalid.
 							</div>
 
 							<div class="mt-auto pt-3 border-top">
 								<div class="d-flex align-items-center gap-2 mb-2">
-									<i class="fa-solid fa-chart-line text-accent" aria-hidden="true"></i>
-									<small class="theme-text-muted text-uppercase fw-semibold as-caps">Recent Scores</small>
+
+									<small class="theme-text-muted fw-semibold">Recent Scores</small>
 								</div>
 								<div class="as-sparkline-container">
-									<div id="as-sparkline"></div>
-									<div id="as-sparkline-tooltip" class="as-sparkline-tooltip" role="tooltip"></div>
+									<svg id="as-sparkline" class="graph" role="img" aria-label="Recent validation scores"></svg>
 								</div>
 							</div>
 
@@ -258,6 +226,6 @@
 
 @section Scripts {
 	<script defer src="~/lib/jquery/jquery-3.7.1.min.js"></script>
-	<script defer src="~/lib/d3/d3.min.js"></script>
+	<script defer src="~/js/graph.js" asp-append-version="true"></script>
 	<script defer src="~/js/AddressStandardization/app.js" asp-append-version="true"></script>
 }

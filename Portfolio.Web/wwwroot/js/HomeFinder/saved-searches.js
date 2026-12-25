@@ -5,6 +5,7 @@
 (function (HF) {
     const state = HF.state;
     const HOME_FINDER_ROUTES = HF.routes;
+    const NO_SEARCHES = '<p class="theme-text-muted text-center small">No saved searches yet.</p>';
 
     // Marks the name field invalid and links it to its error text, or clears both. aria-describedby is
     // only present while invalid, so the hidden message is not read otherwise.
@@ -132,7 +133,7 @@
             const searches = await res.json();
 
             if (!searches.length) {
-                body.innerHTML = '<p class="theme-text-muted text-center small">No saved searches found.</p>';
+                body.innerHTML = NO_SEARCHES;
                 return;
             }
 
@@ -172,10 +173,10 @@
                     if (!await confirmDialog("Delete this saved search?")) return;
                     try {
                         const res = await apiFetch(`${HOME_FINDER_ROUTES.searches}/${id}`, { method: "DELETE" });
-                        if (res.ok) {
-                            btn.closest(".card").remove();
-                            showToast("Search deleted.", "success");
-                        }
+                        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                        btn.closest(".card").remove();
+                        if (!body.querySelector(".card")) body.innerHTML = NO_SEARCHES;
+                        showToast("Search deleted.", "success");
                     } catch (err) {
                         console.error("Delete failed:", err);
                         showToast("Delete failed.", "danger");
@@ -206,7 +207,6 @@
             }
 
             HF.enforceWeightBudget();
-            HF.updateAllWeightBars();
             HF.updateWeightStatus();
             await HF.performSearch();
             showToast(`Loaded "${saved.name}"`, "success");

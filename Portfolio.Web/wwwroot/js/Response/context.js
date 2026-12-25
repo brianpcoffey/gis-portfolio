@@ -38,7 +38,7 @@
         summary: document.getElementById("responseSummary"),
         comparison: document.getElementById("responseComparison"),
         histogramSvg: histogramSvg,
-        resultsPanel: histogramSvg.closest(".card"),
+        resultsPanel: histogramSvg.closest(".dock"),
         kpiP90: document.getElementById("responseKpiP90"),
         kpiFirst: document.getElementById("responseKpiFirst"),
         kpiSecond: document.getElementById("responseKpiSecond"),
@@ -50,6 +50,7 @@
         candidateById: {},
         demandById: {},
         lastResult: null,
+        showsToday: true, // today's stations are on the map, not the chosen ones
         demandLayer: null,
         assignmentLayer: null,
         isochroneLayer: null,
