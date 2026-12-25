@@ -35,7 +35,7 @@
     var summary = document.getElementById("fleetSummary");
     var convergenceSvg = document.getElementById("fleetConvergenceSvg");
     var scheduleSvg = document.getElementById("fleetScheduleSvg");
-    var resultsPanel = convergenceSvg.closest(".card");
+    var resultsPanel = convergenceSvg.closest(".dock");
     var kpiVehicles = document.getElementById("fleetKpiVehicles");
     var kpiDistance = document.getElementById("fleetKpiDistance");
     var kpiLongest = document.getElementById("fleetKpiLongest");
@@ -294,7 +294,7 @@
         bounds.push([scenario.depotLatitude, scenario.depotLongitude]);
 
         if (bounds.length > 0) {
-            map.fitBounds(bounds, { padding: [30, 30] });
+            window.PortfolioMap.fit(map, bounds, 20);
         }
     }
 
@@ -431,10 +431,6 @@
                     .appendChild(titleFor(stop, arrive, route.vehicleIndex));
             });
         });
-
-        svg.text(scheduleSvg, (left + right) / 2, top + rowHeight * result.routes.length + 5,
-            "Solid blocks are arrival and service; the pale band behind each is the customer's window.",
-            { size: 2.3, anchor: "middle" });
 
         charts.describe(scheduleSvg, "Vehicle schedule timeline for " + result.routes.length + " vehicles across the " +
             fmt.clock(shiftStart) + " to " + fmt.clock(shiftEnd) + " shift. Each block is a stop's arrival and service " +

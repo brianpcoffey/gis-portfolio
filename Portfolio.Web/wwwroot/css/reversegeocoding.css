@@ -1,35 +1,6 @@
 /* Colours come from the tokens in base.css; dark mode follows the tokens, and the shared dark-mode rules
    (forms, alerts, buttons, modals) live in components.css. All selectors scoped under .reverse-geocoding-page. */
 
-.reverse-geocoding-page .rg-map-container {
-    position: relative;
-    height: clamp(400px, 100svh - 290px, 760px);
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--surface);
-}
-
-.reverse-geocoding-page .rg-result-panel {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    max-height: clamp(400px, 100svh - 290px, 760px);
-    overflow-y: auto;
-    border-radius: var(--radius);
-    background: var(--surface);
-}
-
-@media (max-width: 991.98px) {
-    .reverse-geocoding-page .rg-map-container {
-        height: 56svh;
-        margin-bottom: var(--gap);
-    }
-
-    .reverse-geocoding-page .rg-result-panel {
-        max-height: none;
-    }
-}
-
 .reverse-geocoding-page .rg-coord-readout {
     font-variant-numeric: tabular-nums;
     font-size: 0.9rem;

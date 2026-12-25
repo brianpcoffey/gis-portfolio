@@ -1,38 +1,4 @@
-/* The route planner: the controls on a card, the map beside it. On a wide screen the map stays while the card scrolls. */
-
-.network-shell {
-    display: grid;
-    gap: var(--gap);
-    max-width: calc(1360px + 2 * var(--side));
-    margin: 0 auto;
-    padding: 0 var(--side);
-}
-
-.network-panel {
-    display: flex;
-    flex-direction: column;
-    border-radius: var(--radius);
-    background: var(--surface);
-}
-
-.panel-section {
-    padding: 18px 22px;
-}
-
-.panel-section + .panel-section {
-    border-top: 1px solid var(--border);
-}
-
-.panel-section h2 {
-    margin: 0 0 10px;
-    font-size: 1.05rem;
-}
-
-.hint-text {
-    margin: 8px 0 0;
-    color: var(--text-muted);
-    font-size: 0.88rem;
-}
+/* The route planner. The sheets and the map are in mapped.css. */
 
 .panel-footer {
     display: flex;
@@ -91,45 +57,13 @@ body.dark-mode .destination-chip {
     border-bottom: none;
 }
 
-.network-map-container {
-    position: relative;
-    isolation: isolate;
-    height: 60svh;
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--surface);
-}
-
-.network-map {
-    width: 100%;
-    height: 100%;
-}
-
-@media (min-width: 860px) {
-    .network-shell {
-        grid-template-columns: 340px minmax(0, 1fr);
-        align-items: start;
-    }
-
-    .network-map-container {
-        position: sticky;
-        top: calc(var(--bar) + 4px);
-        height: calc(100svh - var(--bar) - 28px);
-        min-height: 480px;
-    }
-}
-
-@media (max-width: 859px) {
-    .network-map-container {
-        order: -1;
-    }
-}
-
 .map-click-hint {
     position: absolute;
-    top: 14px;
-    left: 50%;
-    transform: translateX(-50%);
+    top: calc(var(--bar) + 8px);
+    right: var(--right-room);
+    left: var(--left-room);
+    width: fit-content;
+    margin-inline: auto;
     z-index: 500;
     padding: 8px 18px;
     border-radius: 99px;

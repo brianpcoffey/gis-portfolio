@@ -170,8 +170,8 @@
         state.scenario.demandPoints.forEach(function (d) { lats.push(d.latitude); lngs.push(d.longitude); });
         state.scenario.candidates.forEach(function (c) { lats.push(c.latitude); lngs.push(c.longitude); });
         if (lats.length === 0) { return; }
-        map.fitBounds([[Math.min.apply(null, lats), Math.min.apply(null, lngs)],
-                       [Math.max.apply(null, lats), Math.max.apply(null, lngs)]], { padding: [24, 24] });
+        window.PortfolioMap.fit(map, [[Math.min.apply(null, lats), Math.min.apply(null, lngs)],
+                                      [Math.max.apply(null, lats), Math.max.apply(null, lngs)]], 12);
     }
 
     R.drawDemand = drawDemand;

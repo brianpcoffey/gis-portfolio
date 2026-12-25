@@ -110,9 +110,13 @@ export const MapManager = {
         view = new MapView({
             container: "mapView",
             map: map,
-            center: [-98, 39],
-            zoom: 4
+            center: [-96, 38.5],
+            scale: window.PortfolioRoom.scaleFor(62),
+            constraints: { snapToZoom: false },
+            padding: window.PortfolioRoom.covered()
         });
+        window.PortfolioRoom.fit(view);
+        window.PortfolioRoom.basemap(map, "streets-navigation-vector", "dark-gray-vector", document.getElementById("basemapSelect"));
 
         this.view = view;
         this.map = map;

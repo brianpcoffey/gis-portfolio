@@ -5,154 +5,153 @@
 
 @section Styles {
     <link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/mapped.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/css/homefinder.css" asp-append-version="true" />
 }
 
-<div class="container-fluid py-3 theme-root">
-    <div class="row">
-        <div class="col-lg-3 col-md-4 mb-3">
-            <div class="theme-surface p-3">
-                <h2 class="h5 mb-3">Preferences</h2>
+<div class="mapped theme-root">
+    <section class="sheet sheet-left glass" aria-label="Preferences">
+        <partial name="_MapTitle" model='DemoCatalog.Find("HomeFinder")' />
+        <div class="sheet-body">
+            <h2>Preferences</h2>
 
-                <div class="mb-3">
-                    <label class="form-label small" for="sliderMaxPrice">Max Price: <span id="lblMaxPrice">$800,000</span></label>
-                    <input type="range" class="form-range" id="sliderMaxPrice" min="100000" max="2000000" step="25000" value="800000">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small" for="sliderMonthlyBudget">Max Monthly Budget: <span id="lblMonthlyBudget">$4,000</span></label>
-                    <input type="range" class="form-range" id="sliderMonthlyBudget" min="1000" max="10000" step="100" value="4000">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small" for="sliderMinBed">Min Bedrooms: <span id="lblMinBed">2</span></label>
-                    <input type="range" class="form-range" id="sliderMinBed" min="1" max="6" step="1" value="2">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small" for="sliderMinBath">Min Bathrooms: <span id="lblMinBath">1</span></label>
-                    <input type="range" class="form-range" id="sliderMinBath" min="1" max="5" step="1" value="1">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small" for="sliderMinSqft">Min Sq Ft: <span id="lblMinSqft">800</span></label>
-                    <input type="range" class="form-range" id="sliderMinSqft" min="400" max="5000" step="100" value="800">
-                </div>
-                <div class="mb-3">
-                    <label class="form-label small" for="sliderMaxCommute">Max Commute (min): <span id="lblMaxCommute">45</span></label>
-                    <input type="range" class="form-range" id="sliderMaxCommute" min="5" max="90" step="5" value="45">
-                </div>
-
-                <hr>
-                <h3 class="h6 mb-2">Weights</h3>
-
-                <div id="weightStatus" class="alert alert-success small py-1 px-2 mb-2">
-                    <span id="weightStatusText">Total: <strong id="weightTotal">100</strong>% <span>— must equal 100%</span></span>
-                </div>
-
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWAfford">Affordability: <span id="lblWAfford">20</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWAfford" min="0" max="100" step="5" value="20">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWAfford" style="width: 20%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWNeighbor">Neighborhood: <span id="lblWNeighbor">15</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWNeighbor" min="0" max="100" step="5" value="15">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWNeighbor" style="width: 15%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWSize">Size: <span id="lblWSize">10</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWSize" min="0" max="100" step="5" value="10">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWSize" style="width: 10%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWAppreciation">Appreciation: <span id="lblWAppreciation">10</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWAppreciation" min="0" max="100" step="5" value="10">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWAppreciation" style="width: 10%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWCondition">Condition: <span id="lblWCondition">10</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWCondition" min="0" max="100" step="5" value="10">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWCondition" style="width: 10%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWCommute">Commute: <span id="lblWCommute">10</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWCommute" min="0" max="100" step="5" value="10">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWCommute" style="width: 10%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWAmenities">Amenities: <span id="lblWAmenities">10</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWAmenities" min="0" max="100" step="5" value="10">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWAmenities" style="width: 10%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWTax">Low Tax/Util: <span id="lblWTax">5</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWTax" min="0" max="100" step="5" value="5">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWTax" style="width: 5%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWResale">Resale: <span id="lblWResale">5</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWResale" min="0" max="100" step="5" value="5">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWResale" style="width: 5%;"></div>
-                    </div>
-                </div>
-                <div class="mb-2">
-                    <label class="form-label small" for="sliderWEnv">Environment: <span id="lblWEnv">5</span>%</label>
-                    <input type="range" class="form-range weight-slider" id="sliderWEnv" min="0" max="100" step="5" value="5">
-                    <div class="weight-bar-container" aria-hidden="true">
-                        <div class="weight-bar-fill" id="barWEnv" style="width: 5%;"></div>
-                    </div>
-                </div>
-
-                <button id="btnSearch" class="btn btn-accent w-100 mt-3">
-                    Find Homes
-                </button>
-                <button id="btnSaveSearch" class="btn btn-outline-accent w-100 mt-2" disabled>
-                    Save Search
-                </button>
-                <button id="btnLoadSearches" class="btn btn-outline-secondary w-100 mt-2">
-                    Load Saved Searches
-                </button>
+            <div class="mb-3">
+                <label class="form-label small" for="sliderMaxPrice">Max Price: <span id="lblMaxPrice">$800,000</span></label>
+                <input type="range" class="form-range" id="sliderMaxPrice" min="100000" max="2000000" step="25000" value="800000">
             </div>
-        </div>
-
-        <div class="col-lg-6 col-md-8 mb-3">
-            <div class="theme-surface overflow-hidden position-relative" style="height: 600px;">
-                <div id="mapToolbar" class="position-absolute top-0 end-0 m-2 z-3">
-                    <select id="basemapSelect" class="form-select form-select-sm basemap-select" aria-label="Select basemap view">
-                        <option value="dark-gray-vector" selected>Dark Gray</option>
-                        <option value="satellite">Satellite</option>
-                        <option value="hybrid">Hybrid</option>
-                        <option value="streets-navigation-vector">Streets</option>
-                        <option value="topo-vector">Topographic</option>
-                        <option value="osm">OpenStreetMap</option>
-                    </select>
-                </div>
-                <div id="homeFinderMap" data-map-label="Map of matching properties" style="width: 100%; height: 100%;"></div>
+            <div class="mb-3">
+                <label class="form-label small" for="sliderMonthlyBudget">Max Monthly Budget: <span id="lblMonthlyBudget">$4,000</span></label>
+                <input type="range" class="form-range" id="sliderMonthlyBudget" min="1000" max="10000" step="100" value="4000">
             </div>
-        </div>
+            <div class="mb-3">
+                <label class="form-label small" for="sliderMinBed">Min Bedrooms: <span id="lblMinBed">2</span></label>
+                <input type="range" class="form-range" id="sliderMinBed" min="1" max="6" step="1" value="2">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small" for="sliderMinBath">Min Bathrooms: <span id="lblMinBath">1</span></label>
+                <input type="range" class="form-range" id="sliderMinBath" min="1" max="5" step="1" value="1">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small" for="sliderMinSqft">Min Sq Ft: <span id="lblMinSqft">800</span></label>
+                <input type="range" class="form-range" id="sliderMinSqft" min="400" max="5000" step="100" value="800">
+            </div>
+            <div class="mb-3">
+                <label class="form-label small" for="sliderMaxCommute">Max Commute (min): <span id="lblMaxCommute">45</span></label>
+                <input type="range" class="form-range" id="sliderMaxCommute" min="5" max="90" step="5" value="45">
+            </div>
 
-        <div class="col-lg-3 col-md-12">
-            <div class="theme-surface p-3">
-                <h2 class="h5 mb-3">Top 10 Results</h2>
-                <div id="resultsPanel" aria-live="polite">
-                    <p class="theme-text-muted text-center small">Adjust preferences and click "Find Homes"</p>
+            <hr>
+            <h3 class="h6 mb-2">Weights</h3>
+
+            <div id="weightStatus" class="alert alert-success small py-1 px-2 mb-2">
+                <span id="weightStatusText">Total: <strong id="weightTotal">100</strong>% <span>— must equal 100%</span></span>
+            </div>
+
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWAfford">Affordability: <span id="lblWAfford">20</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWAfford" min="0" max="100" step="5" value="20">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWAfford" style="width: 20%;"></div>
                 </div>
             </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWNeighbor">Neighborhood: <span id="lblWNeighbor">15</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWNeighbor" min="0" max="100" step="5" value="15">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWNeighbor" style="width: 15%;"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWSize">Size: <span id="lblWSize">10</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWSize" min="0" max="100" step="5" value="10">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWSize" style="width: 10%;"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWAppreciation">Appreciation: <span id="lblWAppreciation">10</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWAppreciation" min="0" max="100" step="5" value="10">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWAppreciation" style="width: 10%;"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWCondition">Condition: <span id="lblWCondition">10</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWCondition" min="0" max="100" step="5" value="10">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWCondition" style="width: 10%;"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWCommute">Commute: <span id="lblWCommute">10</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWCommute" min="0" max="100" step="5" value="10">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWCommute" style="width: 10%;"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWAmenities">Amenities: <span id="lblWAmenities">10</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWAmenities" min="0" max="100" step="5" value="10">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWAmenities" style="width: 10%;"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWTax">Low Tax/Util: <span id="lblWTax">5</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWTax" min="0" max="100" step="5" value="5">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWTax" style="width: 5%;"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWResale">Resale: <span id="lblWResale">5</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWResale" min="0" max="100" step="5" value="5">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWResale" style="width: 5%;"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <label class="form-label small" for="sliderWEnv">Environment: <span id="lblWEnv">5</span>%</label>
+                <input type="range" class="form-range weight-slider" id="sliderWEnv" min="0" max="100" step="5" value="5">
+                <div class="weight-bar-container" aria-hidden="true">
+                    <div class="weight-bar-fill" id="barWEnv" style="width: 5%;"></div>
+                </div>
+            </div>
+
+            <button id="btnSearch" class="btn btn-accent w-100 mt-3">
+                Find Homes
+            </button>
+            <button id="btnSaveSearch" class="btn btn-outline-accent w-100 mt-2" disabled>
+                Save Search
+            </button>
+            <button id="btnLoadSearches" class="btn btn-outline-secondary w-100 mt-2">
+                Load Saved Searches
+            </button>
         </div>
+    </section>
+
+    <section class="sheet sheet-right glass" aria-labelledby="resultsHeading">
+        <div class="sheet-body">
+            <h2 id="resultsHeading">Top 10 Results</h2>
+            <div id="resultsPanel" aria-live="polite">
+                <p class="theme-text-muted small mb-0">Adjust preferences and click "Find Homes"</p>
+            </div>
+        </div>
+    </section>
+
+    <div id="mapToolbar" class="map-tools">
+        <select id="basemapSelect" class="form-select" aria-label="Select basemap view">
+            <option value="dark-gray-vector" selected>Dark Gray</option>
+            <option value="satellite">Satellite</option>
+            <option value="hybrid">Hybrid</option>
+            <option value="streets-navigation-vector">Streets</option>
+            <option value="topo-vector">Topographic</option>
+            <option value="osm">OpenStreetMap</option>
+        </select>
+    </div>
+
+    <div class="world">
+        <div id="homeFinderMap" data-map-label="Map of matching properties"></div>
     </div>
 </div>
 

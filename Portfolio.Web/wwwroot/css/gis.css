@@ -1,19 +1,5 @@
 /* The pages with a map next to their controls. The cards, fields and buttons themselves are in components.css and site.css. */
 
-/* A row of controls above the map. */
-.theme-toolbar {
-    height: 100%;
-    border-radius: var(--radius);
-    background: var(--surface);
-    color: var(--text);
-}
-
-#mapView {
-    border-radius: var(--radius);
-    overflow: hidden;
-    background: var(--surface);
-}
-
 .comparison-panel {
     max-height: 200px;
     overflow-y: auto;
@@ -30,6 +16,7 @@
     border-bottom: 1px solid var(--border);
 }
 
+/* The basemap select on the map of the plant dashboard. */
 .basemap-select {
     min-width: 160px;
     border-color: transparent;

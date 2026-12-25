@@ -78,7 +78,7 @@ async function initMapOrReport() {
 
         console.error("Map failed to load", err);
 
-        document.getElementById("basemapSelect")?.closest(".theme-toolbar")?.classList.add("d-none");
+        document.getElementById("basemapSelect")?.classList.add("d-none");
 
         window.PortfolioEsri.showLoadError(
             document.getElementById("mapView"),

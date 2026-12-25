@@ -65,7 +65,9 @@
         // Modules arrived after the timeout: the error notice is up and the page is already
         // wired without a map, so do not build one into that container now.
         if (abandoned()) return;
-        state.mapInstance = new Map({ basemap: "dark-gray-vector" });
+        state.mapInstance = new Map({ basemap: "streets-navigation-vector" });
+        window.PortfolioRoom.basemap(state.mapInstance, "streets-navigation-vector", "dark-gray-vector",
+            document.getElementById("basemapSelect"));
         state.graphicsLayer = new GraphicsLayer();
         state.mapInstance.add(state.graphicsLayer);
 
@@ -73,8 +75,10 @@
             container: "homeFinderMap",
             map: state.mapInstance,
             center: [-117.1825, 34.0556],
-            zoom: 13
+            zoom: 13,
+            padding: window.PortfolioRoom.covered()
         });
+        window.PortfolioRoom.fit(state.mapView);
 
         await state.mapView.when();
         if (abandoned()) return; // the view was given up on (and cleared from state) meanwhile

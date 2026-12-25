@@ -1,14 +1,5 @@
 /* Page-specific rules only. Colours come from the brand and status tokens in base.css. */
 
-.state-explorer-page .se-map {
-    height: clamp(420px, 68svh, 640px);
-}
-
-.state-explorer-page .se-basemap {
-    min-width: 150px;
-    max-width: 100%;
-}
-
 .state-explorer-page .se-scroll-sm {
     max-height: 200px;
     overflow-y: auto;

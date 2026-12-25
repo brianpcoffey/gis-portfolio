@@ -26,6 +26,7 @@
     var showExplored     = document.getElementById("showExplored"); // optional checkbox
     var alertUi          = PortfolioUi.inlineAlert(alertBox);
 
+    var NODE_RADIUS      = 3.5;    // of an intersection; the whole town is in view, so they stay small
     var graph            = null;   // RoadGraphDto
     var nodeById         = {};     // id -> node
     var degree           = {};     // id -> degree (from edges)
@@ -179,7 +180,7 @@
         junctionIds.forEach(function (id) {
             var node = nodeById[id];
             var marker = L.circleMarker([node.latitude, node.longitude], {
-                radius: 5, fillColor: C.node, color: C.outline, weight: 1.2, fillOpacity: 0.85
+                radius: NODE_RADIUS, fillColor: C.node, color: C.outline, weight: 1, fillOpacity: 0.85
             }).addTo(map);
             marker.bindTooltip(PortfolioDom.el("span", { text: node.label || ("Node " + id) }), { direction: "top", className: "network-tooltip" });
             marker.on("click", function (ev) {
@@ -190,8 +191,8 @@
         });
 
         if (lats.length > 0) {
-            map.fitBounds([[Math.min.apply(null, lats), Math.min.apply(null, lngs)],
-                           [Math.max.apply(null, lats), Math.max.apply(null, lngs)]], { padding: [24, 24] });
+            PortfolioMap.fit(map, [[Math.min.apply(null, lats), Math.min.apply(null, lngs)],
+                                   [Math.max.apply(null, lats), Math.max.apply(null, lngs)]], 12);
         }
     }
 
@@ -212,7 +213,7 @@
         mapHint.classList.add("d-none");
 
         junctionIds.forEach(function (jid) {
-            if (nodeMarkers[jid]) nodeMarkers[jid].setStyle({ fillColor: C.node, radius: 5 });
+            if (nodeMarkers[jid]) nodeMarkers[jid].setStyle({ fillColor: C.node, radius: NODE_RADIUS });
         });
         if (nodeMarkers[id]) nodeMarkers[id].setStyle({ fillColor: C.origin, radius: 8 }).bringToFront();
 
@@ -227,7 +228,7 @@
         return PortfolioUi.runAction({
             trigger: trigger,
             alert: alertUi,
-            region: document.querySelector(".network-panel"),
+            region: document.querySelector(".sheet-right"),
             request: request,
             render: render,
             summary: summary
@@ -343,7 +344,7 @@
 
         highlightRouteNodes(result);
 
-        map.fitBounds(routePolyline.getBounds(), { padding: [50, 50] });
+        PortfolioMap.fit(map, routePolyline.getBounds(), 40);
     }
 
     function highlightRouteNodes(result) {
@@ -375,7 +376,7 @@
 
         junctionIds.forEach(function (id) {
             if (id === originNodeId) return;
-            if (nodeMarkers[id]) nodeMarkers[id].setStyle({ fillColor: C.node, radius: 5, fillOpacity: 0.85 });
+            if (nodeMarkers[id]) nodeMarkers[id].setStyle({ fillColor: C.node, radius: NODE_RADIUS, fillOpacity: 0.85 });
         });
 
         routeStepsRegion.classList.add("d-none");

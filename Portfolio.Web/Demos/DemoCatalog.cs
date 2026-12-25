@@ -25,7 +25,8 @@ public enum DemoGroup
 /// <param name="Line">What it does, in a few words. Stands under the name.</param>
 /// <param name="Summary">What it does, in a sentence. Stands on the page that explains how it works.</param>
 /// <param name="Group">What it is about.</param>
-public sealed record Demo(string Slug, string Title, string Line, string Summary, DemoGroup Group)
+/// <param name="FullMap">Whether its map fills the window, with the title and the controls on glass over it (<c>mapped.css</c>).</param>
+public sealed record Demo(string Slug, string Title, string Line, string Summary, DemoGroup Group, bool FullMap = false)
 {
     /// <summary>The address of the demo.</summary>
     public string Url => $"/Projects/{Slug}";
@@ -43,11 +44,11 @@ public static class DemoCatalog
         new Demo("StateExplorer", "US State Explorer",
             "Compare and save states.",
             "Explore, compare and save U.S. states on an ArcGIS map with an ASP.NET Core backend.",
-            DemoGroup.Places),
+            DemoGroup.Places, FullMap: true),
         new Demo("HomeFinder", "Smart Home Finder",
             "The ten best matches in Redlands.",
             "Ranks homes in Redlands, California by what matters to you, with weighted preferences and one composite score.",
-            DemoGroup.Places),
+            DemoGroup.Places, FullMap: true),
         new Demo("BatchGeocoding", "Batch Geocoding",
             "Addresses in, coordinates out.",
             "Geocodes a CSV of addresses in one go through ArcGIS, with match rates, scores and an export.",
@@ -55,7 +56,7 @@ public static class DemoCatalog
         new Demo("ReverseGeocoding", "Reverse Geocoding",
             "Click the map. Get the address.",
             "Finds the address or place at any point on an ArcGIS map and keeps your recent lookups.",
-            DemoGroup.Places),
+            DemoGroup.Places, FullMap: true),
         new Demo("AddressStandardization", "Address Standardization",
             "Messy addresses, tidied up.",
             "Splits a freeform address into its parts, then validates and scores it against ArcGIS geocoding.",
@@ -64,15 +65,15 @@ public static class DemoCatalog
         new Demo("Network", "Route Planner",
             "The shortest way to Esri HQ.",
             "Finds the shortest path with Dijkstra or A* over the real street network of Redlands, California.",
-            DemoGroup.Routes),
+            DemoGroup.Routes, FullMap: true),
         new Demo("Fleet", "Fleet Route Optimizer",
             "Every delivery, fewer miles.",
             "Plans delivery routes with vehicle capacities and time windows over the real Redlands street network.",
-            DemoGroup.Routes),
+            DemoGroup.Routes, FullMap: true),
         new Demo("Response", "Emergency Response Coverage",
             "Where the fire stations should be.",
             "Sites fire stations over a real street network, with drive-time areas and p-median optimization scored on the NFPA 1710 standard.",
-            DemoGroup.Routes),
+            DemoGroup.Routes, FullMap: true),
         new Demo("GeoStream", "Live Location Stream",
             "GPS points, sorted as they come in.",
             "Groups GPS events into grid cells and flags the ones that move too fast.",

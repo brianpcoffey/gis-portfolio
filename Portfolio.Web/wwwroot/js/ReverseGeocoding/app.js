@@ -320,11 +320,16 @@
             container: "rgMapView",
             map: map,
             center: [-98.5795, 39.8283],
-            zoom: 4,
+            scale: window.PortfolioRoom.scaleFor(66),
+            constraints: { snapToZoom: false },
+            padding: window.PortfolioRoom.covered(),
             // Every click moves the marker and re-runs the lookup, and that opens the popup (updateMarkerPopup).
             // The view's own click-to-open popup would race it: a fast answer lands first and the view closes it again.
             popupEnabled: false
         });
+
+        window.PortfolioRoom.fit(mapView);
+        window.PortfolioRoom.basemap(map, "streets-navigation-vector", "streets-night-vector");
 
         mapView.on("click", function (event) {
             var mapPoint = event.mapPoint;

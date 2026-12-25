@@ -38,7 +38,7 @@
         summary: document.getElementById("responseSummary"),
         comparison: document.getElementById("responseComparison"),
         histogramSvg: histogramSvg,
-        resultsPanel: histogramSvg.closest(".card"),
+        resultsPanel: histogramSvg.closest(".dock"),
         kpiP90: document.getElementById("responseKpiP90"),
         kpiFirst: document.getElementById("responseKpiFirst"),
         kpiSecond: document.getElementById("responseKpiSecond"),
