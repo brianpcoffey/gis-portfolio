@@ -9,10 +9,13 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+# Precise floating point, not fast-math: a ray sample is rounded to a cell and two angles are
+# compared, so a division compiled as a multiplication by the reciprocal can pick another cell
+# than the managed ViewshedService. NativeGridAbiTests caught one such cell (165 instead of 166).
 if(MSVC)
-    add_compile_options(/O2 /fp:fast /GR-)
+    add_compile_options(/O2 /GR-)
 else()
-    add_compile_options(-O3 -ffast-math -fno-rtti)
+    add_compile_options(-O3 -fno-rtti)
 endif()
 
 add_library(viewshed_kernel SHARED
