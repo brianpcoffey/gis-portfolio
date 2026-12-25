@@ -90,7 +90,9 @@ public class ArcGisSriTests
         foreach (var cshtml in Files("Pages", "*.cshtml"))
         {
             cdnTags.AddRange(Regex.Matches(File.ReadAllText(cshtml), @"<(?:script|link)\b[^>]*js\.arcgis\.com[^>]*>", RegexOptions.IgnoreCase)
-                .Select(m => m.Value));
+                .Select(m => m.Value)
+                // A preconnect only opens the connection. It loads no file, so there is nothing to pin.
+                .Where(tag => !tag.Contains("rel=\"preconnect\"", StringComparison.Ordinal)));
         }
         foreach (var file in Files(Path.Combine("wwwroot", "js"), "*.js")
                      .Where(f => !string.Equals(Path.GetFileName(f), "esri-theme.js", StringComparison.Ordinal)))
