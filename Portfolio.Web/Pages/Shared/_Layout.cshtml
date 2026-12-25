@@ -48,13 +48,11 @@
         })();
     </script>
 
-    @* The .ico is declared alone and deliberately. It carries three hand-tuned
-       entries (16/32/48) — the 16px one drops the satellite nodes and switches to
-       the lighter green, because the full mark turns to mush at tab size. Browsers
-       given an SVG favicon prefer it unconditionally and would scale the busy
-       artwork down instead, so favicon.svg stays in wwwroot as the design source
-       but is not linked. asp-append-version busts the cached scaffold icon. *@
-    <link rel="icon" href="~/favicon.ico" sizes="16x16 32x32 48x48" asp-append-version="true" />
+    @* favicon.svg for browsers that take one, the .ico for the others and for tab lists, and a square picture for
+       a Home Screen, whose corners iOS rounds itself. The personal site and the apps site have the same kind of icon. *@
+    <link rel="icon" href="~/favicon.ico" sizes="32x32" asp-append-version="true" />
+    <link rel="icon" href="~/favicon.svg" type="image/svg+xml" asp-append-version="true" />
+    <link rel="apple-touch-icon" href="~/img/touch-icon.png" asp-append-version="true" />
     <title>@title – Brian Coffey</title>
     <meta name="description" content="@summary" />
     <link rel="canonical" href="@origin@Context.Request.Path" />
@@ -71,8 +69,9 @@
     <meta property="og:image:alt" content="Route Planner: an A* shortest path traced across the Redlands street network to Esri HQ." />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <link href="~/lib/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
-    <link rel="stylesheet" href="~/lib/fontawesome/css/all.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
+    @* Only the icons in use, from Font Awesome. tools/icons.py writes it. *@
+    <link rel="stylesheet" href="~/css/icons.css" asp-append-version="true" />
 
     @* Order matters: base.css defines the tokens every later file uses. Each file is linked rather than
        @@imported so asp-append-version can bust its cache independently. *@
@@ -167,7 +166,19 @@
 
     @* All external scripts are deferred, so they run in document order.
        The two pre-paint inline scripts above stay inline and non-deferred. *@
-    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" defer></script>
+    @* Pointing at a link, or touching it, already fetches its page, so the next page is there after the click. Only plain
+       pages of this site: nothing that signs anyone in or out, and no files. Browsers that don't know this skip it. *@
+    <script type="speculationrules">
+        { "prefetch": [{
+            "where": { "and": [
+                { "href_matches": "/*" },
+                { "not": { "href_matches": ["/Login*", "/Logout*", "/Account/*", "/api/*", "/files/*", "/samples/*", "/openapi/*", "/scalar*", "/health/*"] } },
+                { "not": { "selector_matches": "[href*='?'], [download], [target=_blank]" } }
+            ] },
+            "eagerness": "moderate"
+        }] }
+    </script>
+    <script src="~/lib/bootstrap/js/bootstrap.bundle.min.js" asp-append-version="true" defer></script>
     <script src="~/js/api-config.js" asp-append-version="true" defer></script>
     <script src="~/js/api-fetch.js" asp-append-version="true" defer></script>
     <script src="~/js/dom-safe.js" asp-append-version="true" defer></script>

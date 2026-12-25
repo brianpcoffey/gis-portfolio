@@ -1097,8 +1097,9 @@ footer a:hover {
     }
 }
 
+/* The title moves but doesn't fade, so it can be read from the first moment. */
 .large-title {
-    animation: rises 0.7s var(--smooth) backwards;
+    animation: settles 0.7s var(--smooth) backwards;
 }
 
 /* Tiles and cards spring in the first time they come into view (animations.js). */
@@ -1111,6 +1112,7 @@ footer a:hover {
     animation: lands 0.9s var(--smooth) backwards;
 }
 
+@keyframes settles { from { transform: translateY(26px); } }
 @keyframes rises { from { transform: translateY(26px); opacity: 0; } }
 @keyframes lands { from { transform: translateY(60px) scale(0.95); opacity: 0; } 40% { opacity: 1; } }
 
