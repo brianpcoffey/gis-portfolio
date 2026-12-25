@@ -132,7 +132,7 @@ html[data-contrast="high"] a:not(.btn, .tile, .back, .round, .tabs a) {
 }
 
 /* Every surface gets an edge, since the palette is down to black and white. */
-html[data-contrast="high"] :is(.btn, .card, .panel, .theme-surface, .theme-toolbar, .kpi, .kpi-card, .kpi-tile, .theme-stat, .glass, .tile, .hero, .choices label, .btn-group, .nav-tabs) {
+html[data-contrast="high"] :is(.btn, .card, .panel, .theme-surface, .sheet, .map-note, .kpi, .kpi-card, .kpi-tile, .theme-stat, .glass, .tile, .choices label, .btn-group, .nav-tabs) {
     box-shadow: inset 0 0 0 2px var(--text) !important;
 }
 

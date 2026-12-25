@@ -6,31 +6,29 @@
 
     // The first two stand large at the top.
     var featured = new[] { "Network", "Viewshed", "StateExplorer", "Fleet", "Change", "Outage", "HomeFinder", "Clustering" };
+
+    // The layers of the city at the top, from the ground up.
+    var layers = new[] { DemoGroup.Land, DemoGroup.Routes, DemoGroup.Operations, DemoGroup.Patterns, DemoGroup.Places };
 }
 
-<div class="container">
-    <section class="hero tint-Places" aria-labelledby="heroTitle">
-        <h1 id="heroTitle">Maps</h1>
-        <p>@DemoCatalog.All.Count live demos. Try them all.</p>
-        <a href="/Projects" class="btn btn-lg btn-tint">See the Demos</a>
-        <div class="map" aria-hidden="true">
-            <div class="stack">
-                <div class="layer land"><svg viewBox="0 0 400 400"><rect class="ground" width="400" height="400"/>
-                    <path class="park" d="M0 0h168c10 44-18 72-52 88S26 122 0 164ZM400 218c-46-6-86 14-98 52s14 92-8 130h106Z"/>
-                    <path class="line" d="M0 118c30-30 66-30 92-48S126 24 124 0M0 74c22-22 44-20 60-34S82 12 82 0M400 268c-34-2-54 14-56 42s8 56 0 90M400 318c-16 0-22 10-22 28s4 32 0 54"/>
-                    <path class="water" d="M400 0v92c-52 4-74 40-122 52-62 16-98 2-140 44S88 300 74 330s-30 48-34 70H0v-48c30-20 38-58 52-94 18-46 34-92 92-116s96-10 138-38S338 34 336 0Z"/></svg></div>
-                <div class="layer streets"><svg viewBox="0 0 400 400"><rect class="sheet" width="400" height="400" rx="58"/>
-                    <path class="lane" d="M26 96h348M26 176h348M26 330h348M70 26v348M156 26v348M328 26v348M112 176v154M286 176v154"/>
-                    <path class="road" d="M26 252h348M242 26v348M26 356C120 300 190 210 374 60"/>
-                    <path class="route" pathLength="1" d="M70 330V252h172V96h22"/></svg></div>
-                <div class="layer places"><svg viewBox="0 0 400 400"><rect class="sheet" x="1" y="1" width="398" height="398" rx="58"/>
-                    <path class="zone" d="M58 214l74-30 62 40-10 82-78 24-58-44Z"/>
-                    <circle class="dot" cx="110" cy="236" r="9"/><circle class="dot" cx="142" cy="272" r="9"/><circle class="dot" cx="98" cy="284" r="9"/><circle class="dot" cx="152" cy="226" r="9"/><circle class="dot" cx="296" cy="286" r="9"/><circle class="dot" cx="326" cy="236" r="9"/><circle class="dot" cx="106" cy="92" r="9"/></svg></div>
-                <div class="pin"><svg viewBox="0 0 54 70"><path class="body" d="M27 70C25 58 3 46 3 25a24 24 0 0 1 48 0c0 21-22 33-24 45Z"/><circle class="eye" cx="27" cy="25" r="9"/></svg></div>
-            </div>
+<section class="story" aria-labelledby="heroTitle">
+    <div class="scene">
+        <canvas aria-hidden="true"></canvas>
+        <h1 id="heroTitle" data-halo="Maps">Maps</h1>
+        <nav class="tags" aria-label="Demos by layer">
+            @foreach (var layer in layers)
+            {
+                <a class="glass" href="/Projects#@layer"><b>@layer</b> @DemoCatalog.All.Count(d => d.Group == layer)</a>
+            }
+        </nav>
+        <div class="start glass">
+            <p>@DemoCatalog.All.Count live demos.</p>
+            <a href="/Projects" class="btn btn-lg btn-accent">Try Them All</a>
         </div>
-    </section>
+    </div>
+</section>
 
+<div class="container">
     <section id="projects" class="block" aria-labelledby="projectsHeading">
         <h2 id="projectsHeading">Start Here</h2>
         <ul class="tiles featured" data-arrive>
