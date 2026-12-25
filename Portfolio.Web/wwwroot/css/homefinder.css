@@ -1,49 +1,4 @@
-/* Dark mode comes from the tokens in base.css and the shared overrides in components.css;
-   this file only holds what is specific to the page. */
-
-/* Slider labels' icons: info tone from the status tokens (dark mode only). */
-body.dark-mode .form-label .fa-solid {
-    color: var(--status-info-text);
-}
-
-.basemap-select {
-    min-width: 160px;
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--input-border);
-    box-shadow: 0 2px 8px var(--shadow);
-    opacity: 0.92;
-    transition: opacity 0.2s ease;
-}
-
-.basemap-select:hover {
-    opacity: 1;
-}
-
-.basemap-select option {
-    background: var(--surface);
-    color: var(--text);
-}
-
-/* Map popup (ArcGIS) follows the page tokens in dark mode */
-body.dark-mode .esri-popup__main-container {
-    background: var(--surface) !important;
-    color: var(--text) !important;
-    border-color: var(--border) !important;
-}
-
-body.dark-mode .esri-popup__header-title {
-    color: var(--text) !important;
-}
-
-body.dark-mode .esri-popup__content {
-    color: var(--text) !important;
-}
-
-/* Slider thumb keeps the brand accent in dark mode (the track comes from Bootstrap). */
-body.dark-mode .form-range::-webkit-slider-thumb {
-    background: var(--accent);
-}
+/* Only what is specific to the page: the weights and the scores. Colours come from the tokens in base.css. */
 
 .weight-budget-ring {
     position: relative;
@@ -81,7 +36,7 @@ body.dark-mode .form-range::-webkit-slider-thumb {
 }
 
 .weight-bar-container {
-    height: 5px;
+    height: 4px;
     background: var(--border);
     border-radius: 3px;
     overflow: hidden;
@@ -110,7 +65,7 @@ input.weight-slider[max="0"] {
 }
 
 .score-bar-container {
-    height: 5px;
+    height: 4px;
     background: var(--border);
     border-radius: 3px;
     overflow: hidden;
@@ -138,8 +93,7 @@ input.weight-slider[max="0"] {
 @media (prefers-reduced-motion: reduce) {
     .weight-bar-fill,
     .score-bar-fill,
-    #budgetRing,
-    .basemap-select {
+    #budgetRing {
         transition: none;
     }
 }

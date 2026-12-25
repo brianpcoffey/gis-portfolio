@@ -1,8 +1,6 @@
-﻿@page
-@using Portfolio.Common.Models
+@page
 @{
     Layout = "/Pages/Shared/_Layout.cshtml";
-    ViewData["Title"] = "US State Explorer – Interactive GIS Dashboard";
 }
 
 @section Styles {
@@ -10,33 +8,28 @@
     <link rel="stylesheet" href="~/css/stateexplorer.css" asp-append-version="true" />
 }
 
-<partial name="_ProjectHero" model='new ProjectHero("US State Explorer", "fa-solid fa-map", "Explore, compare, and save U.S. states using interactive GIS tools.", new[] { new ProjectHeroBadge("fa-solid fa-globe", "ArcGIS Feature Layer") }, "/Projects/StateExplorer/Details")' />
-
 @* data-signed-in: rendered from the server so app.js can skip the collections request for anonymous
    visitors (the API answers them with an expected 401 that would log to the console). *@
 <div class="container-fluid py-3 theme-root state-explorer-page" data-signed-in="@(User.Identity?.IsAuthenticated == true ? "true" : "false")">
     <div class="row mb-3">
         @* Align search with the left sidebar (same col sizes as below). *@
         <div class="col-lg-3 col-md-4">
-            <div class="theme-toolbar p-3 rounded d-flex align-items-center">
-                <div class="input-group flex-nowrap w-100">
-                    <span class="input-group-text d-flex align-items-center justify-content-center"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i></span>
-                    <input id="searchInput" type="text" class="form-control" placeholder="Search states..." autocomplete="off" aria-label="Search states">
-                </div>
+            <div class="theme-toolbar p-3 d-flex align-items-center">
+                <input id="searchInput" type="text" class="form-control" placeholder="Search states..." autocomplete="off" aria-label="Search states">
             </div>
         </div>
 
         <div class="col-lg-6 col-md-8">
-            <div class="theme-toolbar p-3 rounded d-flex flex-wrap gap-2 align-items-center">
-                <button id="btnCompareMode" type="button" class="btn btn-outline-accent toolbar-btn" aria-pressed="false"><i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>Compare Mode</button>
-                <button id="btnClearSelection" type="button" class="btn btn-outline-secondary toolbar-btn"><i class="fa-solid fa-xmark me-1" aria-hidden="true"></i>Clear Selection</button>
-                <button id="btnExport" type="button" class="btn btn-outline-accent toolbar-btn"><i class="fa-solid fa-download me-1" aria-hidden="true"></i>Export Data</button>
+            <div class="theme-toolbar p-3 d-flex flex-wrap gap-2 align-items-center">
+                <button id="btnCompareMode" type="button" class="btn btn-outline-accent toolbar-btn" aria-pressed="false">Compare Mode</button>
+                <button id="btnClearSelection" type="button" class="btn btn-outline-secondary toolbar-btn">Clear Selection</button>
+                <button id="btnExport" type="button" class="btn btn-outline-accent toolbar-btn">Export Data</button>
             </div>
         </div>
 
         @* Basemap select aligns with the right column on large screens and stacks on smaller ones. *@
         <div class="col-lg-3 col-md-12">
-            <div class="theme-toolbar p-3 rounded d-flex align-items-center justify-content-end">
+            <div class="theme-toolbar p-3 d-flex align-items-center justify-content-end">
                 <select id="basemapSelect" class="form-select form-select-sm se-basemap" aria-label="Select basemap">
                     <option value="streets-navigation-vector">Streets</option>
                     <option value="satellite">Satellite</option>
@@ -49,9 +42,9 @@
 
     <div class="row g-3">
         <div class="col-lg-3 col-md-4">
-            <div class="card shadow-sm mb-3 theme-card">
+            <div class="card mb-3 theme-card">
                 <div class="card-header d-flex justify-content-between align-items-center theme-card-header">
-                    <h2 class="h6 mb-0"><i class="fa-solid fa-folder me-1" aria-hidden="true"></i>My Collections</h2>
+                    <h2 class="h6 mb-0">My Collections</h2>
                     <button id="btnNewCollection" type="button" class="btn btn-sm btn-accent">+ New</button>
                 </div>
                 <div class="card-body p-0">
@@ -61,9 +54,9 @@
                 </div>
             </div>
 
-            <div class="card shadow-sm theme-card">
+            <div class="card theme-card">
                 <div class="card-header d-flex justify-content-between align-items-center theme-card-header">
-                    <h2 class="h6 mb-0"><i class="fa-solid fa-floppy-disk me-1" aria-hidden="true"></i>Saved States</h2>
+                    <h2 class="h6 mb-0">Saved States</h2>
                     <span id="savedCount" class="badge theme-badge">0</span>
                 </div>
                 <div class="card-body p-0">
@@ -75,11 +68,11 @@
         </div>
 
         <div class="col-lg-6 col-md-8">
-            <div id="mapView" class="shadow-sm rounded theme-surface se-map" data-map-label="Map of U.S. states"></div>
+            <div id="mapView" class="theme-surface se-map" data-map-label="Map of U.S. states"></div>
 
             <div id="comparisonPanel" class="card mt-3 d-none theme-card">
                 <div class="card-header d-flex justify-content-between align-items-center theme-card-header">
-                    <h2 class="h6 mb-0"><i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>Comparison Results</h2>
+                    <h2 class="h6 mb-0">Comparison Results</h2>
                     <button id="btnCloseComparison" type="button" class="btn-close" aria-label="Close comparison"></button>
                 </div>
                 <div class="card-body comparison-panel theme-panel">
@@ -89,37 +82,37 @@
         </div>
 
         <div class="col-lg-3 col-md-12">
-            <div class="card shadow-sm mb-3 theme-card">
-                <div class="card-header theme-card-header"><h2 class="h6 mb-0"><i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>State Details</h2></div>
+            <div class="card mb-3 theme-card">
+                <div class="card-header theme-card-header"><h2 class="h6 mb-0">State Details</h2></div>
                 <div class="card-body" id="featureDetails" aria-live="polite">
                     <p class="theme-text-muted text-center small">Click a state on the map to view details</p>
                 </div>
             </div>
 
-            <div class="card shadow-sm theme-card">
-                <div class="card-header theme-card-header"><h2 class="h6 mb-0"><i class="fa-solid fa-chart-line me-1" aria-hidden="true"></i>Statistics</h2></div>
+            <div class="card theme-card">
+                <div class="card-header theme-card-header"><h2 class="h6 mb-0">Statistics</h2></div>
                 <div class="card-body">
                     <div id="statsPanel" class="row text-center g-2">
                         <div class="col-6">
-                            <div class="border rounded p-3 theme-stat">
+                            <div class="border p-3 theme-stat">
                                 <div id="statTotal" class="h4 mb-0">0</div>
                                 <small class="theme-text-muted">Total States</small>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="border rounded p-3 theme-stat">
+                            <div class="border p-3 theme-stat">
                                 <div id="statSaved" class="h4 mb-0 se-stat-saved">0</div>
                                 <small class="theme-text-muted">Saved</small>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="border rounded p-3 theme-stat">
+                            <div class="border p-3 theme-stat">
                                 <div id="statSelected" class="h4 mb-0 se-stat-selected">0</div>
                                 <small class="theme-text-muted">Selected</small>
                             </div>
                         </div>
                         <div class="col-6">
-                            <div class="border rounded p-3 theme-stat">
+                            <div class="border p-3 theme-stat">
                                 <div id="statComparing" class="h4 mb-0 se-stat-comparing">0</div>
                                 <small class="theme-text-muted">Comparing</small>
                             </div>

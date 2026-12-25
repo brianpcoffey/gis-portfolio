@@ -24,7 +24,8 @@ jobs:
     steps:
       - name: Ping /health/live
         env:
-          URL: https://brianpcoffey.com/health/live
+          # The service's own address on Render, so the ping does not depend on DNS or a custom domain.
+          URL: https://portfolio-uscj.onrender.com/health/live
           # A failed ping fails the run only in the strict daily slot and on manual runs.
           STRICT: ${{ github.event.schedule == '41 15 * * *' || github.event_name == 'workflow_dispatch' }}
         run: |

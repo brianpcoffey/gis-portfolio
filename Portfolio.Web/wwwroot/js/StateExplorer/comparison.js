@@ -65,6 +65,5 @@ export function renderCompareIndicator() {
     btn.classList.toggle("active", !!state.compareMode);
     btn.setAttribute("aria-pressed", String(!!state.compareMode));
     btn.replaceChildren(
-        el("i", { class: "fa-solid fa-chart-column me-1", "aria-hidden": "true" }),
         state.compareMode ? `Compare Mode (${state.compareSet.size || 0})` : "Compare Mode");
 }

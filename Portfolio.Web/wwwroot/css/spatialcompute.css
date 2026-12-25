@@ -1,28 +1,8 @@
-.spatial-compute-page .spatial-card {
-    background: var(--surface);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 0.85rem;
-    box-shadow: 0 4px 12px var(--shadow);
-}
-
-.spatial-compute-page .spatial-card .card-header {
-    background: transparent;
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-}
-
+/* The stage a result is drawn on. */
 .spatial-compute-page .spatial-map-panel {
     min-height: 420px;
-    background:
-        linear-gradient(var(--border) 1px, transparent 1px),
-        linear-gradient(90deg, var(--border) 1px, transparent 1px),
-        radial-gradient(circle at 30% 30%, rgba(var(--accent-rgb), 0.15), transparent 35%),
-        radial-gradient(circle at 70% 65%, rgba(var(--primary-rgb), 0.15), transparent 38%),
-        var(--background);
-    background-size: 32px 32px, 32px 32px, auto, auto, auto;
-    border: 1px solid var(--border);
-    border-radius: 0.85rem;
+    border-radius: 18px;
+    background: var(--surface-2);
     overflow: hidden;
     position: relative;
 }
@@ -75,12 +55,12 @@
 
 .spatial-compute-page .raster-grid {
     display: grid;
-    gap: 1px;
-    width: min(100%, 420px);
+    gap: 0;
+    width: min(100%, 440px);
     aspect-ratio: 1;
     margin: 0 auto;
-    background: var(--border);
-    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
 }
 
 .spatial-compute-page .raster-cell {
@@ -126,35 +106,13 @@
     background: var(--bs-primary);
 }
 
-.spatial-compute-page .kpi-card {
-    border: 1px solid var(--border);
-    border-radius: 0.75rem;
-    padding: 0.85rem;
-    background: var(--background);
-    color: var(--text);
-}
-
-.spatial-compute-page .kpi-value {
-    font-size: 1.35rem;
-    font-weight: 700;
-    color: var(--accent-text);
-}
-
-.spatial-compute-page .kpi-label {
-    font-size: 0.75rem;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-muted);
-}
-
 .spatial-compute-page .sample-json {
     max-height: 220px;
     overflow: auto;
-    border-radius: 0.5rem;
-    padding: 0.75rem;
-    background: var(--background);
-    color: var(--text);
-    border: 1px solid var(--border);
+    border-radius: var(--radius-s);
+    padding: 0.85rem 1rem;
+    background: var(--surface-2);
+    color: var(--text-muted);
     font-size: 0.8rem;
 }
 
@@ -164,13 +122,12 @@
 }
 
 .spatial-compute-page .geo-cell-item {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 0.65rem;
-    padding: 0.6rem 0.85rem;
+    border-radius: var(--radius-s);
+    padding: 0.65rem 0.95rem;
     margin-bottom: 0.5rem;
+    border: 0;
+    background: var(--surface-2);
     color: var(--text);
-    transition: border-color 0.15s, box-shadow 0.15s;
 }
 
 .spatial-compute-page .geo-cell-item:last-child {
@@ -190,8 +147,7 @@
 }
 
 .spatial-compute-page .geo-cell-anomaly {
-    border-color: rgba(var(--status-danger-rgb), 0.45);
-    background: rgba(var(--status-danger-rgb), 0.06);
+    background: var(--status-danger-soft);
 }
 
 .spatial-compute-page .geo-cell-anomaly strong {

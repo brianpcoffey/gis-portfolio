@@ -2,19 +2,11 @@
 @model Portfolio.Web.Pages.Projects.Clustering.DetailsModel
 @{
 	Layout = "/Pages/Shared/_Layout.cshtml";
-	ViewData["Title"] = "Hotspot Clusterer – Technical Details";
 }
 
-<div class="container py-5">
-	<div class="mb-4 d-flex align-items-center justify-content-between gap-3">
-		<h1 class="mb-0"><i class="fa-solid fa-fire me-2" aria-hidden="true"></i>Hotspot Clusterer – Technical Details</h1>
-		<a href="/Projects/Clustering" class="btn btn-outline-accent btn-sm flex-shrink-0" aria-label="Back to Hotspot Clusterer demo">
-			<i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Back to Demo
-		</a>
-	</div>
-
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">High-Level System Overview</h2>
+<div class="reading">
+	<section class="panel">
+		<h2>High-Level System Overview</h2>
 		<ul>
 			<li><strong>Purpose:</strong> Group spatial points into density-based clusters (hotspots) and separate genuine clusters from scattered noise using DBSCAN.</li>
 			<li><strong>Business problem:</strong> Hotspot detection is a core GIS analytic — incident clustering, crime/complaint hotspots, retail catchment cores, and sensor-anomaly grouping all reduce to "which points form dense neighborhoods."</li>
@@ -24,8 +16,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Algorithm</h2>
+	<section class="panel">
+		<h2>Algorithm</h2>
 		<ul>
 			<li><strong>DBSCAN:</strong> Two parameters — <code>epsilon</code> (neighborhood radius) and <code>minPoints</code> (density threshold). Core points have at least <code>minPoints</code> neighbors within <code>epsilon</code>; density-reachable points join the same cluster; everything else is noise.</li>
 			<li><strong>No pre-set cluster count:</strong> Unlike k-means, DBSCAN discovers the number of clusters from the data and is robust to arbitrary cluster shapes.</li>
@@ -34,8 +26,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">API Layer</h2>
+	<section class="panel">
+		<h2>API Layer</h2>
 		<ul>
 			<li><strong>Controller:</strong> <code>SpatialClusterController</code> is versioned at <code>/api/v1/clustering</code> and allows anonymous demo access.</li>
 			<li><strong>Endpoint:</strong> <code>POST /api/v1/clustering/dbscan</code> accepts <code>DbscanRequestDto</code> (points, epsilon, minPoints).</li>
@@ -44,8 +36,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Services and Native Boundary</h2>
+	<section class="panel">
+		<h2>Services and Native Boundary</h2>
 		<ul>
 			<li><strong>Service:</strong> <code>SpatialClusterService</code> validates input, dispatches to <code>SpatialClusterNativeBridge</code>, and assembles the labelled result shared by both paths.</li>
 			<li><strong>Native bridge:</strong> <code>SpatialClusterNativeBridge</code> marshals a contiguous point array and a preallocated label buffer into C++ and reads the returned cluster count.</li>
@@ -55,8 +47,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Engineering Decisions and Tradeoffs</h2>
+	<section class="panel">
+		<h2>Engineering Decisions and Tradeoffs</h2>
 		<ul>
 			<li><strong>DBSCAN over k-means:</strong> Chosen because hotspot analysis needs shape-agnostic clusters and an explicit noise class, which k-means cannot express.</li>
 			<li><strong>Brute-force neighbors:</strong> Keeps the kernel transparent for a portfolio demo; the interface is stable enough to swap in a spatial index without changing the API.</li>
@@ -65,8 +57,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Interview Discussion Points</h2>
+	<section class="panel">
+		<h2>Interview Discussion Points</h2>
 		<ul>
 			<li>How do epsilon and minPoints trade off cluster granularity against noise sensitivity?</li>
 			<li>Why is DBSCAN a better fit than k-means for hotspot detection?</li>

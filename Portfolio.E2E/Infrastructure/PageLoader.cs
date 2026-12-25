@@ -106,7 +106,7 @@ public sealed class PageLoader
         // Entrance animations (the staggered rise of the cards on the profile page, the scroll fade-ins) run for a few hundred
         // milliseconds after load, and with reduced motion on only their duration is cut: their delays still apply, so a
         // card can sit offset and transparent until its turn. A colour or position read before they end is a mid-animation
-        // value. Animations that never end (spinners, the home carousel) are not waited for.
+        // value. Animations that never end (spinners) are not waited for.
         await WaitForExpressionAsync(
             page,
             "document.getAnimations().every(a => (a.playState !== 'running' && a.playState !== 'pending') || a.effect?.getComputedTiming().iterations === Infinity)");

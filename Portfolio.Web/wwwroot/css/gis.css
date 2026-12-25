@@ -1,108 +1,27 @@
-.toolbar-btn {
-    min-width: 100px;
+/* The pages with a map next to their controls. The cards, fields and buttons themselves are in components.css and site.css. */
+
+/* A row of controls above the map. */
+.theme-toolbar {
+    height: 100%;
+    border-radius: var(--radius);
+    background: var(--surface);
+    color: var(--text);
 }
 
-.theme-toolbar .toolbar-btn { --bs-btn-color: var(--text); }
-
 #mapView {
-    border-radius: 8px;
+    border-radius: var(--radius);
     overflow: hidden;
     background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 4px 12px var(--shadow);
 }
 
 .comparison-panel {
     max-height: 200px;
     overflow-y: auto;
-    background: transparent;
-}
-
-.input-group {
-    position: relative;
-}
-
-    .input-group .input-group-text {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        padding: 0.375rem 0.75rem;
-        font-size: 1rem;
-        line-height: 1.5;
-        white-space: nowrap;
-        background: transparent;
-        color: var(--text);
-        border: 1px solid var(--input-border);
-    }
-
-.input-group .input-group-text {
-    white-space: nowrap;
-}
-
-.theme-root {
-    color: var(--text);
-    background: transparent;
-}
-
-.theme-surface {
-    background: var(--surface) !important;
-    color: var(--text);
-    border: 1px solid var(--border);
-    box-shadow: 0 4px 12px var(--shadow);
-}
-
-.theme-toolbar {
-    background: var(--surface) !important;
-    border: 1px solid var(--border);
-}
-
-.theme-card {
-    background: var(--surface) !important;
-    color: var(--text);
-    border: 1px solid var(--border);
-}
-
-.theme-card-header {
-    background: transparent;
-    color: var(--text);
-    border-bottom: 1px solid var(--border);
-}
-
-body.dark-mode .theme-card-header {
-    border-top-left-radius: inherit !important;
-    border-top-right-radius: inherit !important;
-}
-
-.theme-text-muted {
-    color: var(--text-muted) !important;
-}
-
-.theme-panel {
-    background: transparent;
-    color: var(--text);
-}
-
-.modal-content,
-.theme-modal,
-.modal .modal-dialog .modal-content {
-    background-color: var(--surface) !important;
-    color: var(--text) !important;
-    border-color: var(--border) !important;
-    box-shadow: 0 8px 24px var(--shadow) !important;
-}
-
-.theme-modal-header,
-.theme-modal-footer,
-.modal-header,
-.modal-footer {
-    border-color: var(--border) !important;
 }
 
 .theme-toast {
     background: var(--surface);
     color: var(--text);
-    border: 1px solid var(--border);
-    box-shadow: 0 6px 18px var(--shadow);
 }
 
 .theme-toast-header {
@@ -111,82 +30,23 @@ body.dark-mode .theme-card-header {
     border-bottom: 1px solid var(--border);
 }
 
-.theme-toast-body {
-    color: var(--text);
+.basemap-select {
+    min-width: 160px;
+    border-color: transparent;
+    border-radius: 99px;
+    padding-left: 1rem;
+    font-weight: 600;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
 }
 
-.theme-badge {
-    background-color: var(--accent-on-fill);
-    color: #fff;
-}
-
-.theme-stat {
-    background: transparent;
-    border-color: var(--border);
-    color: var(--text);
-}
-
-body.dark-mode .modal-backdrop.show {
-    background-color: rgba(0,0,0,0.65) !important;
-}
-
-#featureDetails .text-muted,
-#featureDetails .theme-text-muted,
-#featureDetails dt {
-    color: var(--text) !important;
-    opacity: 1 !important;
-}
-
-body.dark-mode #featureDetails dt.text-muted,
-body.dark-mode #featureDetails dt.col-5.text-muted {
-    color: var(--text) !important;
-    opacity: 1 !important;
-}
-
-body.dark-mode #comparisonPanel,
-body.dark-mode #comparisonPanel .card,
-body.dark-mode .comparison-panel .card,
-body.dark-mode #comparisonContent,
-body.dark-mode #comparisonPanel .card .btn-group-vertical,
-body.dark-mode #comparisonPanel .card .btn {
+/* The map's popup follows the page. */
+body.dark-mode .esri-popup__main-container {
     background: var(--surface) !important;
     color: var(--text) !important;
-    border: 1px solid var(--border) !important;
-    box-shadow: 0 4px 12px var(--shadow) !important;
+    border-color: var(--border) !important;
 }
 
-    body.dark-mode #comparisonPanel .text-muted,
-    body.dark-mode #comparisonPanel small,
-    body.dark-mode #comparisonPanel .card small,
-    body.dark-mode #comparisonPanel .card .text-muted,
-    body.dark-mode #comparisonPanel .card div,
-    body.dark-mode #comparisonPanel .card strong,
-    body.dark-mode #comparisonPanel .card b,
-    body.dark-mode #comparisonPanel .card dt,
-    body.dark-mode #comparisonPanel .card dd {
-        color: var(--text) !important;
-        opacity: 1 !important;
-    }
-
-body.dark-mode #comparisonContent {
-    background: transparent !important;
-    border: none !important;
-    box-shadow: none !important;
-    outline: none !important;
-}
-
-body.dark-mode #comparisonContent .card,
-body.dark-mode #comparisonContent .card.mb-2,
-body.dark-mode #comparisonContent .card.mb-2.p-2 {
-    background: var(--surface) !important;
+body.dark-mode .esri-popup__header-title,
+body.dark-mode .esri-popup__content {
     color: var(--text) !important;
-    border: 1px solid rgba(255,255,255,0.06) !important;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.45) !important;
-    border-radius: 6px !important;
-    outline: none !important;
-}
-
-body.dark-mode #comparisonContent .card * {
-    background: transparent !important;
-    box-shadow: none !important;
 }

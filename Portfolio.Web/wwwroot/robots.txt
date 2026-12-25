@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /api/
+Disallow: /Account/
+Disallow: /Login
+Disallow: /Logout
+
+Sitemap: https://gis.brianpcoffey.com/sitemap.xml

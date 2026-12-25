@@ -2,7 +2,6 @@
 @model Portfolio.Web.Pages.Projects.Network.IndexModel
 @{
 	Layout = "/Pages/Shared/_Layout.cshtml";
-	ViewData["Title"] = "Route Planner — Redlands";
 }
 
 @section Styles {
@@ -12,32 +11,13 @@
 }
 
 <div class="network-page">
-	<div class="network-hero py-3 mb-0">
-		<div class="container-fluid px-4">
-			<div class="d-flex flex-column flex-md-row align-items-md-center justify-content-between gap-3">
-				<div>
-					<h1 class="mb-1 h3"><i class="fa-solid fa-route me-2 text-accent" aria-hidden="true"></i>Route Planner — Redlands, CA</h1>
-					<p class="text-muted theme-text-muted mb-0 small">
-						Click any intersection to route to <strong>Esri HQ</strong> using Dijkstra or A* over a real street network.
-					</p>
-				</div>
-				<div class="d-flex align-items-center gap-2">
-					<span class="badge badge-gis fs-6"><i class="fa-solid fa-diagram-project me-1" aria-hidden="true"></i>Spatial Graph Engine</span>
-					<a class="btn btn-outline-accent btn-sm" href="/Projects/Network/Details" aria-label="View technical details for Route Planner" title="Technical Details">
-						<i class="fa-solid fa-circle-info" aria-hidden="true"></i>
-					</a>
-				</div>
-			</div>
-		</div>
-	</div>
-
 	<div class="network-shell">
 		<aside class="network-panel">
 			<div id="networkAlert" class="alert alert-danger alert-sm d-none py-2 px-3 mb-0 mx-3 mt-3" role="alert"></div>
 
 			<div class="panel-section">
 				<div class="panel-section-header">
-					<i class="fa-solid fa-location-dot text-accent me-1" aria-hidden="true"></i>
+
 					<h2 class="h6 fw-semibold" id="networkStartLabel">Origin</h2>
 				</div>
 				<div class="panel-body">
@@ -50,19 +30,19 @@
 
 			<div class="panel-section">
 				<div class="panel-section-header">
-					<i class="fa-solid fa-flag-checkered text-success me-1" aria-hidden="true"></i>
+
 					<h2 class="h6 fw-semibold">Destination</h2>
 				</div>
 				<div class="panel-body">
 					<div class="destination-chip">
-						<i class="fa-solid fa-building me-1" aria-hidden="true"></i>Esri HQ — 380 New York St
+						Esri HQ — 380 New York St
 					</div>
 				</div>
 			</div>
 
 			<div class="panel-section">
 				<div class="panel-section-header">
-					<i class="fa-solid fa-microchip text-accent me-1" aria-hidden="true"></i>
+
 					<h2 class="h6 fw-semibold">Algorithm</h2>
 				</div>
 				<div class="panel-body">
@@ -72,7 +52,7 @@
 						<input type="radio" class="btn-check" name="algoRadio" id="algoDijkstra" value="dijkstra" />
 						<label class="btn btn-outline-accent btn-sm" for="algoDijkstra">Dijkstra</label>
 					</div>
-					<p class="hint-text mt-1" id="algoHint">A* uses a haversine heuristic to Esri HQ — watch it explore far fewer nodes.</p>
+					<p class="hint-text mt-1" id="algoHint">A* heads for the goal and explores far fewer nodes.</p>
 					<div class="form-check form-switch mt-2">
 						<input class="form-check-input" type="checkbox" id="showExplored" checked />
 						<label class="form-check-label small" for="showExplored">
@@ -89,14 +69,14 @@
 			<div class="panel-section pb-2">
 				<div class="panel-body">
 					<button id="networkRouteBtn" class="btn btn-accent w-100" disabled>
-						<i class="fa-solid fa-location-arrow me-1" aria-hidden="true"></i>Find Route
+						Find Route
 					</button>
 				</div>
 			</div>
 
 			<div class="panel-section">
 				<div class="panel-section-header">
-					<i class="fa-solid fa-chart-bar text-accent me-1" aria-hidden="true"></i>
+
 					<h2 class="h6 fw-semibold">Route Metrics</h2>
 				</div>
 				<div class="panel-body">
@@ -123,7 +103,7 @@
 
 			<div class="panel-section flex-grow-1 d-flex flex-column">
 				<div class="panel-section-header">
-					<i class="fa-solid fa-list-ol text-accent me-1" aria-hidden="true"></i>
+
 					<h2 class="h6 fw-semibold">Turn-by-Turn</h2>
 				</div>
 				<div class="panel-body flex-grow-1">
@@ -136,7 +116,7 @@
 
 			<div class="panel-section border-top pt-3">
 				<div class="panel-section-header">
-					<i class="fa-solid fa-circle-nodes text-accent me-1" aria-hidden="true"></i>
+
 					<h2 class="h6 fw-semibold">Service Area</h2>
 				</div>
 				<div class="panel-body">
@@ -144,7 +124,7 @@
 						<label for="networkMaxCost" class="form-label small mb-0 text-nowrap">Max km</label>
 						<input id="networkMaxCost" class="form-control form-control-sm network-max-cost" type="number" min="0.1" step="0.1" value="1.5" />
 						<button id="networkServiceAreaBtn" class="btn btn-outline-accent btn-sm" disabled>
-							<i class="fa-solid fa-circle-dot me-1" aria-hidden="true"></i>Compute
+							Compute
 						</button>
 					</div>
 				</div>
@@ -161,7 +141,7 @@
 		<div class="network-map-container">
 			<div id="networkMap" class="network-map" role="application" aria-label="Route map"></div>
 			<div id="mapOverlayHint" class="map-click-hint">
-				<i class="fa-solid fa-hand-pointer me-1" aria-hidden="true"></i>Click a node to set origin
+				Click a node to set origin
 			</div>
 		</div>
 	</div>

@@ -1,7 +1,7 @@
 /* Page-specific rules only. Colours come from the brand and status tokens in base.css. */
 
 .state-explorer-page .se-map {
-    height: 600px;
+    height: clamp(420px, 68svh, 640px);
 }
 
 .state-explorer-page .se-basemap {
@@ -45,10 +45,9 @@
 
 .state-explorer-page .se-color-dot {
     display: inline-block;
-    width: 10px;
-    height: 10px;
+    width: 12px;
+    height: 12px;
     border-radius: 50%;
-    border: 1px solid var(--input-border);
 }
 
 .state-explorer-page #collectionsList .list-group-item.active {

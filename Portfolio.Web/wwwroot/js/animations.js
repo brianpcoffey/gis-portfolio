@@ -1,58 +1,28 @@
 /**
- * animations.js
- * Handles scroll-triggered fade-in animations with stagger support
+ * animations.js — tiles and sections that start below the fold spring in the first time they come into view
+ * (.waits and .arrives in layout.css). What is on the screen at the start is never hidden, and with reduced
+ * motion nothing is.
  */
+(function () {
+    'use strict';
 
-document.addEventListener('DOMContentLoaded', function () {
-    initScrollAnimations();
-});
+    if (document.documentElement.dataset.motion === 'reduce' || !('IntersectionObserver' in window)) { return; }
 
-function initScrollAnimations() {
-    const animatableSelectors = [
-        '.skill-card',
-        '.about-card',
-        '.contact-link'
-    ];
-
-    animatableSelectors.forEach(selector => {
-        // Group siblings so stagger delay is relative within each parent
-        const groups = new Map();
-        document.querySelectorAll(selector).forEach(el => {
-            const parent = el.parentElement;
-            if (!groups.has(parent)) groups.set(parent, []);
-            groups.get(parent).push(el);
+    var observer = new IntersectionObserver(function (entries) {
+        var turn = 0;
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) { return; }
+            var item = entry.target;
+            observer.unobserve(item);
+            item.style.animationDelay = (turn++ * 70) + 'ms';
+            item.classList.remove('waits');
+            item.classList.add('arrives');
         });
+    }, { rootMargin: '0px 0px -8%' });
 
-        groups.forEach(siblings => {
-            siblings.forEach((el, i) => {
-                el.classList.add('fade-in');
-                el.style.transitionDelay = `${i * 80}ms`;
-            });
-        });
+    document.querySelectorAll('[data-arrive] > *').forEach(function (item) {
+        if (item.getBoundingClientRect().top < window.innerHeight) { return; }
+        item.classList.add('waits');
+        observer.observe(item);
     });
-
-    // Also stagger project cards on the all-projects grid page (not the carousel)
-    const projectGrid = document.querySelector('.projects-grid');
-    if (projectGrid) {
-        projectGrid.querySelectorAll('.project-card').forEach((el, i) => {
-            el.classList.add('fade-in');
-            el.style.transitionDelay = `${i * 60}ms`;
-        });
-    }
-
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('visible');
-                observer.unobserve(entry.target);
-            }
-        });
-    }, {
-        threshold: 0.08,
-        rootMargin: '0px 0px -40px 0px'
-    });
-
-    document.querySelectorAll('.fade-in').forEach(el => {
-        observer.observe(el);
-    });
-}
+}());

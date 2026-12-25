@@ -2,19 +2,11 @@
 @model Portfolio.Web.Pages.Projects.AddressStandardization.DetailsModel
 @{
 	Layout = "/Pages/Shared/_Layout.cshtml";
-	ViewData["Title"] = "Address Standardization & Validation – Technical Details";
 }
 
-<div class="container py-5">
-	<div class="mb-4 d-flex align-items-center justify-content-between gap-3">
-		<h1 class="mb-0"><i class="fa-solid fa-address-card me-2" aria-hidden="true"></i>Address Standardization &amp; Validation – Technical Details</h1>
-		<a href="/Projects/AddressStandardization" class="btn btn-outline-accent btn-sm flex-shrink-0" aria-label="Back to Address Standardization demo">
-			<i class="fa-solid fa-arrow-left me-1" aria-hidden="true"></i> Back to Demo
-		</a>
-	</div>
-
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">High-Level System Overview</h2>
+<div class="reading">
+	<section class="panel">
+		<h2>High-Level System Overview</h2>
 		<ul>
 			<li><strong>Purpose:</strong> Parse freeform address text into normalized components, then validate the result through ArcGIS forward geocoding.</li>
 			<li><strong>Business problem:</strong> Demonstrates backend address quality workflows used before routing, geocoding, data enrichment, CRM deduplication, or spatial analytics.</li>
@@ -24,8 +16,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Frontend Architecture</h2>
+	<section class="panel">
+		<h2>Frontend Architecture</h2>
 		<p>
 			The front end is a Razor Page enhanced by <code>wwwroot/js/AddressStandardization/app.js</code>. It provides two workflows: parse-only for deterministic normalization and validate for ArcGIS-backed candidate scoring.
 		</p>
@@ -37,8 +29,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">API Layer</h2>
+	<section class="panel">
+		<h2>API Layer</h2>
 		<ul>
 			<li><strong>Controller:</strong> <code>AddressStandardizationController</code> is versioned at <code>/api/v1/addresses</code> and is <code>[AllowAnonymous]</code>.</li>
 			<li><strong>Endpoints:</strong> <code>POST /api/v1/addresses/parse</code> returns <code>AddressParsedDto</code>; <code>POST /api/v1/addresses/validate</code> returns <code>AddressValidationResultDto</code>.</li>
@@ -49,8 +41,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Services and Business Logic</h2>
+	<section class="panel">
+		<h2>Services and Business Logic</h2>
 		<ul>
 			<li><strong>Service boundary:</strong> <code>AddressStandardizationService</code> owns normalization, suffix expansion, component extraction, state validation, confidence scoring, ArcGIS validation, and fallback logic.</li>
 			<li><strong>Parsing workflow:</strong> The service normalizes whitespace/case, expands suffixes such as <code>St</code> to <code>Street</code>, extracts house number, street, unit, city, state, and ZIP, then computes <code>ParseConfidence</code>.</li>
@@ -60,8 +52,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Data Access Layer</h2>
+	<section class="panel">
+		<h2>Data Access Layer</h2>
 		<p>
 			This workflow is computational and integration-focused; it does not persist parsed addresses to PostgreSQL. That keeps the service stateless and appropriate for public validation calls.
 		</p>
@@ -73,8 +65,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Infrastructure and Deployment</h2>
+	<section class="panel">
+		<h2>Infrastructure and Deployment</h2>
 		<ul>
 			<li><strong>Hosting:</strong> Runs as part of the same Render-hosted ASP.NET Core application as the other portfolio APIs.</li>
 			<li><strong>Configuration:</strong> ArcGIS timeout, retry, and circuit breaker behavior is configured through the typed <code>HttpClient</code> registration in <code>Startup/ArcGisClientRegistration.cs</code>.</li>
@@ -85,8 +77,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Engineering Decisions and Tradeoffs</h2>
+	<section class="panel">
+		<h2>Engineering Decisions and Tradeoffs</h2>
 		<ul>
 			<li><strong>Regex-based parsing:</strong> Keeps the implementation transparent and dependency-light, but does not match the coverage of a specialized address parsing library.</li>
 			<li><strong>Server-side parsing:</strong> Centralizes business rules and testability rather than duplicating parsing logic in JavaScript.</li>
@@ -95,8 +87,8 @@
 		</ul>
 	</section>
 
-	<section class="panel shadow-sm rounded p-4 mb-4">
-		<h2 class="h4 mb-3">Interview Discussion Points</h2>
+	<section class="panel">
+		<h2>Interview Discussion Points</h2>
 		<ul>
 			<li>How would you separate deterministic parsing confidence from geocoder match confidence?</li>
 			<li>When would you add caching to address validation, and what would the cache key include?</li>

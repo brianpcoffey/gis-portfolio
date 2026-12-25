@@ -177,6 +177,7 @@ public class ProductionForwardedHeadersTests
     }
 
     [Theory]
+    [InlineData("gis.brianpcoffey.com")]
     [InlineData("brianpcoffey.com")]
     [InlineData("www.brianpcoffey.com")]
     [InlineData("portfolio-uscj.onrender.com")]

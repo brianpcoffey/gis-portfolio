@@ -1,74 +1,45 @@
 /* Colours come from the tokens in base.css; dark mode follows the tokens, and the shared dark-mode rules
    (forms, alerts, buttons, modals) live in components.css. All selectors scoped under .reverse-geocoding-page. */
 
-.reverse-geocoding-page .rg-layout {
-    min-height: calc(100vh - 180px);
-    align-items: stretch;
-}
-
 .reverse-geocoding-page .rg-map-container {
-    height: calc(100vh - 180px);
-    min-height: 400px;
-    border-radius: 0;
+    position: relative;
+    height: clamp(400px, 100svh - 290px, 760px);
+    border-radius: var(--radius);
     overflow: hidden;
     background: var(--surface);
-    border: 1px solid var(--border);
-    box-shadow: 0 4px 12px var(--shadow);
-    position: relative;
+}
+
+.reverse-geocoding-page .rg-result-panel {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    max-height: clamp(400px, 100svh - 290px, 760px);
+    overflow-y: auto;
+    border-radius: var(--radius);
+    background: var(--surface);
 }
 
 @media (max-width: 991.98px) {
     .reverse-geocoding-page .rg-map-container {
-        height: 400px;
-        border-radius: 8px;
-        margin-bottom: 1rem;
+        height: 56svh;
+        margin-bottom: var(--gap);
     }
-}
 
-.reverse-geocoding-page .rg-result-panel {
-    height: calc(100vh - 180px);
-    min-height: 400px;
-    overflow-y: auto;
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-left: none;
-    display: flex;
-    flex-direction: column;
-}
-
-@media (max-width: 991.98px) {
     .reverse-geocoding-page .rg-result-panel {
-        height: auto;
-        border-left: 1px solid var(--border);
-        border-radius: 8px;
+        max-height: none;
     }
-}
-
-/* Panel dividers follow the token (Bootstrap's own border colour is a separate palette) */
-.reverse-geocoding-page .border-bottom {
-    border-bottom-color: var(--border) !important;
-}
-
-/* Section headings (h2) look like the small-caps labels they replaced */
-.reverse-geocoding-page .rg-caps {
-    letter-spacing: 0.05em;
-}
-
-.reverse-geocoding-page .rg-coordinate-display {
-    background: var(--background);
 }
 
 .reverse-geocoding-page .rg-coord-readout {
-    font-family: 'Courier New', Courier, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 0.9rem;
     letter-spacing: 0.02em;
     color: var(--text);
 }
 
 .reverse-geocoding-page .rg-result-card {
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    background: var(--surface-2);
+    border-radius: 18px;
     padding: 1rem;
 }
 
@@ -79,8 +50,6 @@
 }
 
 .reverse-geocoding-page .rg-detail-grid {
-    border: 1px solid var(--border);
-    border-radius: 6px;
     overflow: hidden;
 }
 
@@ -95,22 +64,14 @@
 
 .reverse-geocoding-page .rg-detail-cell {
     flex: 1;
-    padding: 0.4rem 0.6rem;
+    padding: 0.5rem 0;
     display: flex;
     flex-direction: column;
-    border-right: 1px solid var(--border);
-}
-
-.reverse-geocoding-page .rg-detail-cell:last-child {
-    border-right: none;
 }
 
 .reverse-geocoding-page .rg-detail-label {
-    font-size: 0.7rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
+    font-size: 0.82rem;
     color: var(--text-muted);
-    font-weight: 600;
 }
 
 .reverse-geocoding-page .rg-detail-value {
@@ -121,7 +82,7 @@
 }
 
 .reverse-geocoding-page .rg-coords-row {
-    font-family: 'Courier New', Courier, monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 0.8rem;
 }
 
@@ -162,22 +123,21 @@
 .reverse-geocoding-page .rg-lookup-item {
     display: flex;
     flex-direction: column;
-    padding: 0.5rem 0.65rem;
-    border-radius: 6px;
-    border: 1px solid var(--border);
+    padding: 0.6rem 0.9rem;
+    border: 0;
+    border-radius: var(--radius-s);
     cursor: pointer;
-    background: var(--background);
-    transition: background var(--transition), border-color var(--transition);
+    background: var(--surface-2);
+    text-align: left;
+    transition: background-color 0.2s;
 }
 
 .reverse-geocoding-page .rg-lookup-item:hover {
-    background: var(--surface);
-    border-color: var(--accent);
+    background: var(--accent-soft);
 }
 
 .reverse-geocoding-page .rg-lookup-item.active {
-    border-left: 3px solid var(--accent);
-    background: var(--surface);
+    background: var(--accent-soft);
 }
 
 .reverse-geocoding-page .rg-lookup-address {
@@ -192,18 +152,7 @@
 .reverse-geocoding-page .rg-lookup-coords {
     font-size: 0.75rem;
     color: var(--text-muted);
-    font-family: 'Courier New', Courier, monospace;
-}
-
-/* Form inputs: the boundary is --input-border (from components.css); only the fill differs here. */
-.reverse-geocoding-page .form-control {
-    background: var(--background);
-    color: var(--text);
-}
-
-.reverse-geocoding-page .form-control:focus {
-    background: var(--surface);
-    color: var(--text);
+    font-variant-numeric: tabular-nums;
 }
 
 @media (prefers-reduced-motion: reduce) {

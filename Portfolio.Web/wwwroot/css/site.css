@@ -1,301 +1,374 @@
-﻿/* Shared component styles only. Palette variables, base element styles (html/body/a/headings)
-   and .section-title live in base.css, the single source of truth. */
+/* Controls: buttons, fields, sliders, switches, segmented controls, dialogs, notices, and the sign-in card.
+   They restyle Bootstrap's classes, so the pages keep plain Bootstrap markup. The tokens live in base.css. */
 
-/* base.css and utilities.css are linked from _Layout, not @imported here, so asp-append-version
-   can cache-bust them — an @import carries no version hash of its own, so a palette change in
-   base.css never reached a returning visitor. */
+/* ---- Buttons ---- */
 
-/* White label on --accent is 3.25:1 and on --accent-light 2.43:1; both are
-   under AA. The filled tokens carry the label instead, and hover goes
-   *darker* rather than lighter so the contrast improves on interaction. */
-/* Both variants are written on Bootstrap's button variable API so hover,
-   focus-visible, active and disabled resolve to defined colours instead of
-   falling back to transparent. The focus ring itself comes from
-   preferences.css (--focus-ring); --bs-btn-focus-shadow-rgb only feeds
-   Bootstrap's own focus shadow, which that file suppresses. */
+.btn {
+    --bs-btn-padding-x: 1.25rem;
+    --bs-btn-padding-y: 0.5rem;
+    --bs-btn-font-weight: 600;
+    --bs-btn-border-radius: 99px;
+    --bs-btn-border-color: transparent;
+    --bs-btn-hover-border-color: transparent;
+    --bs-btn-active-border-color: transparent;
+    --bs-btn-disabled-border-color: transparent;
+    --bs-btn-disabled-opacity: 0.45;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    transition: scale 0.5s var(--bouncy), background-color 0.2s, color 0.2s;
+}
+
+.btn:active {
+    scale: 0.96;
+}
+
+.btn-sm {
+    --bs-btn-padding-x: 0.95rem;
+    --bs-btn-padding-y: 0.25rem;
+    --bs-btn-font-size: 0.92rem;
+    min-height: 36px;
+}
+
+.btn-lg {
+    --bs-btn-padding-x: 1.6rem;
+    --bs-btn-font-size: 1.05rem;
+    min-height: 50px;
+}
+
+/* White text needs a dark green: see --accent-on-fill in base.css. Hover goes darker, so the contrast only improves. */
 .btn-accent {
     --bs-btn-color: var(--on-dark);
     --bs-btn-bg: var(--accent-on-fill);
-    --bs-btn-border-color: var(--accent-on-fill);
     --bs-btn-hover-color: var(--on-dark);
     --bs-btn-hover-bg: var(--accent-on-fill-h);
-    --bs-btn-hover-border-color: var(--accent-on-fill-h);
     --bs-btn-active-color: var(--on-dark);
     --bs-btn-active-bg: var(--accent-on-fill-h);
-    --bs-btn-active-border-color: var(--accent-on-fill-h);
     --bs-btn-disabled-color: var(--on-dark);
     --bs-btn-disabled-bg: var(--accent-on-fill);
-    --bs-btn-disabled-border-color: var(--accent-on-fill);
-    --bs-btn-focus-shadow-rgb: var(--accent-on-fill-rgb);
-    --bs-btn-focus-box-shadow: none;
-    font-weight: 600;
-    transition: all var(--transition);
-}
-
-.btn-accent:hover,
-.btn-accent:focus {
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(47, 133, 90, 0.35);
 }
 
 .btn-outline-accent {
     --bs-btn-color: var(--accent-text);
-    --bs-btn-bg: transparent;
-    --bs-btn-border-color: var(--accent-text);
+    --bs-btn-bg: var(--accent-soft);
     --bs-btn-hover-color: var(--on-dark);
     --bs-btn-hover-bg: var(--accent-on-fill);
-    --bs-btn-hover-border-color: var(--accent-on-fill);
     --bs-btn-active-color: var(--on-dark);
     --bs-btn-active-bg: var(--accent-on-fill-h);
-    --bs-btn-active-border-color: var(--accent-on-fill-h);
     --bs-btn-disabled-color: var(--accent-text);
+    --bs-btn-disabled-bg: var(--accent-soft);
+}
+
+.btn-outline-secondary {
+    --bs-btn-color: var(--text);
+    --bs-btn-bg: var(--surface-2);
+    --bs-btn-hover-color: var(--on-fill);
+    --bs-btn-hover-bg: var(--fill);
+    --bs-btn-active-color: var(--on-fill);
+    --bs-btn-active-bg: var(--fill);
+    --bs-btn-disabled-color: var(--text);
+    --bs-btn-disabled-bg: var(--surface-2);
+}
+
+.btn-outline-danger {
+    --bs-btn-color: var(--status-danger-ink);
+    --bs-btn-bg: var(--status-danger-soft);
+    --bs-btn-hover-color: var(--on-dark);
+    --bs-btn-hover-bg: var(--status-danger-fill);
+    --bs-btn-active-color: var(--on-dark);
+    --bs-btn-active-bg: var(--status-danger-fill);
+    --bs-btn-disabled-color: var(--status-danger-ink);
+    --bs-btn-disabled-bg: var(--status-danger-soft);
+}
+
+/* A plain pill on the page background: links to other sites. */
+.btn-quiet {
+    --bs-btn-color: var(--text);
+    --bs-btn-bg: var(--surface);
+    --bs-btn-hover-color: var(--on-fill);
+    --bs-btn-hover-bg: var(--fill);
+    --bs-btn-active-color: var(--on-fill);
+    --bs-btn-active-bg: var(--fill);
+}
+
+/* On a tinted panel the button takes the tint's deep color. */
+.btn-tint {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: #1f6f52;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #185a42;
+    --bs-btn-active-color: #ffffff;
+    --bs-btn-active-bg: #185a42;
+}
+
+.btn-link {
+    --bs-btn-color: var(--accent-text);
+    --bs-btn-hover-color: var(--text);
+    --bs-btn-active-color: var(--text);
+    text-decoration: none;
+}
+
+.btn-close {
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border-radius: 50%;
+    background-color: var(--surface-2);
+    background-size: 11px;
+    opacity: 1;
+}
+
+/* Bootstrap inverts the whole button in dark mode, the round background too: only the cross may change. */
+.dark-mode .btn-close:not(.btn-close-white) {
+    filter: none;
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23fff'%3e%3cpath d='M.293.293a1 1 0 0 1 1.414 0L8 6.586 14.293.293a1 1 0 1 1 1.414 1.414L9.414 8l6.293 6.293a1 1 0 0 1-1.414 1.414L8 9.414l-6.293 6.293a1 1 0 0 1-1.414-1.414L6.586 8 .293 1.707a1 1 0 0 1 0-1.414'/%3e%3c/svg%3e");
+}
+
+/* PortfolioUi.busy swaps `disabled` for aria-disabled="true" + .is-busy so a button keeps focus while its
+   request runs; nothing else dims it, so it would look clickable. Same dimming Bootstrap gives :disabled.
+   Specificity is (0,2,0): a page rule for aria-disabled on its own terms (State Explorer's signed-out
+   "+ New", .state-explorer-page .btn[aria-disabled="true"]) is more specific and keeps its own cursor. */
+.btn.is-busy,
+.btn[aria-disabled="true"] {
+    opacity: var(--bs-btn-disabled-opacity, 0.45);
+    cursor: progress;
+}
+
+/* ---- Segmented controls: Bootstrap's button groups and tabs ---- */
+
+.btn-group,
+.nav-tabs {
+    gap: 0;
+    padding: 3px;
+    border: 0;
+    border-radius: 99px;
+    background: var(--surface-2);
+}
+
+.btn-group > .btn,
+.btn-group > .btn-group > .btn {
+    --bs-btn-color: var(--text);
+    --bs-btn-bg: transparent;
+    --bs-btn-hover-color: var(--text);
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-active-color: var(--text);
+    --bs-btn-active-bg: var(--segment);
     --bs-btn-disabled-bg: transparent;
-    --bs-btn-disabled-border-color: var(--accent-text);
-    --bs-btn-focus-shadow-rgb: var(--accent-on-fill-rgb);
-    --bs-btn-focus-box-shadow: none;
+    --bs-btn-disabled-color: var(--text);
+    --segment: #ffffff;
+    min-height: 34px;
+    margin: 0 !important;
+    border-radius: 99px !important;
+}
+
+.dark-mode .btn-group > .btn,
+.dark-mode .nav-tabs {
+    --segment: #4a4f56;
+}
+
+.btn-group > .btn.active,
+.btn-group > .btn-check:checked + .btn,
+.nav-tabs .nav-link.active {
+    background: var(--segment);
+    color: var(--text);
+    font-weight: 700;
+    box-shadow: 0 1px 5px rgba(0, 0, 0, 0.16);
+}
+
+.nav-tabs {
+    --segment: #ffffff;
+    width: fit-content;
+    max-width: 100%;
+}
+
+.nav-tabs .nav-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    margin: 0;
+    padding: 0 1.1rem;
+    border: 0;
+    border-radius: 99px;
+    color: var(--text);
     font-weight: 600;
 }
 
-/* Light mode: ensure outline buttons on hero have visible contrast */
-.hero-section .btn-outline-accent {
-    --bs-btn-color: var(--on-dark);
-    --bs-btn-border-color: var(--on-dark);
-    --bs-btn-hover-color: var(--accent-text);
-    --bs-btn-hover-bg: var(--on-dark);
-    --bs-btn-hover-border-color: var(--on-dark);
-    --bs-btn-active-color: var(--accent-text);
-    --bs-btn-active-bg: var(--on-dark);
-    --bs-btn-active-border-color: var(--on-dark);
-    --bs-btn-disabled-color: var(--on-dark);
-    --bs-btn-disabled-border-color: var(--on-dark);
-}
-
-.theme-toggle-btn {
-    background: transparent;
-    border: none;
-    color: var(--text);
-    padding: 0.5rem 0.75rem;
-    font-size: 1.1rem;
-    cursor: pointer;
-    transition: color var(--transition), transform var(--transition);
-}
-
-.theme-toggle-btn:hover {
-    transform: rotate(15deg);
-}
-
-body.dark-mode .theme-toggle-btn {
-    color: #ffd700;
-}
-
-.profile-avatar {
-    display: flex;
-    align-items: center;
-}
-
-.profile-img {
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    object-fit: cover;
-    border: 2px solid var(--accent);
-    transition: border-color var(--transition), transform var(--transition);
-}
-
-.profile-avatar:hover .profile-img {
-    transform: scale(1.05);
-    border-color: var(--accent-light);
-}
-
-.user-dropdown-toggle {
-    min-height: 44px;
-    min-width: 44px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-}
-
-/* On mobile, prevent dropdown from going off-screen */
-@media (max-width: 991.98px) {
-    .nav-item.dropdown .dropdown-menu {
-        position: static !important;
-        float: none;
-        width: 100%;
-        margin-top: 0.25rem;
-        border: none;
-        box-shadow: none;
-        background-color: var(--surface);
-    }
-
-    .user-dropdown-toggle {
-        justify-content: flex-start;
-        padding: 0.5rem 0.75rem !important;
-    }
-
-    .user-dropdown-toggle .d-none.d-lg-inline {
-        display: inline !important;
+@media (max-width: 420px) {
+    .nav-tabs .nav-link {
+        padding: 0 0.7rem;
+        font-size: 0.92rem;
     }
 }
 
-.btn-google {
-    background-color: #fff;
-    color: #444;
-    border: 1px solid #ddd;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.5rem 1rem;
-    border-radius: 4px;
-    transition: box-shadow var(--transition);
-}
+/* ---- Fields. Their edge is --input-border (>=3:1, 1.4.11); the quiet --border (1.2:1) is for dividers. ---- */
 
-.btn-google:hover {
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
-    color: #333;
-}
-
-.btn-google-logo {
-    width: 20px;
-    height: 20px;
-}
-
-body.dark-mode .btn-google {
-    background-color: #fff;
-    color: #444;
-    border-color: #ddd;
-}
-
-.login-section {
-    min-height: calc(100vh - 64px);
-    background: var(--hero-gradient);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 3rem 1rem;
-    position: relative;
-    overflow: hidden;
-}
-
-/* Subtle grid pattern matching the hero section */
-.login-section::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.05'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
-    pointer-events: none;
-}
-
-.login-card-wrapper {
-    position: relative;
-    z-index: 1;
-    width: 100%;
-    max-width: 420px;
-}
-
-.login-card-inner {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 16px;
-    padding: 2.75rem 2.5rem 2.25rem;
-    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
-    text-align: center;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 0;
-}
-
-.login-brand {
-    width: 56px;
-    height: 56px;
-    border-radius: 50%;
-    background: linear-gradient(135deg, var(--primary) 0%, var(--accent-on-fill) 100%);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 1.5rem;
-    color: #fff;
-    margin-bottom: 1.25rem;
-    box-shadow: 0 4px 12px rgba(56, 161, 105, 0.35);
-}
-
-.login-title {
-    font-size: 1.6rem;
-    font-weight: 700;
-    color: var(--text);
+.form-label {
     margin-bottom: 0.4rem;
+    color: var(--text);
+    font-weight: 500;
 }
 
-.login-subtitle {
-    font-size: 0.95rem;
-    color: var(--text-muted);
-    margin-bottom: 1.75rem;
-    line-height: 1.5;
-}
-
-.login-google-btn {
-    width: 100%;
-    justify-content: center;
-    font-size: 1rem;
-    padding: 0.7rem 1.25rem;
-    border-radius: 8px;
-    transition: box-shadow var(--transition), transform var(--transition);
-    margin-bottom: 1.25rem;
-}
-
-.login-google-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-}
-
-.login-privacy {
-    font-size: 0.78rem;
-    color: var(--text-muted);
-    margin-bottom: 1.5rem;
-    line-height: 1.5;
-}
-
-/* Sits on the card surface, so muted text rather than the white used on the gradient. */
-.login-back-link {
-    font-size: 0.875rem;
-    color: var(--text-muted);
-    transition: color var(--transition);
-}
-
-.login-back-link:hover {
-    color: var(--accent-text);
-}
-
-.modal-content {
+.form-control,
+.form-select {
+    min-height: 44px;
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
     background-color: var(--surface);
     color: var(--text);
-    border-color: var(--border);
+    transition: border-color 0.2s;
+}
+
+.form-control-sm,
+.form-select-sm {
+    min-height: 38px;
+    border-radius: 11px;
+    font-size: 0.95rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: var(--focus-ring);
+    background-color: var(--surface);
+    color: var(--text);
+    box-shadow: none;
+}
+
+.form-control::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+.form-control[readonly] {
+    background-color: var(--surface-2);
+}
+
+.form-control-color {
+    width: 64px;
+    padding: 6px;
+}
+
+.form-text {
+    color: var(--text-muted);
+}
+
+.input-group-text {
+    border: 1px solid var(--input-border);
+    border-radius: 12px;
+    background: transparent;
+    color: var(--text-muted);
+}
+
+/* The browser's own slider, in the accent color: on Apple devices that is the system's. */
+.form-range {
+    -webkit-appearance: auto;
+    appearance: auto;
+    height: 28px;
+    accent-color: var(--accent-on-fill);
+    cursor: pointer;
+}
+
+.form-check-input {
+    border-color: var(--input-border);
+    background-color: var(--surface);
+    cursor: pointer;
+}
+
+.form-check-input:checked {
+    border-color: var(--accent-on-fill);
+    background-color: var(--accent-on-fill);
+}
+
+.form-switch {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    min-height: 32px;
+    padding-left: 0;
+}
+
+.form-switch .form-check-input {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3.3' fill='%23fff'/%3e%3c/svg%3e");
+    flex: none;
+    width: 3rem;
+    height: 1.8rem;
+    margin: 0;
+    border: 0;
+    background-color: var(--input-border);
+    background-image: var(--bs-form-switch-bg);
+    transition: background-position 0.5s var(--snappy), background-color 0.25s;
+}
+
+.form-switch .form-check-input:checked {
+    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3.3' fill='%23fff'/%3e%3c/svg%3e");
+    background-color: var(--accent-on-fill);
+}
+
+/* ---- Dialogs: a card in the middle, a sheet from the bottom on a phone ---- */
+
+.modal-content {
+    border: 0;
+    border-radius: 28px;
+    background-color: var(--surface);
+    color: var(--text);
+    box-shadow: 0 24px 80px rgba(0, 0, 0, 0.3);
+}
+
+.modal-header,
+.modal-footer {
+    padding: 20px 24px;
+    border: 0;
 }
 
 .modal-header {
-    border-bottom-color: var(--border);
+    padding-bottom: 8px;
 }
 
-.modal-footer {
-    border-top-color: var(--border);
+.modal-body {
+    padding: 8px 24px;
 }
 
-.dropdown-menu {
-    background-color: var(--surface);
-    border-color: var(--border);
+.modal-title {
+    margin: 0;
+    font-size: 1.35rem;
 }
 
-.dropdown-item {
-    color: var(--text);
+.modal.fade .modal-dialog {
+    transform: translateY(40px) scale(0.96);
+    transition: transform 0.5s var(--smooth);
 }
 
-.dropdown-item:hover,
-.dropdown-item:focus {
-    background-color: var(--background);
-    color: var(--accent-text);
+.modal.show .modal-dialog {
+    transform: none;
+}
+
+.modal-backdrop {
+    --bs-backdrop-opacity: 0.4;
+}
+
+@media (max-width: 575.98px) {
+    .modal-dialog {
+        display: flex;
+        align-items: flex-end;
+        min-height: 100%;
+        margin: 0;
+    }
+
+    .modal.fade .modal-dialog {
+        transform: translateY(100%);
+    }
+
+    .modal-content {
+        max-height: 92svh;
+        border-radius: 28px 28px 0 0;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .modal-body {
+        overflow-y: auto;
+    }
 }
 
 #viewSavedModal .modal-body {
@@ -314,4 +387,142 @@ body.dark-mode .btn-google {
     overflow-y: auto;
     flex: 1 1 auto;
     min-height: 0; /* Required for flexbox scrolling */
+}
+
+.dropdown-menu {
+    padding: 6px;
+    border: 0;
+    border-radius: 18px;
+    background-color: var(--surface);
+    box-shadow: 0 0 0 0.5px var(--border), 0 12px 40px rgba(0, 0, 0, 0.18);
+}
+
+.dropdown-item {
+    padding: 8px 14px;
+    border-radius: 12px;
+    color: var(--text);
+}
+
+.dropdown-item:hover,
+.dropdown-item:focus {
+    background-color: var(--surface-2);
+    color: var(--text);
+}
+
+/* ---- Notices ---- */
+
+.alert {
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 16px;
+}
+
+.alert-success { background: var(--status-success-soft); color: var(--status-success-ink); }
+.alert-danger { background: var(--status-danger-soft); color: var(--status-danger-ink); }
+.alert-warning { background: var(--status-warning-soft); color: var(--status-warning-ink); }
+.alert-info { background: var(--status-info-soft); color: var(--status-info-ink); }
+
+/* Text on its own tint has less room than text on the page, so in light mode it is a step darker. */
+body {
+    --status-success-ink: #185a42;
+    --status-danger-ink: #a32222;
+    --status-warning-ink: #744309;
+    --status-info-ink: #1f558c;
+}
+
+body.dark-mode {
+    --status-success-ink: var(--status-success-text);
+    --status-danger-ink: #ffa8a8;
+    --status-warning-ink: var(--status-warning-text);
+    --status-info-ink: var(--status-info-text);
+}
+
+/* Toasts: shared slide in / out; showToast in toasts.js adds the classes. */
+.toast {
+    --bs-toast-border-radius: 20px;
+    --bs-toast-padding-x: 1rem;
+    --bs-toast-padding-y: 0.85rem;
+    box-shadow: 0 12px 40px rgba(0, 0, 0, 0.22);
+    font-weight: 500;
+}
+
+.toast .btn-close {
+    background-color: transparent;
+}
+
+.toast:not(.fade) {
+    opacity: 0;
+    transform: translateY(40px) scale(0.94);
+    transition: opacity 0.25s, transform 0.5s var(--bouncy);
+}
+
+.toast.toast-slide-in {
+    opacity: 1;
+    transform: none;
+}
+
+.toast.toast-slide-out {
+    opacity: 0;
+    transform: translateY(24px) scale(0.96);
+}
+
+@media (max-width: 759px) {
+    /* Above the floating tabs. */
+    .toast-container {
+        bottom: 84px !important;
+    }
+}
+
+/* ---- Sign in ---- */
+
+.sign-in {
+    max-width: 420px;
+    margin: 0 auto;
+    padding: 7vh var(--side) 0;
+    text-align: center;
+}
+
+.sign-in h1 {
+    margin: 0;
+    font-size: clamp(2.4rem, 1.7rem + 3vw, 3.4rem);
+    font-weight: 750;
+    letter-spacing: -0.035em;
+}
+
+.sign-in p {
+    margin: 10px 0 0;
+    color: var(--text-muted);
+    font-size: 1.15rem;
+}
+
+.sign-in .btn {
+    width: 100%;
+}
+
+.sign-in form {
+    margin-top: 30px;
+}
+
+.sign-in .fine {
+    margin-top: 22px;
+    font-size: 0.85rem;
+}
+
+.btn-google {
+    --bs-btn-color: #1f1f1f;
+    --bs-btn-bg: #ffffff;
+    --bs-btn-border-color: #747775;
+    --bs-btn-hover-color: #1f1f1f;
+    --bs-btn-hover-bg: #f2f2f2;
+    --bs-btn-hover-border-color: #747775;
+    --bs-btn-active-color: #1f1f1f;
+    --bs-btn-active-bg: #f2f2f2;
+    --bs-btn-active-border-color: #747775;
+    gap: 0.6rem;
+    min-height: 50px;
+}
+
+.btn-google-logo {
+    width: 20px;
+    height: 20px;
 }

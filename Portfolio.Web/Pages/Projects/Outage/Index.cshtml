@@ -2,10 +2,7 @@
 @model Portfolio.Web.Pages.Projects.Outage.IndexModel
 @{
 	Layout = "/Pages/Shared/_Layout.cshtml";
-	ViewData["Title"] = "Outage Manager & Network Trace";
 }
-
-@using Portfolio.Common.Models
 
 @section Styles {
 	<link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
@@ -13,17 +10,12 @@
 }
 
 <div class="spatial-compute-page theme-root">
-	<partial name="_ProjectHero" model='new ProjectHero("Outage Manager & Network Trace", "fa-solid fa-bolt",
-		"Distribution outage management over a two-feeder circuit — click a conductor to fault it, trace who is de-energized, find the devices that isolate it, and let the restoration search pick the tie switch that backfeeds the healthy sections.",
-		new[] { new ProjectHeroBadge("fa-solid fa-diagram-project", "C++ Trace Kernel") },
-		"/Projects/Outage/Details")' />
-
 	<div class="container pb-5">
 		<div id="outageAlert" class="alert alert-danger d-none" role="alert"></div>
 		<div class="row g-4">
 			<div class="col-lg-4">
-				<div class="card spatial-card shadow-sm h-100">
-					<div class="card-header d-flex align-items-center gap-2"><i class="fa-solid fa-sliders text-accent" aria-hidden="true"></i><h2 class="h6 mb-0">Outage Controls</h2></div>
+				<div class="card spatial-card h-100">
+					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Outage Controls</h2></div>
 					<div class="card-body d-flex flex-column gap-3">
 						<div>
 							<label for="outageFeeder" class="form-label small">Feeder filter</label>
@@ -38,16 +30,16 @@
 							<select id="outageFault" class="form-select">
 								<option value="" selected>Select a conductor&hellip;</option>
 							</select>
-							<div class="form-text">The keyboard equivalent of clicking a conductor on the diagram.</div>
+							<div class="form-text">Or click a line in the diagram.</div>
 						</div>
-						<button id="outagePlaceBtn" class="btn btn-accent" disabled><i class="fa-solid fa-bolt me-1" aria-hidden="true"></i>Place Fault</button>
+						<button id="outagePlaceBtn" class="btn btn-accent" disabled>Place Fault</button>
 						<div>
 							<label for="outageRepair" class="form-label small">Assumed repair time (minutes)</label>
 							<input id="outageRepair" class="form-control" type="number" min="0" max="1440" step="15" value="180" />
-							<div class="form-text">Used only for the SAIDI estimate &mdash; it is an assumption, not a measurement.</div>
+							<div class="form-text">An assumption, for the SAIDI estimate only.</div>
 						</div>
-						<button id="outageRestoreBtn" class="btn btn-accent" disabled><i class="fa-solid fa-plug-circle-bolt me-1" aria-hidden="true"></i>Propose Restoration</button>
-						<button id="outageClearBtn" class="btn btn-outline-accent"><i class="fa-solid fa-rotate-left me-1" aria-hidden="true"></i>Clear Fault</button>
+						<button id="outageRestoreBtn" class="btn btn-accent" disabled>Propose Restoration</button>
+						<button id="outageClearBtn" class="btn btn-outline-accent">Clear Fault</button>
 
 						<div>
 							<div class="small text-muted theme-text-muted mb-2">Device legend</div>
@@ -66,8 +58,8 @@
 				</div>
 			</div>
 			<div class="col-lg-8">
-				<div class="card spatial-card shadow-sm h-100">
-					<div class="card-header d-flex align-items-center gap-2"><i class="fa-solid fa-bolt-lightning text-accent" aria-hidden="true"></i><h2 class="h6 mb-0">Single-Line Diagram</h2></div>
+				<div class="card spatial-card h-100">
+					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Single-Line Diagram</h2></div>
 					<div class="card-body">
 						<div class="row g-3 mb-3">
 							<div class="col-md-3"><div class="kpi-card text-center"><div id="outageKpiAffected" class="kpi-value">&ndash;</div><div class="kpi-label">Customers Affected</div></div></div>
@@ -76,15 +68,13 @@
 							<div class="col-md-3"><div class="kpi-card text-center"><div id="outageKpiRestored" class="kpi-value">&ndash;</div><div class="kpi-label">Customers Restored</div></div></div>
 						</div>
 
-						<div class="mb-2 small text-muted theme-text-muted">
-							<i class="fa-solid fa-hand-pointer me-1" aria-hidden="true"></i>Click any conductor to place a fault. De-energized sections turn red, the upstream path to the substation turns blue, isolation devices get an amber halo, and restored sections turn green.
-						</div>
+						<p class="caption"><strong>Network</strong> Click a line to place a fault. Red has no power, blue leads to the substation, amber isolates the fault, green is back on.</p>
 						<div class="spatial-map-panel d-flex align-items-center justify-content-center p-3" style="position: relative;">
 							@* role="group", not "img": role="img" would prune the diagram's children from the
    accessibility tree. The conductor hit lines are now pointer-only (tabindex -1,
    aria-hidden); the keyboard path is the "Fault location" list in the controls. *@
 							<svg id="outageSvg" role="group" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="w-100" style="max-width: 640px; aspect-ratio: 1;" aria-label="Single-line diagram of the Redlands distribution network"></svg>
-							<div id="outageTooltip" class="d-none theme-surface small shadow-sm rounded px-2 py-1" style="position: absolute; pointer-events: none; z-index: 5; max-width: 15rem;"></div>
+							<div id="outageTooltip" class="d-none theme-surface small px-2 py-1" style="position: absolute; pointer-events: none; z-index: 5; max-width: 15rem;"></div>
 						</div>
 					</div>
 				</div>

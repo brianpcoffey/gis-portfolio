@@ -2,10 +2,7 @@
 @model Portfolio.Web.Pages.Projects.Response.IndexModel
 @{
 	Layout = "/Pages/Shared/_Layout.cshtml";
-	ViewData["Title"] = "Emergency Response Coverage Optimizer";
 }
-
-@using Portfolio.Common.Models
 
 @section Styles {
 	<link rel="stylesheet" href="~/css/gis.css" asp-append-version="true" />
@@ -15,17 +12,12 @@
 }
 
 <div class="spatial-compute-page theme-root">
-	<partial name="_ProjectHero" model='new ProjectHero("Emergency Response Coverage Optimizer", "fa-solid fa-truck-medical",
-		"Where do the fire stations go? Drive-time isochrones over the real Redlands street network plus p-median station siting against call-weighted demand, scored on the NFPA 1710 four-minute travel standard.",
-		new[] { new ProjectHeroBadge("fa-solid fa-location-crosshairs", "C++ Facility Location") },
-		"/Projects/Response/Details")' />
-
 	<div class="container pb-5">
 		<div id="responseAlert" class="alert alert-danger d-none" role="alert"></div>
 		<div class="row g-4">
 			<div class="col-lg-4">
-				<div class="card spatial-card shadow-sm h-100">
-					<div class="card-header d-flex align-items-center gap-2"><i class="fa-solid fa-sliders text-accent" aria-hidden="true"></i><h2 class="h6 mb-0">Coverage Controls</h2></div>
+				<div class="card spatial-card h-100">
+					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Coverage Controls</h2></div>
 					<div class="card-body d-flex flex-column gap-3">
 						<div>
 							<label for="responseStations" class="form-label small">
@@ -66,9 +58,9 @@
 							<input class="form-check-input" type="checkbox" id="responseShowIsochrone" checked />
 							<label class="form-check-label small" for="responseShowIsochrone">Paint isochrone bands when a station is clicked</label>
 						</div>
-						<button id="responseOptimizeBtn" class="btn btn-accent"><i class="fa-solid fa-play me-1" aria-hidden="true"></i>Optimize Stations</button>
-						<button id="responseIsochroneBtn" class="btn btn-outline-accent"><i class="fa-solid fa-clock me-1" aria-hidden="true"></i>Show Isochrone</button>
-						<button id="responseResetBtn" class="btn btn-outline-accent"><i class="fa-solid fa-arrows-rotate me-1" aria-hidden="true"></i>Reset to Existing</button>
+						<button id="responseOptimizeBtn" class="btn btn-accent">Optimize Stations</button>
+						<button id="responseIsochroneBtn" class="btn btn-outline-accent">Show Isochrone</button>
+						<button id="responseResetBtn" class="btn btn-outline-accent">Reset to Existing</button>
 						<div>
 							<div id="responseStationHeading" class="small text-muted theme-text-muted mb-2">Chosen stations</div>
 							<div id="responseStationList" class="result-list" role="region" aria-labelledby="responseStationHeading"></div>
@@ -78,8 +70,8 @@
 				</div>
 			</div>
 			<div class="col-lg-8">
-				<div class="card spatial-card shadow-sm h-100">
-					<div class="card-header d-flex align-items-center gap-2"><i class="fa-solid fa-shield-halved text-accent" aria-hidden="true"></i><h2 class="h6 mb-0">Coverage Performance</h2></div>
+				<div class="card spatial-card h-100">
+					<div class="card-header d-flex align-items-center gap-2"><h2 class="h6 mb-0">Coverage Performance</h2></div>
 					<div class="card-body">
 						<div class="row g-3 mb-3">
 							<div class="col-md-3"><div class="kpi-card text-center"><div id="responseKpiP90" class="kpi-value">&ndash;</div><div class="kpi-label">p90 Response</div></div></div>
@@ -90,14 +82,10 @@
 
 						<div id="responseComparison" class="alert alert-secondary py-2 px-3 small mb-3 d-none"></div>
 
-						<div class="mb-2 small text-muted theme-text-muted">
-							<i class="fa-solid fa-location-dot me-1" aria-hidden="true"></i>Demand and districting &mdash; circle size is call volume, colour is response time. Click any station marker, or press a station in the list, to paint its drive-time bands. The map pans with the arrow keys and zooms with + and &minus;.
-						</div>
+						<p class="caption"><strong>Coverage</strong> Size is call volume, color is response time. Click a station to paint its drive-time bands. Arrow keys pan, + and &minus; zoom.</p>
 						<div id="responseMap" class="spatial-map-panel mb-4" style="min-height: 460px;" role="application" aria-label="Redlands response coverage map"></div>
 
-						<div class="mb-2 small text-muted theme-text-muted">
-							<i class="fa-solid fa-chart-column me-1" aria-hidden="true"></i>Response-time distribution &mdash; call volume per one-minute bin. The outline is today's stations, the bars are the optimized siting.
-						</div>
+						<p class="caption"><strong>Response Times</strong> Calls per minute of response time. The outline is today, the bars are the optimized sites.</p>
 						<div class="spatial-map-panel d-flex align-items-center justify-content-center p-3">
 							<svg id="responseHistogramSvg" role="img" viewBox="0 0 100 62" preserveAspectRatio="xMidYMid meet" class="w-100" style="max-width: 640px;" aria-label="Response-time histogram"></svg>
 						</div>

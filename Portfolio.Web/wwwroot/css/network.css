@@ -1,97 +1,63 @@
-/* --nav-h is the measured navbar height (navigation.js); 75px is the live height until it is set. */
-.network-page {
-    display: flex;
-    flex-direction: column;
-    height: calc(100vh - var(--nav-h, 75px));
-    height: calc(100dvh - var(--nav-h, 75px));
-    overflow: hidden;
-    background: var(--background);
-    color: var(--text);
-}
-
-.network-hero {
-    background: linear-gradient(135deg, rgba(26, 54, 93, 0.10), rgba(var(--accent-rgb), 0.12));
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-}
+/* The route planner: the controls on a card, the map beside it. On a wide screen the map stays while the card scrolls. */
 
 .network-shell {
-    display: flex;
-    flex: 1;
-    overflow: hidden;
+    display: grid;
+    gap: var(--gap);
+    max-width: calc(1360px + 2 * var(--side));
+    margin: 0 auto;
+    padding: 0 var(--side);
 }
 
 .network-panel {
-    width: 320px;
-    min-width: 280px;
-    max-width: 340px;
     display: flex;
     flex-direction: column;
+    border-radius: var(--radius);
     background: var(--surface);
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-    flex-shrink: 0;
 }
 
 .panel-section {
-    padding: 0.75rem 1rem 0.5rem;
-    border-bottom: 1px solid var(--border);
+    padding: 18px 22px;
 }
 
-.panel-section-header {
-    display: flex;
-    align-items: center;
-    margin-bottom: 0.5rem;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    color: var(--text-muted);
+.panel-section + .panel-section {
+    border-top: 1px solid var(--border);
 }
 
-/* Panel titles are h2.h6 (A13); keep the small uppercase look of the old spans. */
-.panel-section-header h2 {
-    margin: 0;
-    font-size: 0.875em;
-    color: inherit;
-}
-
-.panel-body {
-    padding: 0;
+.panel-section h2 {
+    margin: 0 0 10px;
+    font-size: 1.05rem;
 }
 
 .hint-text {
-    font-size: 0.75rem;
+    margin: 8px 0 0;
     color: var(--text-muted);
-    margin-bottom: 0;
+    font-size: 0.88rem;
 }
 
 .panel-footer {
-    margin-top: auto;
-    padding: 0.75rem 1rem;
-    border-top: 1px solid var(--border);
     display: flex;
     align-items: center;
-    font-size: 0.8rem;
-    flex-shrink: 0;
+    min-height: 60px;
+    padding: 12px 22px;
+    border-top: 1px solid var(--border);
 }
 
 .network-max-cost {
     max-width: 90px;
 }
 
-/* T5: success text on its tint (was #198754, 3.89:1 light / 2.38:1 dark). Light mode uses the darker
-   --accent-on-fill-h (6.7:1 on the tint; --status-success-text was 4.46:1 at 13px/500); dark mode keeps
-   --status-success-text (5.6:1). */
+/* T5: success text on its tint. Light mode uses the darker --accent-on-fill-h; dark mode keeps
+   --status-success-text. */
 .destination-chip {
     display: inline-flex;
     align-items: center;
-    background: var(--status-success-soft);
+    min-height: 36px;
+    padding: 0 0.95rem;
+    border-radius: 99px;
+    background: var(--accent-soft);
     color: var(--accent-on-fill-h);
-    border: 1px solid color-mix(in srgb, var(--status-success-text) 40%, transparent);
-    border-radius: 999px;
-    padding: 0.25rem 0.75rem;
-    font-size: 0.8rem;
-    font-weight: 500;
+    font-size: 0.95rem;
+    font-weight: 600;
 }
 
 body.dark-mode .destination-chip {
@@ -101,49 +67,24 @@ body.dark-mode .destination-chip {
 .kpi-grid {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.5rem;
-}
-
-.kpi-tile {
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-radius: 0.5rem;
-    padding: 0.5rem 0.6rem;
-    text-align: center;
-}
-
-/* T6: --accent as text was 3.10:1; --accent-text is the AA-safe member of the ramp. */
-.kpi-val {
-    font-size: 1.2rem;
-    font-weight: 700;
-    color: var(--accent-text);
-    line-height: 1.2;
-}
-
-.kpi-label {
-    font-size: 0.7rem;
-    color: var(--text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    margin-top: 0.1rem;
+    gap: 10px;
 }
 
 /* The scroller is a focusable labelled region so keyboard users can scroll it (A16). */
 .route-steps-region {
-    max-height: 220px;
+    max-height: 260px;
     overflow-y: auto;
 }
 
 .route-steps-list {
-    padding-left: 1.25rem;
+    padding-left: 1.6rem;
     margin-bottom: 0;
 }
 
 .route-steps-list li {
-    font-size: 0.78rem;
-    color: var(--text);
-    padding: 0.2rem 0;
+    padding: 0.45rem 0;
     border-bottom: 1px solid var(--border);
+    font-size: 0.92rem;
 }
 
 .route-steps-list li:last-child {
@@ -151,31 +92,54 @@ body.dark-mode .destination-chip {
 }
 
 .network-map-container {
-    flex: 1;
     position: relative;
+    isolation: isolate;
+    height: 60svh;
+    border-radius: var(--radius);
     overflow: hidden;
+    background: var(--surface);
 }
 
 .network-map {
     width: 100%;
     height: 100%;
-    z-index: 1;
+}
+
+@media (min-width: 860px) {
+    .network-shell {
+        grid-template-columns: 340px minmax(0, 1fr);
+        align-items: start;
+    }
+
+    .network-map-container {
+        position: sticky;
+        top: calc(var(--bar) + 4px);
+        height: calc(100svh - var(--bar) - 28px);
+        min-height: 480px;
+    }
+}
+
+@media (max-width: 859px) {
+    .network-map-container {
+        order: -1;
+    }
 }
 
 .map-click-hint {
     position: absolute;
-    top: 0.75rem;
+    top: 14px;
     left: 50%;
     transform: translateX(-50%);
     z-index: 500;
-    background: rgba(0, 0, 0, 0.65);
+    padding: 8px 18px;
+    border-radius: 99px;
+    background: rgba(20, 23, 26, 0.82);
     color: var(--on-dark);
-    font-size: 0.78rem;
-    padding: 0.3rem 0.8rem;
-    border-radius: 999px;
+    font-size: 0.92rem;
+    font-weight: 600;
+    white-space: nowrap;
     pointer-events: none;
     transition: opacity 0.3s;
-    white-space: nowrap;
 }
 
 .map-click-hint.d-none {
@@ -192,39 +156,13 @@ body.dark-mode .destination-chip {
     filter: drop-shadow(0 0 4px color-mix(in srgb, var(--chart-1) 55%, transparent));
 }
 
-@media (max-width: 768px) {
-    .network-page {
-        height: auto;
-        overflow: visible;
-    }
-
-    .network-shell {
-        flex-direction: column;
-        overflow: visible;
-    }
-
-    .network-panel {
-        width: 100%;
-        max-width: 100%;
-        border-right: none;
-        border-bottom: 1px solid var(--border);
-        overflow-y: visible;
-        max-height: none;
-    }
-
-    .network-map-container {
-        height: 55vh;
-        flex: none;
-    }
-}
-
 /* Search-space legend swatches (explored-node overlay); same tokens as the map dots in app.js */
 .explored-swatch {
     display: inline-block;
     width: 10px;
     height: 10px;
     border-radius: 50%;
-    margin-left: 4px;
+    margin-left: 6px;
     vertical-align: middle;
     opacity: 0.7;
 }

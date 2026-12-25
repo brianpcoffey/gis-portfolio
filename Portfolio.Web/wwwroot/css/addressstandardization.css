@@ -1,18 +1,4 @@
-/* Colours come from the tokens in base.css; dark mode follows the tokens, and the shared dark-mode rules
-   live in components.css. The hero badge below is the one rule that is not scoped, because the badge sits
-   in .project-hero, outside .address-standardization-page. */
-
-.as-badge-nlp {
-    background-color: var(--primary-light);
-    color: var(--on-dark);
-    border-radius: 20px;
-    padding: 0.4em 0.9em;
-    font-weight: 600;
-}
-
-body.dark-mode .as-badge-nlp {
-    border: 1px solid var(--on-dark-muted);
-}
+/* Colours come from the tokens in base.css; dark mode follows the tokens. */
 
 .address-standardization-page .as-input-zone {
     max-width: 780px;
@@ -21,22 +7,9 @@ body.dark-mode .as-badge-nlp {
 }
 
 .address-standardization-page .as-textarea {
-    font-family: 'Courier New', Courier, monospace;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 0.95rem;
     resize: vertical;
-    background: var(--background);
-    color: var(--text);
-    border-color: var(--input-border);
-    transition: border-color var(--transition);
-}
-
-.address-standardization-page .as-textarea:focus {
-    background: var(--surface);
-    color: var(--text);
-}
-
-.address-standardization-page .as-caps {
-    letter-spacing: 0.05em;
 }
 
 .address-standardization-page .as-analyzing-indicator {
@@ -59,59 +32,43 @@ body.dark-mode .as-badge-nlp {
 }
 
 .address-standardization-page .as-example-list {
-    border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 18px;
+    background: var(--surface-2);
     overflow: hidden;
 }
 
 .address-standardization-page .as-example-item {
-    background: var(--background);
+    border: 0;
+    background: transparent;
     color: var(--text);
-    border-color: var(--border);
-    transition: background var(--transition), color var(--transition), border-color var(--transition);
     text-align: left;
 }
 
 .address-standardization-page .as-example-item:hover,
 .address-standardization-page .as-example-item:focus {
-    background: var(--surface);
-    border-left: 3px solid var(--accent);
+    background: var(--accent-soft);
     color: var(--text);
 }
 
 .address-standardization-page .as-example-address {
-    font-family: 'Courier New', Courier, monospace;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 0.85rem;
     font-weight: 600;
 }
 
 .address-standardization-page .as-mailing-label-card {
-    background: var(--background);
-    border: 1px solid var(--border);
-    border-left: 4px solid var(--accent);
-    border-radius: 6px;
-    padding: 0.75rem 1rem;
+    background: var(--surface-2);
+    border-radius: 18px;
+    padding: 0.9rem 1.1rem;
 }
 
 .address-standardization-page .as-mailing-label-text {
-    font-family: 'Courier New', Courier, monospace;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
     font-size: 1rem;
     font-weight: 600;
     color: var(--text);
     line-height: 1.5;
     word-break: break-word;
-}
-
-.address-standardization-page .as-copy-btn {
-    color: var(--text-muted);
-    border-color: var(--input-border);
-    background: transparent;
-    transition: color var(--transition), border-color var(--transition);
-}
-
-.address-standardization-page .as-copy-btn:hover {
-    color: var(--accent-text);
-    border-color: var(--accent-text);
 }
 
 .address-standardization-page .as-component-table {
@@ -140,10 +97,6 @@ body.dark-mode .as-badge-nlp {
 
 .address-standardization-page .as-component-table tbody td:first-child {
     color: var(--text-muted);
-    font-size: 0.8rem;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    font-weight: 600;
     width: 40%;
 }
 
@@ -162,8 +115,7 @@ body.dark-mode .as-badge-nlp {
 
 /* Tier badge card: status tokens; text is contrast-safe in both themes. */
 .address-standardization-page .as-tier-badge-card {
-    border: 2px solid transparent;
-    transition: background var(--transition), border-color var(--transition);
+    border-radius: 18px;
 }
 
 /* High: --status-success-text on its tint is 4.46:1 in light mode (under 4.5), so light mode uses the
@@ -171,7 +123,6 @@ body.dark-mode .as-badge-nlp {
    (5.62:1). Same fix as the Network .destination-chip. */
 .address-standardization-page .as-tier-badge-card.tier-high {
     background: var(--status-success-soft);
-    border-color: rgba(var(--status-success-rgb), 0.4);
     color: var(--accent-on-fill-h);
 }
 
@@ -181,20 +132,17 @@ body.dark-mode .address-standardization-page .as-tier-badge-card.tier-high {
 
 .address-standardization-page .as-tier-badge-card.tier-medium {
     background: var(--status-warning-soft);
-    border-color: rgba(var(--status-warning-rgb), 0.4);
     color: var(--status-warning-text);
 }
 
 /* Low is the caution orange, distinct from Medium's amber (same colours as before the token move) */
 .address-standardization-page .as-tier-badge-card.tier-low {
     background: var(--status-caution-soft);
-    border-color: var(--status-caution-border);
     color: var(--status-caution-text);
 }
 
 .address-standardization-page .as-tier-badge-card.tier-unresolved {
     background: var(--status-danger-soft);
-    border-color: rgba(var(--status-danger-rgb), 0.4);
     color: var(--status-danger-text);
 }
 
@@ -227,21 +175,6 @@ body.dark-mode .address-standardization-page .as-tier-badge-card.tier-high {
 
 .address-standardization-page .as-sparkline-tooltip.visible {
     opacity: 1;
-}
-
-/* Contrast-safe accent text (FE-A09 T6). */
-.address-standardization-page .text-accent {
-    color: var(--accent-text) !important;
-}
-
-/* Dark mode: only what the shared tokens do not already cover. */
-body.dark-mode .address-standardization-page .as-textarea::placeholder {
-    color: var(--text-muted);
-    opacity: 1;
-}
-
-body.dark-mode .address-standardization-page .as-example-item:hover {
-    background: var(--surface);
 }
 
 @media (prefers-reduced-motion: reduce) {
