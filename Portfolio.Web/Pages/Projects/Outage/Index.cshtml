@@ -74,8 +74,8 @@
 						<p class="caption"><strong>Network</strong> Click a line to place a fault. Red has no power, blue leads to the substation, amber isolates the fault, green is back on.</p>
 						<div class="spatial-map-panel d-flex align-items-center justify-content-center p-3" style="position: relative;">
 							@* role="group", not "img": role="img" would prune the diagram's children from the
-   accessibility tree. The conductor hit lines are now pointer-only (tabindex -1,
-   aria-hidden); the keyboard path is the "Fault location" list in the controls. *@
+   accessibility tree. A click on the diagram is for pointers only;
+   the keyboard path is the "Fault location" list in the controls. *@
 							<svg id="outageSvg" role="group" viewBox="0 0 100 100" preserveAspectRatio="xMidYMid meet" class="w-100" style="max-width: 640px; aspect-ratio: 1;" aria-label="Single-line diagram of the Redlands distribution network"></svg>
 							<div id="outageTooltip" class="d-none theme-surface small px-2 py-1" style="position: absolute; pointer-events: none; z-index: 5; max-width: 15rem;"></div>
 						</div>

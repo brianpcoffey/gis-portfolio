@@ -1,5 +1,5 @@
 // Plant Operations Dashboard - Dashboard JS
-// Handles dashboard stats, D3 charts, and ArcGIS map
+// Handles dashboard stats, graphs, and the ArcGIS map
 
 
 
@@ -32,6 +32,62 @@ window.plantOpsOk = plantOpsOk;
 window.plantOpsFailure = plantOpsFailure;
 window.plantOpsAlert = plantOpsAlert;
 
+// plantOpsSave: sends a dialog's form. payload(fields) makes the body, saved is the toast, reload() runs after it.
+// One save in flight at a time: a double click or a double Enter would otherwise send it twice, and receive the same
+// stock twice or issue one order number to two orders (FiberOrderService.NextOrderNumberAsync).
+function plantOpsSave(form, modal, { url, method, payload, saved, failed, reload }) {
+    let saving = false;
+    form.addEventListener('submit', e => {
+        e.preventDefault();
+        if (saving) return;
+        saving = true;
+        // aria-disabled rather than disabled keeps focus on the button; busy() also swallows the click that
+        // Enter in a field fires at the form's default button.
+        const done = PortfolioUi.busy({ buttons: [form.querySelector('button[type="submit"]')] });
+        window.apiFetch(url, {
+            method,
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload(Object.fromEntries(new FormData(form).entries())))
+        })
+            .then(plantOpsJson)
+            .then(() => {
+                // The modal is closing and its form is thrown away, so the button stays busy: no second save.
+                modal.hide();
+                showToast(saved, 'success');
+                reload();
+                loadDashboardStats();
+            })
+            .catch(err => {
+                saving = false;
+                done();
+                showToast(plantOpsFailure(failed, err), 'danger');
+            });
+    });
+}
+// plantOpsOptions: a status list; a status that is not in it stays in the form instead of turning into the first one.
+function plantOpsOptions(list, current) {
+    const all = current && !list.includes(current) ? [current, ...list] : list;
+    return all.map(s => `<option value="${PortfolioDom.escapeHtml(s)}"${current === s ? ' selected' : ''}>${PortfolioDom.escapeHtml(s)}</option>`).join('');
+}
+// plantOpsDay: a DataTables renderer for days. They are stored as midnight UTC, so the local day would be the one before
+// in America; the first ten characters are the day itself. Sorted by the stored value, not by the text.
+function plantOpsDay(value, type) {
+    if (!value) return '';
+    if (type === 'sort' || type === 'type') return value;
+    const [year, month, day] = value.slice(0, 10).split('-').map(Number);
+    return new Date(year, month - 1, day).toLocaleDateString();
+}
+
+// Each label in a dialog names the field after it.
+document.addEventListener('show.bs.modal', e => {
+    e.target.querySelectorAll('label.form-label:not([for])').forEach((label, i) => {
+        const field = label.nextElementSibling;
+        if (!field) return;
+        field.id = field.id || `${e.target.id}Field${i}`;
+        label.htmlFor = field.id;
+    });
+});
+
 // Focus after a modal closes. Every modal here is built fresh in #plantOpsModals, and a save re-renders
 // the table that held its opener, so Bootstrap's own restore (data-api triggers only) finds nothing and
 // focus is left on the hidden modal. Remember the opener on show; after hide, focus it if it is still in
@@ -59,6 +115,7 @@ if (typeof loadPlantOpsMap !== 'function') {
     let plantOpsMapView = null;
     let plantOpsMapInstance = null;
     let plantOpsGraphicsLayer = null;
+    let plantOpsLinesLayer = null; // under the pins
 
     // Resolves true once the map is ready, false when the ArcGIS API is not available. The SDK script is
     // loaded from the page markup (deferred, SRI-pinned): after a network failure or an SRI block `$arcgis` is
@@ -86,7 +143,8 @@ if (typeof loadPlantOpsMap !== 'function') {
         const initialBasemap = basemapSelect ? basemapSelect.value : 'dark-gray-vector';
         plantOpsMapInstance = new Map({ basemap: initialBasemap });
         plantOpsGraphicsLayer = new GraphicsLayer();
-        plantOpsMapInstance.add(plantOpsGraphicsLayer);
+        plantOpsLinesLayer = new GraphicsLayer();
+        plantOpsMapInstance.addMany([plantOpsLinesLayer, plantOpsGraphicsLayer]);
 
         plantOpsMapView = new MapView({
             container: 'plantOpsMap',
@@ -120,41 +178,76 @@ if (typeof loadPlantOpsMap !== 'function') {
     }
 
     async function plotPlantOpsShipments(shipments) {
-        const [Graphic, Point, PopupTemplate] = await window.$arcgis.import([
+        const [Graphic, Point, Polyline, PopupTemplate] = await window.$arcgis.import([
             '@arcgis/core/Graphic.js',
             '@arcgis/core/geometry/Point.js',
+            '@arcgis/core/geometry/Polyline.js',
             '@arcgis/core/PopupTemplate.js'
         ]);
+        const el = PortfolioDom.el;
+        plantOpsMapView.closePopup?.();
         plantOpsGraphicsLayer.removeAll();
+        plantOpsLinesLayer.removeAll();
         shipments.forEach(s => {
             const lon = Number(s.destinationLng);
             const lat = Number(s.destinationLat);
             if (isNaN(lat) || isNaN(lon) || (lat === 0 && lon === 0)) return;
 
             // Status tokens (resolved for the current theme): in transit / delivered / other.
-            const color = s.status?.toLowerCase().includes('in transit')
+            const color = /in ?transit/i.test(s.status)
                 ? PortfolioCharts.status('success')
                 : s.status?.toLowerCase().includes('deliv')
                     ? PortfolioCharts.status('info')
                     : PortfolioCharts.status('warning');
+
+            const from = [Number(s.originLng), Number(s.originLat)];
+            if (isFinite(from[0]) && isFinite(from[1]) && (from[0] || from[1])) {
+                plantOpsLinesLayer.add(new Graphic({
+                    geometry: new Polyline({ paths: [plantOpsArc(from, [lon, lat])] }),
+                    symbol: { type: 'simple-line', color: `${color}aa`, width: 2, cap: 'round', join: 'round' }
+                }));
+            }
 
             plantOpsGraphicsLayer.add(new Graphic({
                 geometry: new Point({ longitude: lon, latitude: lat }),
                 symbol: PortfolioPins.picture(color, 'box'),
                 attributes: s,
                 popupTemplate: new PopupTemplate({
-                    title: `${PortfolioDom.escapeHtml(s.trackingNumber)} — ${PortfolioDom.escapeHtml(s.carrierName)}`,
-                    content: `Status: ${PortfolioDom.escapeHtml(s.status)}<br/>Dest: ${PortfolioDom.escapeHtml(s.destinationCity)}, ${PortfolioDom.escapeHtml(s.destinationState)}`
+                    title: PortfolioDom.escapeHtml(`${s.destinationCity}, ${s.destinationState}`),
+                    content: () => el('div', { class: 'map-card' },
+                        el('p', { class: 'map-card__lead' }, s.status),
+                        el('p', { class: 'map-card__foot' }, `${s.carrierName} · ${s.trackingNumber}`))
                 })
             }));
         });
-        const points = plantOpsGraphicsLayer.graphics.toArray();
-        if (points.length) {
-            plantOpsMapView.goTo(points, { padding: 50 });
+        // All pins and lines, with room around them.
+        const shown = [...plantOpsGraphicsLayer.graphics.toArray().map(g => [[g.geometry.longitude, g.geometry.latitude]]),
+            ...plantOpsLinesLayer.graphics.toArray().map(g => g.geometry.paths[0])];
+        if (shown.length) {
+            plantOpsMapView.goTo(new Polyline({ paths: shown }).extent.expand(1.35), { animate: document.documentElement.dataset.motion !== 'reduce' }).catch(() => { });
         } else {
             showToast('No shipments with coordinates found.', 'warning');
         }
     }
+
+    // From the plant to the customer in a light bow, as on a flight map.
+    function plantOpsArc(from, to) {
+        const bend = Math.hypot(to[0] - from[0], to[1] - from[1]) * 0.16, path = [];
+        for (let i = 0; i <= 32; i++) {
+            const t = i / 32;
+            path.push([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t + Math.sin(t * Math.PI) * bend]);
+        }
+        return path;
+    }
+
+    // After a shipment was added, changed or deleted.
+    window.reloadPlantOpsMap = function () {
+        if (!plantOpsMapView?.ready) return;
+        window.apiFetch(window.PortfolioApi.routes.fiber.shipments)
+            .then(plantOpsJson)
+            .then(plotPlantOpsShipments)
+            .catch(err => console.error(err));
+    };
 
     window.loadPlantOpsMap = function () {
         initPlantOpsMap()
@@ -252,7 +345,7 @@ function renderDashboardCharts(data) {
     renderPlantOpsChart('plantOpsRevenueChart', 'No revenue data.', (data.revenueByMonth || []).map(d => [d.month, d.revenue]),
         v => PortfolioFormat.money(v, { compact: v >= 1000 }), v => (v >= 1000 ? `$${PortfolioFormat.number(v / 1000)}K` : `$${v}`));
     renderPlantOpsChart('plantOpsOrdersChart', 'No order status data.',
-        (data.ordersByStatus || []).map(d => [d.status === 'InProduction' ? 'In work' : d.status, d.count]), whole, whole);
+        (data.ordersByStatus || []).map(d => [/^in ?production$/i.test(d.status) ? 'In work' : d.status, d.count]), whole, whole);
     renderPlantOpsChart('plantOpsInventoryChart', 'No inventory data.',
         (data.inventoryByCategory || []).map(d => [d.category, d.count]), whole, whole);
 }

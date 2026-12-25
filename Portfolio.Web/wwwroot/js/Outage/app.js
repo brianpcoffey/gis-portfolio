@@ -61,7 +61,7 @@
     var pending = false;
 
     restoreBtn.addEventListener("click", proposeRestoration);
-    clearBtn.addEventListener("click", clearFault);
+    clearBtn.addEventListener("click", function () { clearFault(); ui.announce("Fault cleared."); });
     placeBtn.addEventListener("click", function () {
         var id = parseInt(faultSelect.value, 10);
         if (!isNaN(id)) { placeFault(id); }
@@ -73,7 +73,20 @@
         populateFaultOptions();
         draw();
     });
-    svg.addEventListener("mouseleave", hideTooltip);
+    // The lines are thin, so a pointer means the nearest one in reach. It is the pointer path only (FE-A06): the keyboard /
+    // assistive-tech path is the Fault location list.
+    svg.addEventListener("pointermove", function (evt) {
+        var element = evt.pointerType === "touch" ? null : nearest(evt, 9);
+        svg.style.cursor = element ? "pointer" : "";
+        if (element) { showTooltip(evt, element); } else { hideTooltip(); }
+    });
+    svg.addEventListener("pointerleave", hideTooltip);
+    var byTouch = false; // the last press: a fingertip reaches farther (not every browser tells it with the click)
+    svg.addEventListener("pointerdown", function (evt) { byTouch = evt.pointerType === "touch"; });
+    svg.addEventListener("click", function (evt) {
+        var element = nearest(evt, byTouch ? 22 : 9);
+        if (element) { placeFault(element.id); }
+    });
 
     buildLegend();
     loadNetwork();
@@ -212,8 +225,9 @@
         if (!restoration || restoration.plan.length === 0) {
             planList.replaceChildren(el("li", {
                 class: "geo-cell-item",
-                text: trace ? "Run the restoration search to build a switching plan."
-                            : "Click a conductor on the diagram, or choose a fault location, to place a fault."
+                text: restoration ? "No open tie switch can bring anyone back before the repair."
+                    : trace ? "Run the restoration search to build a switching plan."
+                        : "Click a conductor on the diagram, or choose a fault location, to place a fault."
             }));
             return;
         }
@@ -224,7 +238,7 @@
                 el("div", { class: "d-flex align-items-center justify-content-between" },
                     el("strong", { text: step.label }),
                     el("span", { class: "badge " + (closing ? "text-bg-success" : "text-bg-warning"), text: step.action })),
-                el("div", { class: "geo-cell-meta", text: "element #" + step.elementId }));
+                el("div", { class: "geo-cell-meta", text: elementsById[step.elementId] ? DEVICE_NAMES[elementsById[step.elementId].deviceType] : "" }));
         });
         planList.replaceChildren.apply(planList, items);
     }
@@ -318,6 +332,26 @@
         return projection.offsetY + projection.ySpanScaled - (latitude - projection.minLat) * projection.scale;
     }
 
+    // The element nearest to the pointer, at most `reach` pixels away. A device wins over the line it sits on.
+    function nearest(evt, reach) {
+        var matrix = svg.getScreenCTM();
+        if (!network || !projection || !matrix) { return null; }
+        var at = new DOMPoint(evt.clientX, evt.clientY).matrixTransform(matrix.inverse()), best = null, least = reach / matrix.a;
+        network.elements.forEach(function (e) {
+            if (isDimmed(e)) { return; }
+            var x = projectX(e.fromLongitude), y = projectY(e.fromLatitude), dx = projectX(e.toLongitude) - x, dy = projectY(e.toLatitude) - y;
+            var along = dx || dy ? Math.max(0, Math.min(1, ((at.x - x) * dx + (at.y - y) * dy) / (dx * dx + dy * dy))) : 0;
+            var away = Math.hypot(at.x - x - along * dx, at.y - y - along * dy) - (e.deviceType === DEVICE.CONDUCTOR ? 0 : 0.4);
+            if (away < least) { least = away; best = e; }
+        });
+        return best;
+    }
+
+    function isDimmed(element) {
+        var feeder = feederSelect.value;
+        return feeder !== "" && element.feederName !== feeder && element.feederName !== "Tie";
+    }
+
     function draw() {
         charts.svg.clear(svg);
         hideTooltip();
@@ -327,7 +361,6 @@
         var upstream = toSet(trace ? trace.upstreamElementIds : []);
         var isolation = toSet(trace ? trace.isolationDeviceIds : []);
         var energized = toSet(restoration ? restoration.energizedElementIds : []);
-        var feeder = feederSelect.value;
 
         // Conductors first, then devices on top so the glyphs stay readable.
         var ordered = network.elements.slice().sort(function (a, b) {
@@ -335,9 +368,7 @@
         });
 
         ordered.forEach(function (element) {
-            var dimmed = feeder !== "" && element.feederName !== feeder && element.feederName !== "Tie";
-            var style = styleFor(element, downstream, upstream, isolation, energized);
-            drawElement(element, style, dimmed);
+            drawElement(element, styleFor(element, downstream, upstream, isolation, energized), isDimmed(element));
         });
 
         drawSubstation();
@@ -398,25 +429,6 @@
         if (element.deviceType !== DEVICE.CONDUCTOR) {
             drawGlyph(element, (x1 + x2) / 2, (y1 + y2) / 2, style, opacity);
         }
-
-        // A wide transparent overlay gives the thin conductors a usable pointer hit area.
-        // It is the pointer path only (FE-A06): the keyboard / assistive-tech path is the
-        // Fault location list, so these ~260 lines are out of the tab order and hidden from
-        // the accessibility tree rather than being 260 undersized controls.
-        var hit = svgEl("line", {
-            x1: x1.toFixed(2), y1: y1.toFixed(2), x2: x2.toFixed(2), y2: y2.toFixed(2),
-            stroke: "transparent",
-            "stroke-width": "1.8",
-            "stroke-linecap": "round"
-        });
-        hit.style.cursor = dimmed ? "default" : "pointer";
-        hit.addEventListener("mousemove", function (evt) { showTooltip(evt, element); });
-        if (!dimmed) {
-            hit.setAttribute("tabindex", "-1");
-            hit.setAttribute("aria-hidden", "true");
-            hit.addEventListener("click", function () { placeFault(element.id); });
-        }
-        svg.appendChild(hit);
     }
 
     function drawGlyph(element, cx, cy, style, opacity) {
@@ -493,9 +505,11 @@
             element.customerCount + " customer" + (element.customerCount === 1 ? "" : "s") +
                 " · " + element.feederName);
 
-        tooltip.style.left = (evt.clientX - bounds.left + 14) + "px";
-        tooltip.style.top = (evt.clientY - bounds.top + 14) + "px";
+        // Beside the pointer, and never out of the panel.
         tooltip.classList.remove("d-none");
+        var x = evt.clientX - bounds.left, y = evt.clientY - bounds.top;
+        tooltip.style.left = Math.max(4, x + 14 + tooltip.offsetWidth > bounds.width ? x - 14 - tooltip.offsetWidth : x + 14) + "px";
+        tooltip.style.top = Math.max(4, y + 14 + tooltip.offsetHeight > bounds.height ? y - 14 - tooltip.offsetHeight : y + 14) + "px";
     }
 
     function hideTooltip() {

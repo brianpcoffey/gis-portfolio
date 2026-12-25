@@ -32,6 +32,7 @@
     var projection = null;
     var lastAccumulation = null;
     var lastSimulation = null;
+    var community = null; // the one that is picked from the list, or all
 
     runBtn.addEventListener("click", run);
     reloadBtn.addEventListener("click", loadBook);
@@ -66,6 +67,8 @@
                 projection = buildProjection(book.locations);
                 lastAccumulation = null;
                 lastSimulation = null;
+                community = null;
+                kpiAal.textContent = kpiPml.textContent = kpiBreaches.textContent = "–";
                 kpiTiv.textContent = fmt.money(book.totalInsuredValue, { compact: true });
                 buildCommunityTable(book.communities);
                 drawExposure(null);
@@ -264,6 +267,7 @@
         book.locations.forEach(function (location) {
             var radius = 0.4 + Math.sqrt(location.insuredValue / maxTiv) * 1.2;
             var circle = charts.svg.el("circle", {
+                opacity: community === null || location.community === community ? "1" : "0.12",
                 cx: projectX(location.longitude).toFixed(2),
                 cy: projectY(location.latitude).toFixed(2),
                 r: radius.toFixed(2),
@@ -352,12 +356,21 @@
         var rows = communities.map(function (c) {
             var swatch = el("span", { class: "legend__swatch", "aria-hidden": "true" });
             swatch.style.setProperty("--swatch", hazardColor(c.meanSiteHazard, ramp));
-            return el("div", { class: "geo-cell-item" },
-                el("div", { class: "d-flex align-items-center justify-content-between" },
+            var row = el("button", {
+                type: "button", class: "geo-cell-item w-100 text-start d-block", title: "Show " + c.name + " alone",
+                "aria-pressed": String(c.name === community)
+            },
+                el("span", { class: "d-flex align-items-center justify-content-between" },
                     el("span", { class: "d-inline-flex align-items-center gap-2" }, swatch, c.name),
                     el("strong", { text: fmt.money(c.totalInsuredValue, { compact: true }) })),
-                el("div", { class: "geo-cell-meta",
+                el("span", { class: "geo-cell-meta d-block",
                     text: c.locationCount + " locations · mean hazard " + c.meanSiteHazard.toFixed(2) }));
+            row.addEventListener("click", function () {
+                community = community === c.name ? null : c.name;
+                rows.forEach(function (other) { other.setAttribute("aria-pressed", String(other === row && community !== null)); });
+                drawExposure(lastAccumulation, lastSimulation);
+            });
+            return row;
         });
         communityTable.replaceChildren.apply(communityTable, rows);
     }

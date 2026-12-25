@@ -24,6 +24,19 @@ $(document).ready(function () {
     });
 });
 
+// The table and the pins on the map.
+function reloadShipments() {
+    loadShipmentsTable();
+    window.reloadPlantOpsMap?.();
+}
+
+// What a datetime-local field takes: the local time. (toISOString() alone is UTC, and each save would move the arrival.)
+function plantOpsLocalTime(value) {
+    if (!value) return '';
+    const time = new Date(value);
+    return new Date(time.getTime() - time.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+}
+
 function loadShipmentsTable() {
     if (typeof $.fn.DataTable !== 'function') {
         showToast('DataTables library is not loaded. Please check your script order.', 'danger');
@@ -45,7 +58,7 @@ function loadShipmentsTable() {
                     { title: 'Carrier', data: 'carrierName', render: $.fn.dataTable.render.text() },
                     { title: 'Status', data: 'status', render: $.fn.dataTable.render.text() },
                     { title: 'Destination', data: null, render: d => `${PortfolioDom.escapeHtml(d.destinationCity)}, ${PortfolioDom.escapeHtml(d.destinationState)}` },
-                    { title: 'ETA', data: 'estimatedArrival', render: d => d ? new Date(d).toLocaleString() : '', className: 'text-nowrap' },
+                    { title: 'ETA', data: 'estimatedArrival', render: (d, type) => !d || type === 'sort' || type === 'type' ? d ?? '' : new Date(d).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }), className: 'text-nowrap' },
                     {
                         title: '',
                         data: null,
@@ -97,7 +110,7 @@ window.showShipmentStatusModal = function (shipmentId, currentStatus) {
       <div class="modal-body">
         <label class="form-label">Status</label>
         <select class="form-select" name="status" required>
-          ${['Pending','In Transit','Delivered','Exception'].map(s => `<option value="${s}"${currentStatus === s ? ' selected' : ''}>${s}</option>`).join('')}
+          ${plantOpsOptions(['Pending', 'In Transit', 'Delivered', 'Exception'], currentStatus)}
         </select>
       </div>
       <div class="modal-footer">
@@ -112,23 +125,13 @@ window.showShipmentStatusModal = function (shipmentId, currentStatus) {
     let modal = new bootstrap.Modal(document.getElementById(modalId));
     modal.show();
 
-    $('#shipmentStatusForm').on('submit', function (e) {
-        e.preventDefault();
-        let formData = Object.fromEntries(new FormData(this).entries());
-        window.apiFetch(`${window.PortfolioApi.routes.fiber.shipments}/${shipmentId}/status`, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(formData)
-        })
-        .then(plantOpsJson)
-        .then(() => {
-            modal.hide();
-            showToast('Shipment status updated', 'success');
-            loadShipmentsTable();
-        })
-        .catch(err => {
-            showToast(plantOpsFailure('Failed to update shipment status', err), 'danger');
-        });
+    plantOpsSave(document.getElementById('shipmentStatusForm'), modal, {
+        url: `${window.PortfolioApi.routes.fiber.shipments}/${shipmentId}/status`,
+        method: 'PUT',
+        payload: fields => fields,
+        saved: 'Shipment status updated',
+        failed: 'Failed to update shipment status',
+        reload: reloadShipments
     });
 };
 
@@ -174,7 +177,7 @@ function renderShipmentModal(shipment, isEdit, modalId, $modals) {
           <div class="col-md-6">
             <label class="form-label">Status</label>
             <select class="form-select" name="status" required>
-              ${['Pending','In Transit','Delivered','Exception'].map(s => `<option value="${s}"${shipment.status === s ? ' selected' : ''}>${s}</option>`).join('')}
+              ${plantOpsOptions(['Pending', 'In Transit', 'Delivered', 'Exception'], shipment.status)}
             </select>
           </div>
           <div class="col-md-6">
@@ -187,23 +190,23 @@ function renderShipmentModal(shipment, isEdit, modalId, $modals) {
           </div>
           <div class="col-md-6">
             <label class="form-label">Estimated Arrival</label>
-            <input type="datetime-local" class="form-control" name="estimatedArrival" value="${shipment.estimatedArrival ? new Date(shipment.estimatedArrival).toISOString().slice(0,16) : ''}" required />
+            <input type="datetime-local" class="form-control" name="estimatedArrival" value="${plantOpsLocalTime(shipment.estimatedArrival)}" required />
           </div>
           <div class="col-md-6">
             <label class="form-label">Origin Lat</label>
-            <input type="number" class="form-control" name="originLat" value="${shipment.originLat || ''}" step="any" required />
+            <input type="number" class="form-control" name="originLat" value="${shipment.originLat ?? ''}" step="any" required />
           </div>
           <div class="col-md-6">
             <label class="form-label">Origin Lng</label>
-            <input type="number" class="form-control" name="originLng" value="${shipment.originLng || ''}" step="any" required />
+            <input type="number" class="form-control" name="originLng" value="${shipment.originLng ?? ''}" step="any" required />
           </div>
           <div class="col-md-6">
             <label class="form-label">Destination Lat</label>
-            <input type="number" class="form-control" name="destinationLat" value="${shipment.destinationLat || ''}" step="any" required />
+            <input type="number" class="form-control" name="destinationLat" value="${shipment.destinationLat ?? ''}" step="any" required />
           </div>
           <div class="col-md-6">
             <label class="form-label">Destination Lng</label>
-            <input type="number" class="form-control" name="destinationLng" value="${shipment.destinationLng || ''}" step="any" required />
+            <input type="number" class="form-control" name="destinationLng" value="${shipment.destinationLng ?? ''}" step="any" required />
           </div>
         </div>
       </div>
@@ -219,28 +222,20 @@ function renderShipmentModal(shipment, isEdit, modalId, $modals) {
     let modal = new bootstrap.Modal(document.getElementById(modalId));
     modal.show();
 
-    $('#shipmentForm').on('submit', function (e) {
-        e.preventDefault();
-        let formData = Object.fromEntries(new FormData(this).entries());
-        formData.originLat = parseFloat(formData.originLat);
-        formData.originLng = parseFloat(formData.originLng);
-        formData.destinationLat = parseFloat(formData.destinationLat);
-        formData.destinationLng = parseFloat(formData.destinationLng);
-        formData.estimatedArrival = new Date(formData.estimatedArrival).toISOString();
-        let method = isEdit ? 'PUT' : 'POST';
-        let url = isEdit ? `${window.PortfolioApi.routes.fiber.shipments}/${shipment.id}` : window.PortfolioApi.routes.fiber.shipments;
-        window.apiFetch(url, {
-            method: method,
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(formData)
-        })
-        .then(plantOpsJson)
-        .then(() => {
-            modal.hide();
-            showToast(`Shipment ${isEdit ? 'updated' : 'created'}`, 'success');
-            loadShipmentsTable();
-        })
-        .catch(err => showToast(plantOpsFailure('Failed to save shipment', err), 'danger'));
+    plantOpsSave(document.getElementById('shipmentForm'), modal, {
+        url: isEdit ? `${window.PortfolioApi.routes.fiber.shipments}/${shipment.id}` : window.PortfolioApi.routes.fiber.shipments,
+        method: isEdit ? 'PUT' : 'POST',
+        payload: fields => ({
+            ...fields,
+            originLat: parseFloat(fields.originLat),
+            originLng: parseFloat(fields.originLng),
+            destinationLat: parseFloat(fields.destinationLat),
+            destinationLng: parseFloat(fields.destinationLng),
+            estimatedArrival: new Date(fields.estimatedArrival).toISOString()
+        }),
+        saved: `Shipment ${isEdit ? 'updated' : 'created'}`,
+        failed: 'Failed to save shipment',
+        reload: reloadShipments
     });
 }
 window.renderShipmentModal = renderShipmentModal;
@@ -253,7 +248,8 @@ async function deleteShipment(shipmentId) {
     .then(plantOpsOk)
     .then(() => {
         showToast('Shipment deleted', 'success');
-        loadShipmentsTable();
+        reloadShipments();
+        loadDashboardStats();
     })
     .catch(err => showToast(plantOpsFailure('Failed to delete shipment', err), 'danger'));
 }
