@@ -791,7 +791,6 @@ Everything is on its newest release for .NET 10, except where a comment in that 
 | ASP.NET Core, EF Core, `Microsoft.Extensions.*`, Npgsql | 10.x | 11.x belongs to .NET 11; these move together with the target framework, the SDK in `global.json` and the Docker images |
 | `Microsoft.OpenApi` | 2.x | `Microsoft.AspNetCore.OpenApi` 10 needs a version below 3.0 |
 | `xunit.v3`, `xunit.runner.visualstudio` | 3.x | 4.x drops the VSTest mode of `dotnet test` that the coverage run uses |
-| `Deque.AxeCore.Playwright` | 4.13 | 4.14 adds an accessibility rule that the Details pages and Batch Geocoding fail until the redesign is in |
 
 ---
 
