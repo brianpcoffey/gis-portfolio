@@ -408,53 +408,6 @@ body.dark-mode .projects-index-section {
     color: var(--accent-text);
 }
 
-/* Deliberately identical to the About section: --background behind, one
-   --surface card on top. Skills, Projects and About all stack on --background
-   and rely on their heading plus card for separation, so this one does too. */
-.resume-section {
-    background-color: var(--background);
-}
-
-.resume-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 2rem 2.5rem;
-    box-shadow: 0 4px 16px var(--shadow);
-}
-
-.resume-lead {
-    font-size: 1.05rem;
-    line-height: 1.7;
-    color: var(--text);
-    text-align: center;
-    margin: 0 0 1.5rem;
-}
-
-.resume-card .resume-meta {
-    margin: 1.25rem 0 0;
-    text-align: center;
-    font-size: 0.85rem;
-    color: var(--text-muted);
-}
-
-.resume-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.75rem;
-}
-
-@media (max-width: 575.98px) {
-    .resume-card {
-        padding: 1.5rem 1.25rem;
-    }
-
-    .resume-actions .btn {
-        width: 100%;
-    }
-}
-
 .contact-section {
     background: var(--hero-gradient);
     color: #fff;

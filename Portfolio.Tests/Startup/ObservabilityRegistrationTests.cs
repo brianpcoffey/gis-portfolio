@@ -236,7 +236,7 @@ public class ObservabilityRegistrationTests
     [InlineData("/css/site.css", true)]
     [InlineData("/js/api-fetch.js", true)]
     [InlineData("/img/og-preview.jpg", true)]
-    [InlineData("/files/Brian-Coffey-Resume.pdf", true)]
+    [InlineData("/files/example.pdf", true)]
     [InlineData("/favicon.ico", true)]
     [InlineData("/favicon.svg", true)]
     [InlineData("/samples/batch-geocoding/us-landmarks.csv", true)]
