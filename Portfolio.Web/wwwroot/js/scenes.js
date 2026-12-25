@@ -88,14 +88,13 @@
                 var high = Math.min(sun[1], H * 0.62); high = mix(high, Math.max(high, H * 0.46), low);
                 var glow = ctx.createRadialGradient(sun[0], high, 0, sun[0], high, W * 0.4);
                 glow.addColorStop(0, c.pop); glow.addColorStop(1, c.pop + '00');
-                ctx.globalAlpha = 0.38; ctx.fillStyle = glow; ctx.fillRect(0, -H, W, H * 2); ctx.globalAlpha = 1;
-                dot(sun[0], high, plain() ? 30 : 46, c.pop);
+                ctx.globalAlpha = 0.5; ctx.fillStyle = glow; ctx.fillRect(0, -H, W, H * 2); ctx.globalAlpha = 1;
                 range(layers, function (i) {
                     var depth = i / (layers - 1), base = H * (0.5 + depth * 0.42), tall = H * (0.2 - depth * 0.07);
                     var shift = (sun[0] - W / 2) * -0.05 * depth + t * 5 * depth, points = [[0, H]];
                     for (var x = 0; x <= W + 8; x += 8) { points.push([x, base - tall * wave((x + shift) / 210 * (1 - depth * 0.3), i * 2.7) - tall * 0.3]); }
                     points.push([W, H]);
-                    shape(points, [c.soft, c.soft, c.mid, c.mid, c.deep, c.deep][i]);
+                    shape(points, [c.paper, c.soft, c.soft, c.mid, c.mid, c.deep][i]);
                     var light = ctx.createRadialGradient(sun[0], high, 0, sun[0], high, W * 0.5);
                     light.addColorStop(0, c.paper); light.addColorStop(1, c.paper + '00');
                     ctx.globalAlpha = 0.5 - depth * 0.3; ctx.fillStyle = light; ctx.fill(); ctx.globalAlpha = 1;
@@ -123,7 +122,7 @@
                 var hill = [[0, H]]; for (var x = 0; x <= W + 6; x += 6) { hill.push([x, ground(x)]); } hill.push([W, H]);
                 shape(hill, c.mid);
                 seen.forEach(function (x) { box(x - 3.5, ground(x) - 2, 7, 9, 2, c.pop); });
-                line([[x0, ground(x0)], [x0, y0]], c.deep, 9); dot(x0, y0, 14, c.deep); dot(x0, y0, 5.5, c.pop);
+                line([[x0, ground(x0)], [x0, y0]], c.deep, 4); dot(x0, y0, 8, c.deep); dot(x0, y0, 3, c.panel);
             };
         },
 
@@ -144,7 +143,7 @@
                     fields.forEach(function (f) {
                         box(f.x + 4, f.y + 4, f.w - 8, size - 8, 12, after && f.changed ? c.pop : f.a < 0.4 ? c.soft : f.a < 0.75 ? c.mid : c.paper);
                         if (after && f.changed) {
-                            var g = 3 + 3 * Math.sin(t * 3 + f.x);
+                            var g = 3;
                             box(f.x + 4 - g, f.y + 4 - g, f.w - 8 + g * 2, size - 8 + g * 2, 14); ctx.strokeStyle = c.deep; ctx.lineWidth = 2.5; ctx.stroke();
                         }
                     });
@@ -168,7 +167,7 @@
             return function (t) {
                 var found = 0.5 - 0.5 * Math.cos(t * 0.45);
                 found = smooth(0.15, 0.75, found);
-                homes.forEach(function (home, n) { ctx.globalAlpha = 0.6 * found; dot(home[0] * W, home[1] * H, spread * (1.25 + 0.04 * Math.sin(t * 2 + n)), c.soft); ctx.globalAlpha = 1; });
+                homes.forEach(function (home, n) { ctx.globalAlpha = 0.6 * found; dot(home[0] * W, home[1] * H, spread * 1.25, c.paper); ctx.globalAlpha = 1; });
                 dots.forEach(function (d) {
                     var x = d.x * W + Math.sin(t * d.s * 0.7 + d.a) * 26, y = d.y * H + Math.cos(t * d.s * 0.6 + d.a * 3) * 20;
                     if (d.home >= 0) {
@@ -178,7 +177,7 @@
                     }
                     var dx = x - pointer.x, dy = y - pointer.y, near = Math.hypot(dx, dy), push = pointer.on * Math.max(0, 1 - near / 110) * 46;
                     x += dx / (near || 1) * push; y += dy / (near || 1) * push;
-                    dot(x, y, d.z, c.paper);
+                    dot(x, y, d.z, c.soft);
                     if (d.home >= 0) { ctx.globalAlpha = found; dot(x, y, d.z, c[colors[d.home]]); ctx.globalAlpha = 1; }
                 });
             };
@@ -186,7 +185,7 @@
 
         /* Points fall on a patchwork, and each one is told its zone. */
         Overlay: function (random) {
-            var cols = plain() ? 5 : 9, rows = 4, top = H * 0.4, names = ['soft', 'mid', 'paper', 'soft', 'deep', 'paper', 'mid'];
+            var cols = plain() ? 5 : 9, rows = 4, top = H * 0.4, names = ['soft', 'paper', 'paper', 'soft', 'mid', 'paper', 'soft'];
             var knots = range(rows + 1, function (r) {
                 return range(cols + 1, function (q) {
                     return [q / cols * W * 1.08 - W * 0.04 + (random() - 0.5) * W / cols * 0.62, top + r / rows * (H - top) * 1.12 + (r ? (random() - 0.5) * 50 : random() * 40)];
@@ -224,7 +223,7 @@
                 var r = Math.floor(i / cols), q = i % cols;
                 return { x: (q - 0.5 + (r % 2) / 2 + (random() - 0.5) * 0.55) * gap, y: top + (r + (random() - 0.5) * 0.6) * gap * 0.92, a: random() * TAU };
             });
-            var shades = ['paper', 'soft', 'mid', 'soft', 'deep', 'mid', 'soft', 'pop'];
+            var shades = ['paper', 'soft', 'paper', 'soft', 'mid', 'paper', 'soft'];
             return function (t) {
                 var at = eye(t, 0.7);
                 var p = knots.map(function (k) {
@@ -236,7 +235,7 @@
                     var mx = (p[a][0] + p[b][0] + p[d][0]) / 3, my = (p[a][1] + p[b][1] + p[d][1]) / 3;
                     var near = Math.hypot(mx - at[0], my - at[1]);
                     ctx.globalAlpha = smooth(top - 30, top + gap * 1.2, my);
-                    shape([p[a], p[b], p[d]], c[near < 95 ? 'pop' : shades[n % 7]]);
+                    shape([p[a], p[b], p[d]], c[near < 95 ? 'deep' : shades[n % 7]]);
                     ctx.strokeStyle = c.panel; ctx.lineWidth = 3; ctx.stroke(); ctx.globalAlpha = 1;
                 }
                 for (var r = 0; r < rows - 1; r++) {
@@ -266,114 +265,81 @@
                     ctx.globalAlpha = v * 0.8; ctx.fillStyle = c.mid; ctx.fill(); ctx.globalAlpha = 1; heat[k] = v * 0.982;
                 });
                 cars.forEach(function (car, i) {
-                    var tail = range(10, function (n) { return place(car, t - n * (i ? 0.05 : 0.03)); }).filter(function (p, n, all) { return !n || p[0] < all[n - 1][0]; });
+                    var tail = range(10, function (n) { return place(car, t - n * (i ? 0.05 : 0.03)); }), end = tail.findIndex(function (p, n) { return n && p[0] > tail[n - 1][0]; });
+                    if (end > 0) { tail.length = end; } // the rest is still at the other side
                     ctx.globalAlpha = 0.5; line(tail, i ? c.deep : c.pop, i ? 3 : 6); ctx.globalAlpha = 1;
                     dot(tail[0][0], tail[0][1], i ? 6 : 10, i ? c.deep : c.pop); dot(tail[0][0], tail[0][1], i ? 2.4 : 4, c.paper);
                 });
             };
         },
 
-        /* A fire behind the hills, and the houses in front of it. */
+        /* A field of insured places. The nearer one is to the fire, the more it could cost. */
         CatRisk: function (random) {
-            var sparks = range(plain() ? 70 : 150, function () { return { x: random(), s: 0.3 + random() * 0.7, a: random() * TAU, z: 1.5 + random() * 4, at: random() * 9 }; });
-            var homes = range(plain() ? 7 : 16, function (i) { return { x: (i + 0.2 + random() * 0.6) / (plain() ? 7 : 16), s: 20 + random() * 13 }; });
-            function hill(x, n) { return H * (n ? 0.86 : 0.68) - H * (n ? 0.05 : 0.13) * wave(x / (n ? 260 : 190), n ? 4 : 0.6); }
+            var gap = plain() ? 24 : 32, top = H * 0.44, cols = Math.ceil(W / gap) + 1, rows = Math.ceil((H - top) / gap) + 1;
+            var worth = range(cols * rows, function () { return 0.55 + random() * 0.75; });
             return function (t) {
-                var at = eye(t, 0.7)[0], y = H * 0.68, reach = Math.min(W * 0.4, 520) * (1 + 0.05 * Math.sin(t * 3.1) + 0.03 * Math.sin(t * 7.3));
-                var glow = ctx.createRadialGradient(at, y, 0, at, y, reach);
-                glow.addColorStop(0, c.pop); glow.addColorStop(1, c.pop + '00');
-                ctx.globalAlpha = 0.85; ctx.fillStyle = glow; ctx.fillRect(0, -H, W, H * 2); ctx.globalAlpha = 1;
-                sparks.forEach(function (s) {
-                    var life = (t * s.s * 0.4 + s.at) % 1, x = at + (s.x - 0.5) * reach * 1.3 + Math.sin(t * 1.6 + s.a) * 22 * life + life * 60;
-                    ctx.globalAlpha = Math.sin(life * Math.PI); dot(x, y - life * H * 0.55, s.z * (1 - life * 0.6), s.z > 3.6 ? c.paper : c.pop); ctx.globalAlpha = 1;
-                });
-                [0, 1].forEach(function (n) {
-                    var p = [[0, H]]; for (var x = 0; x <= W + 8; x += 8) { p.push([x, hill(x, n)]); } p.push([W, H]);
-                    if (n) {
-                        homes.forEach(function (o) {
-                            var hx = o.x * W, s = o.s, hy = hill(hx, 1) + 5, near = 1 - clamp(Math.abs(hx - at) / reach);
-                            shape([[hx - s * 0.68, hy - s * 0.8], [hx, hy - s * 1.4], [hx + s * 0.68, hy - s * 0.8]], c.paper); box(hx - s / 2, hy - s * 0.84, s, s, 3, c.paper);
-                            box(hx - s * 0.16, hy - s * 0.62, s * 0.32, s * 0.32, 2, c.mid); ctx.globalAlpha = near; ctx.fillStyle = c.pop; ctx.fill(); ctx.globalAlpha = 1;
-                        });
-                    }
-                    shape(p, n ? c.deep : c.mid);
+                var at = eye(t, 0.72), reach = Math.min(W * 0.32, 400);
+                worth.forEach(function (w, i) {
+                    var x = i % cols * gap, y = top + Math.floor(i / cols) * gap, far = Math.hypot(x - at[0], y - at[1]) / reach;
+                    var heat = Math.pow(clamp(1 - far), 1.4) * (0.88 + 0.12 * Math.sin(far * 9 - t * 1.6));
+                    ctx.globalAlpha = smooth(top - gap, top + gap * 3, y);
+                    dot(x, y, 3 + heat * 9 * w, c.soft);
+                    ctx.globalAlpha *= smooth(0.02, 0.3, heat); dot(x, y, 3 + heat * 9 * w, heat > 0.62 ? c.deep : heat > 0.3 ? c.pop : c.mid); ctx.globalAlpha = 1;
                 });
             };
         },
 
-        /* Power runs from the substation to the houses. Now and then a line breaks, goes dark and comes back. */
+        /* Power runs along the feeder into its branches. Now and then one goes dark, and comes back. */
         Outage: function (random) {
-            var y = H * 0.68, count = plain() ? 5 : 10, left = W * 0.07, step = (W * 0.88 - left) / (count - 1);
+            var y = H * 0.7, count = plain() ? 5 : 11, left = W * 0.06, step = (W * 0.9 - left) / (count - 1);
             var branches = range(count, function (i) {
-                var up = i % 2 ? 1 : -1, x = left + step * i + 30, tall = H * (0.09 + random() * 0.1) * (up < 0 ? 1 : 1.05);
-                return way([[x, y], [x, y + up * tall], [x + step * 0.42, y + up * tall]]);
+                var up = i % 2 ? 1 : -1, x = left + step * i, tall = H * (0.08 + random() * 0.09);
+                return way([[x, y], [x, y + up * tall], [x + step * 0.5, y + up * tall]]);
             });
             var main = way([[-20, y], [W + 20, y]]);
             return function (t) {
-                var round = Math.floor(t / 6), phase = t % 6, broken = (round * 7 + 3) % count, dark = phase > 1.2 && phase < 4.6;
-                main.draw(1, c.soft, 12); main.draw(1, c.deep, 5);
+                var broken = (Math.floor(t / 7) * 7 + 3) % count, phase = t % 7, gone = smooth(1, 1.6, phase) * (1 - smooth(4.8, 5.8, phase));
+                main.draw(1, c.deep, 4);
                 branches.forEach(function (b, i) {
-                    var off = i === broken && dark;
-                    b.draw(1, c.soft, 12); b.draw(1, off ? c.mid : c.deep, 5);
-                    var end = b.at(1);
-                    dot(end[0], end[1], 19, off ? c.soft : c.paper); ctx.strokeStyle = off ? c.mid : c.deep; ctx.lineWidth = 4; ctx.stroke();
-                    shape([[end[0] + 3, end[1] - 11], [end[0] - 7, end[1] + 2], [end[0] - 1, end[1] + 2], [end[0] - 3, end[1] + 11], [end[0] + 7, end[1] - 2], [end[0] + 1, end[1] - 2]], off ? c.mid : c.pop);
-                    if (!off) { var p = b.at((t * 0.6 + i * 0.37) % 1); dot(p[0], p[1], 7, c.pop); }
-                    dot(b.points[0][0], y, 9, c.deep); dot(b.points[0][0], y, 4, c.paper);
+                    var lit = i === broken ? 1 - gone : 1, end = b.at(1), p = b.at((t * 0.28 + i * 0.37) % 1);
+                    b.draw(1, c.soft, 4); ctx.globalAlpha = lit; b.draw(1, c.mid, 4); ctx.globalAlpha = 1;
+                    dot(end[0], end[1], 11, c.panel); dot(end[0], end[1], 9, c.soft); ctx.globalAlpha = lit; dot(end[0], end[1], 9, c.deep); dot(p[0], p[1], 4, c.deep); ctx.globalAlpha = 1;
+                    dot(b.points[0][0], y, 7, c.deep); dot(b.points[0][0], y, 3, c.panel);
                 });
-                range(plain() ? 5 : 9, function (i) { var p = main.at((t * 0.09 + i / 9) % 1); dot(p[0], p[1], 8, c.pop); });
-                if (dark) {
-                    var at = branches[broken].at(0.35), beat = 1 + 0.25 * Math.sin(t * 14);
-                    range(8, function (i) { var a = i / 8 * TAU + t; line([[at[0] + Math.cos(a) * 15, at[1] + Math.sin(a) * 15], [at[0] + Math.cos(a) * 26 * beat, at[1] + Math.sin(a) * 26 * beat]], c.pop, 4); });
-                    dot(at[0], at[1], 13, c.pop); line([[at[0] - 5, at[1] - 5], [at[0] + 5, at[1] + 5]], c.paper, 3.5); line([[at[0] + 5, at[1] - 5], [at[0] - 5, at[1] + 5]], c.paper, 3.5);
-                }
             };
         },
 
-        /* Boxes on a belt go into the machine and come out packed. */
+        /* Months of output, side by side. They rise and fall slowly, and the ones under the pointer stand up. */
         PlantOperationsDashboard: function (random) {
-            var belt = H * 0.8, size = plain() ? 40 : 54, gap = size * 2.3, count = Math.ceil(W / gap) + 2;
-            var stacks = range(count, function () { return 0.75 + random() * 0.45; });
+            var wide = plain() ? 20 : 34, gap = plain() ? 9 : 14, count = Math.ceil(W / (wide + gap)) + 1, seeds = range(count, function () { return random() * 9; });
             return function (t) {
-                var mx = W / 2, mw = plain() ? 120 : 190, mh = Math.min(plain() ? 104 : 150, H * 0.27), travel = t * 58;
-                range(4, function (i) { // smoke
-                    var life = (t * 0.22 + i / 4) % 1;
-                    ctx.globalAlpha = (1 - life) * 0.9; dot(mx + mw * 0.3 + life * 60 + Math.sin(t + i) * 6, belt - mh - 34 - life * 90, 9 + life * 24, c.paper); ctx.globalAlpha = 1;
+                var at = eye(t)[0];
+                seeds.forEach(function (seed, i) {
+                    var x = i * (wide + gap) - wide / 2, near = Math.pow(clamp(1 - Math.abs(x + wide / 2 - at) / (W * 0.24)), 2);
+                    var tall = H * (0.17 + 0.07 * wave(i / 3.1, 2) + 0.03 * Math.sin(t * 0.7 + seed) + near * 0.17);
+                    box(x, H * 0.97 - tall, wide, tall + 90, wide * 0.3, c.paper);
+                    ctx.globalAlpha = smooth(0, 0.35, near); ctx.fillStyle = c.mid; ctx.fill(); ctx.globalAlpha = smooth(0.3, 0.85, near); ctx.fillStyle = c.deep; ctx.fill(); ctx.globalAlpha = 1;
                 });
-                range(count, function (i) {
-                    var x = (i * gap + travel) % (count * gap) - gap, s = size * stacks[i], packed = x + s / 2 > mx, y = belt - s;
-                    if (packed) {
-                        box(x, y, s, s, 8, c.pop); box(x + s * 0.4, y, s * 0.2, s, 0, c.paper); box(x + s * 0.12, y + s * 0.66, s * 0.2, s * 0.2, 3, c.deep);
-                    } else {
-                        dot(x + s * 0.3, belt - s * 0.24, s * 0.24, c.mid); dot(x + s * 0.72, belt - s * 0.2, s * 0.2, c.deep); dot(x + s * 0.5, belt - s * 0.56, s * 0.2, c.mid);
-                    }
-                });
-                box(mx + mw * 0.2, belt - mh - 30, 28, 60, 6, c.mid); box(mx - mw / 2, belt - mh, mw, mh + 4, 24, c.deep);
-                ctx.save(); ctx.translate(mx, belt - mh * 0.56); ctx.rotate(t * 0.9);
-                range(8, function (i) { ctx.save(); ctx.rotate(i / 8 * TAU); box(-7, -mh * 0.29, 14, 18, 4, c.paper); ctx.restore(); });
-                dot(0, 0, mh * 0.215, c.paper); dot(0, 0, mh * 0.09, c.deep); ctx.restore();
-                box(-20, belt, W + 40, 16, 8, c.ink);
-                for (var x = travel % 46 - 46; x < W + 46; x += 46) { dot(x + 23, belt + 25, 9, c.mid); }
             };
         },
 
-        /* Lines of a list fly off and become places. */
+        /* Lines of a list become places on the map. */
         BatchGeocoding: function (random) {
-            var small = plain(), left = small ? 14 : W * 0.09, wide = small ? W * 0.36 : 230, top = H * 0.45, rows = 8, gap = (H * 0.5) / rows;
-            var places = range(rows * 3, function () { return [mix(left + wide + 60, W - 40, random()), mix(H * 0.52, H * 0.94, random())]; });
+            var small = plain(), left = small ? 14 : W * 0.09, wide = small ? W * 0.36 : 230, top = H * 0.47, rows = 8, gap = (H * 0.5) / rows, from = left + wide + 50;
+            var cols = small ? 3 : 6, places = range(cols * 2, function (i) { // one in each field of a grid, so that no two meet
+                return [from + (W - from) * ((i % cols + 0.25 + random() * 0.5) / cols), mix(H * 0.56, H * 0.94, (i % 2 ? 1 - Math.floor(i / cols) : Math.floor(i / cols)) * 0.55 + random() * 0.4)];
+            });
             return function (t) {
                 box(left - 16, top - 18, wide + 32, H, 26, c.paper);
-                for (var x = left + wide + 60; x < W; x += 58) { line([[x, H * 0.44], [x, H]], c.soft, 3); }
-                for (var y = H * 0.44; y < H; y += 58) { line([[left + wide + 60, y], [W, y]], c.soft, 3); }
-                range(rows, function (i) { box(left + 18, top + i * gap, (wide - 18) * (0.55 + (i * 37 % 40) / 100), 9, 5, c.soft); dot(left + 4, top + i * gap + 4.5, 5, i % 3 ? c.mid : c.pop); });
+                for (var x = from; x < W; x += 58) { line([[x, H * 0.44], [x, H]], c.paper, 3); }
+                for (var y = H * 0.44; y < H; y += 58) { line([[from, y], [W, y]], c.paper, 3); }
+                range(rows, function (i) { box(left + 18, top + i * gap, (wide - 18) * (0.55 + (i * 37 % 40) / 100), 9, 5, c.soft); dot(left + 4, top + i * gap + 4.5, 5, c.mid); });
                 places.forEach(function (p, i) {
-                    var age = (t + i * 0.42) % (places.length * 0.42), row = i % rows, from = [left + 4, top + row * gap + 4.5];
-                    if (age < 1.1) {
-                        var k = smooth(0, 1.1, age), x = mix(from[0], p[0], k), y = mix(from[1], p[1], k) - Math.sin(k * Math.PI) * 90;
-                        line(range(8, function (n) { var q = Math.max(0, k - n * 0.03); return [mix(from[0], p[0], q), mix(from[1], p[1], q) - Math.sin(q * Math.PI) * 90]; }), c.mid, 3); dot(x, y, 7, c.pop);
+                    var round = places.length * 0.9, age = (t + 4 + i * 0.9) % round, start = [left + 4, top + i % rows * gap + 4.5], k = smooth(0, 1.2, age);
+                    if (age < 1.2) {
+                        dot(mix(start[0], p[0], k), mix(start[1], p[1], k) - Math.sin(k * Math.PI) * 50, 5, c.deep);
                     } else {
-                        var gone = 1 - smooth(places.length * 0.42 - 0.6, places.length * 0.42, age);
-                        ctx.globalAlpha = gone; pin(p[0], p[1], (small ? 34 : 46) * spring((age - 1.1) / 0.8), i % 3 ? c.deep : c.pop); ctx.globalAlpha = 1;
+                        ctx.globalAlpha = 1 - smooth(round - 0.8, round, age); pin(p[0], p[1], (small ? 32 : 44) * smooth(0, 0.35, age - 1.2), c.deep); ctx.globalAlpha = 1;
                     }
                 });
             };
@@ -381,7 +347,7 @@
 
         /* A muddle of words sorts itself into an address. */
         AddressStandardization: function (random) {
-            var parts = [['380', 'pop'], ['NEW YORK', 'deep'], ['ST', 'mid'], ['REDLANDS', 'deep'], ['CA', 'pop'], ['92373', 'mid']];
+            var parts = [['380', 'ink'], ['NEW YORK', 'deep'], ['ST', 'deep'], ['REDLANDS', 'ink'], ['CA', 'ink'], ['92373', 'deep']];
             var size = plain() ? 21 : 34, pad = size * 0.62, rows = plain() ? [[0, 1, 2], [3, 4], [5]] : [[0, 1, 2, 3, 4, 5]], homes = [];
             ctx.font = '700 ' + size + 'px ' + getComputedStyle(document.body).fontFamily;
             rows.forEach(function (row, r) {

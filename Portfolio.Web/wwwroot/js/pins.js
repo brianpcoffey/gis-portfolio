@@ -30,7 +30,7 @@
         return open(40, 50) +
             '<ellipse cx="20" cy="46.5" rx="6" ry="2.2" fill="#000" fill-opacity=".22"/>' +
             '<path d="M20 46c-1 0-1.5-.6-2-1.7C15.8 39.5 4 34.5 4 19a16 16 0 0 1 32 0c0 15.5-11.8 20.5-14 25.3-.5 1.1-1 1.7-2 1.7z" fill="' + color + '" stroke="#fff" stroke-width="2"/>' +
-            '<path d="M6 17a14 14 0 0 1 28 0c-6-4-22-4-28 0z" fill="#fff" fill-opacity=".16"/>' + inner + "</svg>";
+            inner + "</svg>";
     }
 
     function stop(color, text) {

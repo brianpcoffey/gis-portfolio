@@ -76,7 +76,8 @@
             map: state.mapInstance,
             center: [-117.1825, 34.0556],
             zoom: 13,
-            padding: window.PortfolioRoom.covered()
+            padding: window.PortfolioRoom.covered(),
+            highlightOptions: { haloOpacity: 0, fillOpacity: 0 } // the popup shows which pin is meant
         });
         window.PortfolioRoom.fit(state.mapView);
 
@@ -132,8 +133,7 @@
         [...results].reverse().forEach((p) => {
             const point = new Point({ longitude: p.longitude, latitude: p.latitude });
 
-            const kind = p.rank <= 3 ? "success" : p.rank <= 7 ? "info" : "warning";
-            const symbol = PortfolioPins.picture(PortfolioCharts.status(kind), p.rank);
+            const symbol = PortfolioPins.picture(PortfolioCharts.token(HF.rankColor(p.rank)), p.rank);
 
             const graphic = new Graphic({
                 geometry: point,

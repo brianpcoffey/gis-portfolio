@@ -289,8 +289,6 @@
         filterBtns.forEach(function (b) {
             var on = b === active;
             b.classList.toggle("active", on);
-            b.classList.toggle("btn-accent", on);
-            b.classList.toggle("btn-outline-accent", !on);
             b.setAttribute("aria-pressed", on ? "true" : "false");
         });
     }

@@ -317,11 +317,12 @@
             padding: window.PortfolioRoom.covered(),
             // Every click moves the marker and re-runs the lookup, and that opens the popup (updateMarkerPopup).
             // The view's own click-to-open popup would race it: a fast answer lands first and the view closes it again.
-            popupEnabled: false
+            popupEnabled: false,
+            highlightOptions: { haloOpacity: 0, fillOpacity: 0 } // the popup shows which pin is meant
         });
 
         window.PortfolioRoom.fit(mapView);
-        window.PortfolioRoom.basemap(map, "streets-navigation-vector", "streets-night-vector");
+        window.PortfolioRoom.basemap(map, "streets-navigation-vector", "dark-gray-vector");
 
         mapView.on("click", function (event) {
             var mapPoint = event.mapPoint;

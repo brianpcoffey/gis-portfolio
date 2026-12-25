@@ -92,7 +92,8 @@ if (typeof loadPlantOpsMap !== 'function') {
             container: 'plantOpsMap',
             map: plantOpsMapInstance,
             center: [-98.5795, 39.8283], // Center of North America (USA)
-            zoom: 4
+            zoom: 4,
+            highlightOptions: { haloOpacity: 0, fillOpacity: 0 } // the popup shows which pin is meant
         });
 
         if (basemapSelect) {
@@ -240,9 +241,9 @@ function describeDashboardCharts(data) {
 }
 
 function updateDashboardBadges(data) {
-    $('#badgeActiveShipments').text(`${data.activeShipments ?? 0} Active Shipments`);
-    $('#badgeOpenOrders').text(`${data.openOrders ?? 0} Open Orders`);
-    $('#badgeLowStock').text(`${data.lowStockAlerts ?? 0} Low Stock`);
+    $('#badgeActiveShipments').text(PortfolioFormat.number(data.activeShipments ?? 0));
+    $('#badgeOpenOrders').text(PortfolioFormat.number(data.openOrders ?? 0));
+    $('#badgeLowStock').text(PortfolioFormat.number(data.lowStockAlerts ?? 0)).toggleClass('is-low', (data.lowStockAlerts ?? 0) > 0);
 }
 
 // The three graphs (graph.js draws them, and again when their width changes).

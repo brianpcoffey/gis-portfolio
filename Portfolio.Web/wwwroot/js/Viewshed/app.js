@@ -23,6 +23,7 @@
 
     // Seeded LCG shared with the other pages (PortfolioCharts.rng); one call advances it one step.
     var rng = PortfolioCharts.rng(20260718);
+    var mix = PortfolioCharts.mix;
     var width = 24;
     var height = 24;
     var elevation = [];
@@ -146,34 +147,34 @@
     }
 
     function drawGrid(result) {
-        grid.replaceChildren();
+        // Cells that stay are recolored, so that the view spreads over the land.
+        if (grid.children.length !== width * height) { grid.replaceChildren(); }
         grid.style.gridTemplateColumns = "repeat(" + width + ", 1fr)";
         var min = Math.min.apply(null, elevation);
         var max = Math.max.apply(null, elevation);
         var range = Math.max(1, max - min);
-        // The legend swatch carries the observer colour, so read it rather than repeat a literal.
-        var swatch = document.querySelector(".viewshed-swatch-observer");
-        var observerColor = swatch ? getComputedStyle(swatch).backgroundColor : "";
 
         for (var y = 0; y < height; y++) {
             for (var x = 0; x < width; x++) {
                 var idx = y * width + x;
-                var cell = document.createElement("div");
-                cell.className = "raster-cell viewshed-cell";
-                cell.dataset.x = x;
-                cell.dataset.y = y;
-
-                var shade = Math.round(60 + ((elevation[idx] - min) / range) * 160);
-                if (x === observerX && y === observerY) {
-                    cell.style.backgroundColor = observerColor;
-                } else if (result && result.visibility[idx] === 1) {
-                    cell.style.backgroundColor = "rgba(56, 161, 105, " + (0.35 + ((elevation[idx] - min) / range) * 0.6) + ")";
-                } else if (result) {
-                    cell.style.backgroundColor = "rgb(" + Math.round(shade * 0.45) + "," + Math.round(shade * 0.45) + "," + Math.round(shade * 0.5) + ")";
-                } else {
-                    cell.style.backgroundColor = "rgb(" + shade + "," + shade + "," + shade + ")";
+                var cell = grid.children[idx];
+                if (!cell) {
+                    cell = document.createElement("div");
+                    cell.className = "raster-cell viewshed-cell";
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    grid.appendChild(cell);
                 }
-                grid.appendChild(cell);
+
+                // Before the first run: land. After it: what the observer sees lies in the sun, the rest in the shade.
+                // The higher, the lighter. (.viewshed-swatch-* in spatialcompute.css are the middle of the last two.)
+                var share = (elevation[idx] - min) / range;
+                cell.style.backgroundColor = !result ? mix("#6f655a", "#efe9e0", share)
+                    : result.visibility[idx] === 1 ? mix("#d9a441", "#fae7bd", share)
+                        : mix("#33302c", "#77716a", share);
+                cell.classList.toggle("is-observer", x === observerX && y === observerY);
+                // Farther cells turn later.
+                cell.style.setProperty("--wait", (Math.hypot(x - observerX, y - observerY) / (width * 1.4)).toFixed(2));
             }
         }
         grid.setAttribute("aria-label", "Viewshed visibility grid, " + width + " by " + height + " cells, observer at column " +

@@ -373,7 +373,7 @@
         if (element.isOpen) {
             return { stroke: "var(--text-muted)", width: 0.5, opacity: 0.75, dashed: true };
         }
-        return { stroke: "var(--text-muted)", width: 0.45, opacity: trace ? 0.35 : 0.7 };
+        return { stroke: "var(--text-muted)", width: 0.55, opacity: trace ? 0.35 : 0.7 };
     }
 
     function drawElement(element, style, dimmed) {
@@ -474,7 +474,7 @@
         var cy = projectY(source.lat);
 
         svg.appendChild(svgEl("rect", {
-            x: (cx - 1.8).toFixed(2), y: (cy - 1.8).toFixed(2), width: "3.6", height: "3.6", rx: "0.4",
+            x: (cx - 1.8).toFixed(2), y: (cy - 1.8).toFixed(2), width: "3.6", height: "3.6", rx: "1.1",
             fill: "var(--surface)", stroke: "var(--text)", "stroke-width": "0.35"
         }));
 

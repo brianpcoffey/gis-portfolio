@@ -23,45 +23,82 @@
     min-height: 420px;
 }
 
-.spatial-compute-page .spatial-point,
-.spatial-compute-page .spatial-node {
+/* Telemetry: one dot per cell, larger with more events (--size), on a fine grid. */
+.spatial-compute-page .spatial-stage {
+    background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
+    background-size: 44px 44px;
+    background-position: 50% 50%;
+}
+
+.spatial-compute-page .spatial-point {
+    --dot: var(--graph);
     position: absolute;
-    width: 0.8rem;
-    height: 0.8rem;
-    border-radius: 999px;
-    background: var(--bs-info);
-    box-shadow: 0 0 0 0.25rem rgba(var(--bs-info-rgb), 0.18);
-    transform: translate(-50%, -50%);
+    width: calc(22px * var(--size, 1));
+    height: calc(22px * var(--size, 1));
+    margin: calc(-11px * var(--size, 1)) 0 0 calc(-11px * var(--size, 1));
+    border: 3px solid var(--graph-card);
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 0 9px color-mix(in srgb, var(--dot) 16%, transparent), 0 3px 10px rgba(0, 0, 0, 0.2);
+    animation: dot-in 0.6s var(--bouncy) backwards;
 }
 
 .spatial-compute-page .spatial-point.anomaly {
-    background: var(--bs-danger);
-    box-shadow: 0 0 0 0.25rem rgba(var(--bs-danger-rgb), 0.22);
+    --dot: var(--status-danger-fill);
 }
 
-.spatial-compute-page .spatial-node.route {
-    background: var(--bs-success);
-    box-shadow: 0 0 0 0.25rem rgba(var(--bs-success-rgb), 0.22);
+@keyframes dot-in {
+    from { transform: scale(0); }
 }
 
-.spatial-compute-page .spatial-line {
-    stroke: var(--bs-success);
-    stroke-width: 4;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    fill: none;
-}
-
-.spatial-compute-page .triangle-shape {
-    fill: rgba(var(--bs-primary-rgb), 0.24);
-    stroke: rgba(var(--bs-primary-rgb), 0.9);
-    stroke-width: 2;
-}
-
+.spatial-compute-page .triangle-shape,
 .spatial-compute-page .clip-shape {
-    fill: color-mix(in srgb, var(--bs-teal) 24%, transparent);
-    stroke: color-mix(in srgb, var(--bs-teal) 95%, transparent);
-    stroke-width: 2;
+    fill: color-mix(in srgb, var(--graph) 18%, transparent);
+    stroke: var(--graph);
+    stroke-width: 0.9;
+    stroke-linejoin: round;
+    animation: shape-in 0.7s var(--smooth) backwards;
+}
+
+.spatial-compute-page .triangle-shape:nth-of-type(3n + 1) { fill: color-mix(in srgb, var(--graph) 34%, transparent); }
+.spatial-compute-page .triangle-shape:nth-of-type(3n + 2) { fill: color-mix(in srgb, var(--graph) 10%, transparent); }
+
+.spatial-compute-page .corner {
+    fill: var(--graph-card);
+    stroke: var(--graph);
+    stroke-width: 0.9;
+}
+
+@keyframes shape-in {
+    from { opacity: 0; }
+}
+
+/* Clusters: the discs of a cluster melt into one soft shape under its points. */
+.spatial-compute-page .cluster-reach {
+    opacity: 0.16;
+    animation: reach-in 0.8s var(--smooth) backwards;
+}
+
+@keyframes reach-in {
+    from { opacity: 0; }
+}
+
+/* Zones: soft fields with white joints, and the count in the middle. */
+.spatial-compute-page .zone {
+    stroke: var(--surface-2);
+    stroke-width: 1;
+    stroke-linejoin: round;
+    transition: fill-opacity 0.6s var(--smooth);
+}
+
+.spatial-compute-page .zone-pill {
+    fill: var(--surface);
+    fill-opacity: 0.94;
+}
+
+.spatial-compute-page .zone-count {
+    font-weight: 700;
+    letter-spacing: -0.02em;
 }
 
 .spatial-compute-page .raster-grid {
@@ -74,9 +111,52 @@
     overflow: hidden;
 }
 
+.spatial-compute-page .raster-grid:not(:empty) {
+    animation: land-in 0.9s var(--smooth) backwards;
+}
+
+@keyframes land-in {
+    from { clip-path: circle(0 at 0 0); }
+    to { clip-path: circle(150% at 0 0); }
+}
+
 .spatial-compute-page .raster-cell {
+    position: relative;
     min-width: 0;
     min-height: 0;
+    transition: background-color 0.45s ease calc(var(--wait, 0) * 0.7s);
+}
+
+/* The observer: the blue dot of a map. */
+.spatial-compute-page .raster-cell.is-observer {
+    z-index: 1;
+}
+
+.spatial-compute-page .is-observer::before,
+.spatial-compute-page .is-observer::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 22px;
+    height: 22px;
+    margin: -11px 0 0 -11px;
+    border-radius: 50%;
+    background: #0a6cff;
+}
+
+.spatial-compute-page .is-observer::before {
+    animation: observer-pulse 2.4s ease-out infinite;
+}
+
+.spatial-compute-page .is-observer::after {
+    border: 3.5px solid #fff;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes observer-pulse {
+    from { transform: scale(0.9); opacity: 0.5; }
+    to { transform: scale(3); opacity: 0; }
 }
 
 .spatial-compute-page .viewshed-cell {
@@ -105,16 +185,17 @@
 }
 
 .spatial-compute-page .viewshed-swatch-visible {
-    background: rgba(var(--accent-rgb), 0.8);
+    background: #ecc981;
 }
 
 /* Stands for a mid-elevation hidden cell; Viewshed/app.js shades the real cells by elevation. */
 .spatial-compute-page .viewshed-swatch-hidden {
-    background: #3a3a45;
+    background: #55514b;
 }
 
 .spatial-compute-page .viewshed-swatch-observer {
-    background: var(--bs-primary);
+    border-radius: 50%;
+    background: #0a6cff;
 }
 
 .spatial-compute-page .sample-json {

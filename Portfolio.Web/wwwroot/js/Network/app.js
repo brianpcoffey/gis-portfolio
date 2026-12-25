@@ -400,7 +400,7 @@
     function updateKpis(result) {
         if (result.distanceKm != null) {
             var mi = result.distanceKm * 0.621371;
-            kpiDistance.textContent = Fmt.number(result.distanceKm, { decimals: 1 }) + " / " + Fmt.number(mi, { decimals: 1 }) + " mi";
+            kpiDistance.textContent = Fmt.number(result.distanceKm, { decimals: 1 }) + " / " + Fmt.number(mi, { decimals: 1 });
         } else {
             kpiDistance.textContent = "—";
         }

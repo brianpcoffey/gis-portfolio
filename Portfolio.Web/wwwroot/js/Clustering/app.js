@@ -160,7 +160,8 @@
         charts.svg.clear(svg);
         var list = labelled || points.map(function (p) { return { x: p.x, y: p.y, clusterId: -2 }; });
         var palette = charts.palette(8);
-        var unclustered = charts.status("info");
+        var unclustered = "var(--graph)";
+        drawReach(list, palette);
         list.forEach(function (p) {
             if (p.clusterId >= 0 && markerFor(p.clusterId) !== "circle") {
                 svg.appendChild(shapedMarker(p, palette[p.clusterId % palette.length]));
@@ -181,6 +182,22 @@
                 circle.setAttribute("fill", palette[p.clusterId % palette.length]);
             }
             svg.appendChild(circle);
+        });
+    }
+
+    // How far each point of a cluster reaches (epsilon). In one group per cluster, so that the discs melt into one shape.
+    function drawReach(list, palette) {
+        var groups = {};
+        list.forEach(function (p) {
+            if (p.clusterId < 0) { return; }
+            var group = groups[p.clusterId];
+            if (!group) {
+                group = groups[p.clusterId] = charts.svg.el("g", { "class": "cluster-reach", fill: palette[p.clusterId % palette.length] });
+                svg.appendChild(group);
+            }
+            group.appendChild(charts.svg.el("circle", {
+                cx: (p.x * 100).toFixed(2), cy: (100 - p.y * 100).toFixed(2), r: (Number(epsilonInput.value) * 100).toFixed(1)
+            }));
         });
     }
 

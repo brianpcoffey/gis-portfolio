@@ -3,6 +3,7 @@
     "use strict";
 
     var fmt = window.PortfolioFormat;
+    var charts = window.PortfolioCharts;
 
     var widthInput = document.getElementById("terrainWidth");
     var heightInput = document.getElementById("terrainHeight");
@@ -86,18 +87,23 @@
     }
 
     function renderRaster(width, height, values, mode, nativeAccelerated) {
-        grid.replaceChildren();
+        // Cells that stay are recolored, so one picture turns into the next.
+        if (grid.children.length !== values.length) { grid.replaceChildren(); }
         grid.style.gridTemplateColumns = "repeat(" + width + ", 1fr)";
-        values.forEach(function (value) {
-            var cell = document.createElement("div");
-            cell.className = "raster-cell";
-            if (mode === "hillshade") {
-                cell.style.backgroundColor = "rgb(" + value + "," + value + "," + value + ")";
-            } else {
-                var pct = Math.max(0, Math.min(1, value));
-                cell.style.backgroundColor = "rgba(220, 53, 69, " + (0.15 + pct * 0.85) + ")";
+        values.forEach(function (value, i) {
+            var cell = grid.children[i];
+            if (!cell) {
+                cell = document.createElement("div");
+                cell.className = "raster-cell";
+                grid.appendChild(cell);
             }
-            grid.appendChild(cell);
+            // Both ramps get darker or lighter all the way, so they also read without color.
+            var share = Math.max(0, Math.min(1, mode === "hillshade" ? value / 255 : value));
+            cell.style.backgroundColor = mode === "hillshade"
+                ? charts.mix("#2b2723", "#f8f3ea", share)
+                : share < 0.5 ? charts.mix("#fdf0d9", "#f2953a", share * 2) : charts.mix("#f2953a", "#8c1c13", share * 2 - 1);
+            // From one corner to the other.
+            cell.style.setProperty("--wait", ((i % width + Math.floor(i / width)) / (width + height)).toFixed(2));
         });
 
         kpiCells.textContent = fmt.number(width * height);

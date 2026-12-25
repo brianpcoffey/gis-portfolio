@@ -74,6 +74,8 @@
             });
             point.style.left = normalize(aggregate.centerLongitude, -117.22, -117.16) + "%";
             point.style.top = (100 - normalize(aggregate.centerLatitude, 34.04, 34.08)) + "%";
+            // The more events, the larger.
+            point.style.setProperty("--size", String(Math.min(2, 1 + (aggregate.count - 1) * 0.25)));
             stage.appendChild(point);
 
             aggregateList.appendChild(PortfolioDom.el("div",

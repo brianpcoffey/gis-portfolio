@@ -69,8 +69,7 @@
 .kpi-tile,
 .theme-stat {
     display: flex;
-    flex-direction: column-reverse;
-    justify-content: flex-end;
+    flex-direction: column;
     height: 100%;
     margin: 0;
     padding: 13px 16px 11px;
@@ -87,7 +86,7 @@
 .theme-stat .h4 {
     margin: 0;
     color: var(--text);
-    font-family: ui-rounded, inherit;
+    font-family: ui-rounded, -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif;
     font-size: 1.75rem;
     font-weight: 700;
     line-height: 1.15;
@@ -98,11 +97,23 @@
 .kpi__label,
 .kpi-label,
 .theme-stat small {
+    order: -1;
     margin: 0 0 2px;
     color: var(--text-muted);
     font-size: 0.85rem;
     font-weight: 500;
     line-height: 1.3;
+}
+
+/* Two by two on a phone; the last of three takes the whole row. */
+@media (max-width: 767.98px) {
+    [class*="col-md-"]:has(> .kpi-card) {
+        width: 50%;
+    }
+
+    [class*="col-md-"]:has(> .kpi-card):last-child:nth-child(odd) {
+        width: 100%;
+    }
 }
 
 .kpi--accent .kpi__value { color: var(--accent-text); }

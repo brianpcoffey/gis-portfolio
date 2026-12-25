@@ -35,39 +35,86 @@
     stroke: var(--status-danger-fill);
 }
 
-.score-bar-container {
-    height: 4px;
-    background: var(--border);
-    border-radius: 3px;
-    overflow: hidden;
-    margin-top: 4px;
+/* A home in the list: its number as on the pin, the facts, and the score as a ring that fills. */
+@property --score {
+    syntax: "<percentage>";
+    inherits: true;
+    initial-value: 0%;
 }
 
-.score-bar-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 0.6s ease;
+.home-result {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 10px;
+    align-items: start;
+    padding: 12px;
+    border-radius: 18px;
+    background: var(--well);
+    cursor: pointer;
+    transition: scale 0.4s var(--bouncy), background-color 0.2s;
 }
 
-.score-bar-fill.score-excellent {
-    background: var(--status-success-fill);
+.home-result + .home-result {
+    margin-top: 8px;
 }
 
-.score-bar-fill.score-good {
-    background: var(--status-warning-fill);
+.home-result:hover {
+    background: color-mix(in srgb, var(--text) 9%, var(--well));
 }
 
-.score-bar-fill.score-fair {
-    background: var(--status-danger-fill);
+.home-result:active {
+    scale: 0.98;
 }
 
-@media (prefers-reduced-motion: reduce) {
-    .weight-bar-fill,
-    .score-bar-fill,
-    #budgetRing {
-        transition: none;
-    }
+.home-result__rank {
+    display: grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: var(--rank, var(--map-muted));
+    color: #fff;
+    font-size: 0.9rem;
+    font-weight: 700;
 }
+
+.home-result__facts > * {
+    display: block;
+}
+
+.home-result__facts strong {
+    line-height: 1.25;
+}
+
+.home-result__facts small {
+    color: var(--text-muted);
+    font-size: 0.78rem;
+    line-height: 1.4;
+}
+
+.home-result__score {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    font-size: 0.9rem;
+    font-weight: 700;
+    transition: --score 1.1s var(--smooth);
+}
+
+.home-result__score::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: conic-gradient(var(--ring) var(--score), var(--track) 0);
+    mask: radial-gradient(closest-side, transparent calc(100% - 5.5px), #000 calc(100% - 5px));
+}
+
+.score-excellent { --ring: var(--status-success-fill); }
+.score-good { --ring: var(--status-warning-fill); }
+.score-fair { --ring: var(--status-danger-fill); }
 
 @media (max-width: 767.98px) {
     .weight-budget-ring svg {

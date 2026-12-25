@@ -344,106 +344,80 @@ html:not(.js) #themeToggle {
     position: relative;
 }
 
-/* ---- The five tints, one per group of demos, and the five colors of a drawing ---- */
+/* ---- One accent per group of demos. A drawing is gray (paper, soft) with this accent in three steps (mid, deep, pop),
+   on a white card. Six-digit colors only: scenes.js adds an alpha to them. ---- */
+
+[class*="tint-"] {
+    --panel: #ffffff;
+    --ink: var(--text);
+    --d-paper: #eceef1;
+    --d-soft: #dadee4;
+}
+
+.dark-mode [class*="tint-"] {
+    --panel: #1c1e21;
+    --d-paper: #2b2e33;
+    --d-soft: #3a3e45;
+}
 
 .tint-Places {
-    --panel: #ddefe4;
-    --ink: #10291f;
-    --d-paper: #ffffff;
-    --d-soft: #c3e2cf;
-    --d-mid: #86bf9d;
+    --d-mid: #a9d3bd;
     --d-deep: #1f6f52;
-    --d-pop: #ec7a3c;
+    --d-pop: #3fa37c;
 }
 
 .tint-Routes {
-    --panel: #dde9f8;
-    --ink: #0f2136;
-    --d-paper: #ffffff;
-    --d-soft: #c3d8f1;
-    --d-mid: #83aee0;
-    --d-deep: #1d5ea8;
-    --d-pop: #ef7d35;
+    --d-mid: #a9c8f2;
+    --d-deep: #1d5fc4;
+    --d-pop: #4b8ff0;
 }
 
 .tint-Land {
-    --panel: #f3e8d3;
-    --ink: #2c2008;
-    --d-paper: #fffdf8;
-    --d-soft: #e6d3ab;
-    --d-mid: #c8a463;
-    --d-deep: #7d5312;
-    --d-pop: #f0983a;
+    --d-mid: #e2c99c;
+    --d-deep: #94671d;
+    --d-pop: #d79a34;
 }
 
 .tint-Patterns {
-    --panel: #e8e4f8;
-    --ink: #1e1735;
-    --d-paper: #ffffff;
-    --d-soft: #d3cbf1;
-    --d-mid: #a596de;
-    --d-deep: #5b40a8;
-    --d-pop: #e8689a;
+    --d-mid: #c0b9ee;
+    --d-deep: #5546c0;
+    --d-pop: #8a7cec;
 }
 
 .tint-Operations {
-    --panel: #fae3dc;
-    --ink: #341509;
-    --d-paper: #ffffff;
-    --d-soft: #f2c8bb;
-    --d-mid: #dc9682;
-    --d-deep: #a33e22;
-    --d-pop: #e8a033;
+    --d-mid: #f2bda8;
+    --d-deep: #c0451f;
+    --d-pop: #ea7c4a;
 }
 
 .dark-mode .tint-Places {
-    --panel: #11231c;
-    --ink: #dff2e8;
-    --d-paper: #e3efe8;
-    --d-soft: #1d3d30;
-    --d-mid: #3b7d60;
-    --d-deep: #57b88f;
-    --d-pop: #ff9a63;
+    --d-mid: #2f6750;
+    --d-deep: #5cc39a;
+    --d-pop: #8fdcbc;
 }
 
 .dark-mode .tint-Routes {
-    --panel: #101e2f;
-    --ink: #dfeaf8;
-    --d-paper: #dfe8f3;
-    --d-soft: #1d3856;
-    --d-mid: #3c6ea6;
-    --d-deep: #68a8ef;
-    --d-pop: #ff9d5c;
+    --d-mid: #2f5487;
+    --d-deep: #6aa9f7;
+    --d-pop: #a0caff;
 }
 
 .dark-mode .tint-Land {
-    --panel: #271e10;
-    --ink: #f8ecd6;
-    --d-paper: #f1e8d8;
-    --d-soft: #46361b;
-    --d-mid: #8a6b34;
-    --d-deep: #cf9d4b;
-    --d-pop: #ffb35c;
+    --d-mid: #6d5429;
+    --d-deep: #dcab57;
+    --d-pop: #f3cd8b;
 }
 
 .dark-mode .tint-Patterns {
-    --panel: #1d182f;
-    --ink: #ebe6fb;
-    --d-paper: #e8e5f3;
-    --d-soft: #372e58;
-    --d-mid: #6553a5;
-    --d-deep: #a48fec;
-    --d-pop: #ff8db8;
+    --d-mid: #4b4194;
+    --d-deep: #a195f6;
+    --d-pop: #c7bfff;
 }
 
 .dark-mode .tint-Operations {
-    --panel: #2b1711;
-    --ink: #fbe7e0;
-    --d-paper: #f5e6e0;
-    --d-soft: #502a1e;
-    --d-mid: #98513b;
-    --d-deep: #ee8a6a;
-    --d-pop: #ffc061;
+    --d-mid: #7f3a24;
+    --d-deep: #f28c66;
+    --d-pop: #ffb898;
 }
 
 /* ---- Demo tiles, on the home page and in the list ---- */
@@ -503,22 +477,18 @@ html:not(.js) #themeToggle {
     position: absolute;
     inset: 0;
     z-index: -1;
-    background: radial-gradient(circle at calc((var(--x, 0) + 1) * 50%) calc((var(--y, 0) + 1) * 50%), var(--d-paper), transparent 62%);
+    background: radial-gradient(circle at calc((var(--x, 0) + 1) * 50%) calc((var(--y, 0) + 1) * 50%), var(--d-mid), transparent 62%);
     opacity: 0;
     transition: opacity 0.5s;
 }
 
 .tile.leans {
-    transform: perspective(1100px) rotateX(calc(var(--y) * -5deg)) rotateY(calc(var(--x) * 6deg));
+    transform: perspective(1100px) rotateX(calc(var(--y) * -2.5deg)) rotateY(calc(var(--x) * 3deg));
     box-shadow: calc(var(--x) * -14px) calc(24px + var(--y) * -10px) 50px rgba(0, 0, 0, 0.16);
 }
 
 .tile.leans::before {
-    opacity: 0.5;
-}
-
-.dark-mode .tile.leans::before {
-    opacity: 0.09;
+    opacity: 0.16;
 }
 
 .tile.leans .drawing {

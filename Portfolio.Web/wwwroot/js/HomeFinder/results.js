@@ -5,7 +5,12 @@
     const state = HF.state;
     const announce = HF.announce;
 
-    function getScoreBarClass(score) {
+    /** The token of a rank's color, on its pin as in the list: the best three, the next four, the rest. */
+    function rankColor(rank) {
+        return rank <= 3 ? "map-series-3" : rank <= 7 ? "map-series-1" : "map-muted";
+    }
+
+    function getScoreClass(score) {
         if (score >= 70) return "score-excellent";
         if (score >= 40) return "score-good";
         return "score-fair";
@@ -30,28 +35,20 @@
 
         const html = results.map(p => {
             const scorePct = Math.min(Math.max(p.compositeScore, 0), 100);
-            const barClass = getScoreBarClass(p.compositeScore);
 
             return `
-            <div class="card theme-card mb-2 p-2" style="cursor:pointer;"
+            <div class="home-result"
                  data-property-id="${p.propertyId}" tabindex="0" role="button"
                  aria-label="View property #${p.rank} at ${PortfolioDom.escapeHtml(p.street)}">
-                <div class="d-flex justify-content-between align-items-start">
-                    <div class="flex-grow-1 me-2">
-                        <strong class="small">#${p.rank}</strong>
-                        <span class="small ms-1">${PortfolioDom.escapeHtml(p.street)}</span>
-                        <div class="theme-text-muted" style="font-size:.75rem;">
-                            $${p.price.toLocaleString()} \u2014 ${p.bedrooms}bd/${p.bathrooms}ba \u2014 ${p.lotSqft.toLocaleString()} sqft \u2014 ${pricePerSqft(p)}/sqft
-                        </div>
-                        <div class="theme-text-muted" style="font-size:.7rem;">
-                            ${PortfolioDom.escapeHtml(p.propertyType)} \u00b7 Built ${p.yearBuilt} \u00b7 ${p.garageSpaces}-car garage${p.hasPool ? " \u00b7 Pool" : ""} \u00b7 School ${p.schoolRating}
-                        </div>
-                        <div class="score-bar-container" aria-label="Composite score: ${scorePct}%">
-                            <div class="score-bar-fill ${barClass}" style="width: 0%;" data-target-width="${scorePct}"></div>
-                        </div>
-                    </div>
-                    <span class="badge bg-success">${p.compositeScore}</span>
+                <span class="home-result__rank" data-color="${rankColor(p.rank)}" aria-hidden="true">${p.rank}</span>
+                <div class="home-result__facts">
+                    <strong>${PortfolioDom.escapeHtml(p.street)}</strong>
+                    <span>$${p.price.toLocaleString()}</span>
+                    <small>${p.bedrooms} bd \u00b7 ${p.bathrooms} ba \u00b7 ${p.lotSqft.toLocaleString()} sqft \u00b7 ${pricePerSqft(p)}/sqft</small>
+                    <small>${PortfolioDom.escapeHtml(p.propertyType)} \u00b7 Built ${p.yearBuilt} \u00b7 ${p.garageSpaces}-car garage${p.hasPool ? " \u00b7 Pool" : ""} \u00b7 School ${p.schoolRating}</small>
                 </div>
+                <span class="home-result__score ${getScoreClass(p.compositeScore)}" data-score="${scorePct}" role="img"
+                      aria-label="Composite score: ${p.compositeScore}">${Math.round(p.compositeScore)}</span>
             </div>`;
         }).join("");
 
@@ -59,9 +56,8 @@
         announce(`${results.length} ${results.length === 1 ? "property" : "properties"} found`);
 
         requestAnimationFrame(() => {
-            panel.querySelectorAll(".score-bar-fill[data-target-width]").forEach(bar => {
-                bar.style.width = bar.dataset.targetWidth + "%";
-            });
+            panel.querySelectorAll("[data-color]").forEach(number => number.style.setProperty("--rank", `var(--${number.dataset.color})`));
+            panel.querySelectorAll("[data-score]").forEach(ring => ring.style.setProperty("--score", ring.dataset.score + "%"));
         });
 
         panel.querySelectorAll("[data-property-id]").forEach(card => {
@@ -86,5 +82,5 @@
         });
     }
 
-    Object.assign(HF, { pricePerSqft, renderResults });
+    Object.assign(HF, { rankColor, pricePerSqft, renderResults });
 }(window.HomeFinder));

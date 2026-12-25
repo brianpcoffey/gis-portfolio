@@ -107,8 +107,8 @@
             svg.appendChild(charts.svg.el("circle", {
                 cx: point.x * 100,
                 cy: 100 - point.y * 100,
-                r: "1.4",
-                fill: "currentColor"
+                r: "1.5",
+                "class": "corner"
             }));
         });
     }
