@@ -283,7 +283,7 @@
             var t = still ? 1 : Math.min(1, Math.max(0, (age - 0.7 - n * 0.13) / 0.7));
             if (!t) { return; }
             var bounce = 1 - Math.pow(1 - t, 3) + Math.sin(t * Math.PI) * 0.12;
-            var at = spot(pin[0], pin[1], high), size = mix(Math.min(74, width * 0.12), Math.min(44, width * 0.075), tilt) * bounce;
+            var at = spot(pin[0], pin[1], high), size = mix(Math.min(74, width * 0.12), Math.min(44, width * 0.075, side * 0.15), tilt) * bounce;
             var hover = still ? 0 : Math.sin(age * 1.6 + n * 1.7) * 2.5;
             ctx.setTransform(dense, 0, 0, dense, dense * at[0], dense * at[1]);
             ctx.fillStyle = 'rgba(0, 0, 0, 0.2)'; ctx.beginPath(); ctx.ellipse(0, 0, size * 0.22, size * 0.09, 0, 0, 7); ctx.fill();

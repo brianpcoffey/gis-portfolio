@@ -39,6 +39,19 @@
         input.before(box);
         box.append(input, pill);
 
+        // A field left empty gets its last number back, one outside its limits the nearest that is allowed.
+        // First of all listeners, so that a demo never sees anything else.
+        var last = input.value;
+        input.addEventListener("change", function () {
+            var value = input.value === "" ? NaN : Number(input.value);
+            if (!isFinite(value)) { input.value = last; return; }
+            if (!places) { value = Math.round(value); }
+            if (input.min !== "") { value = Math.max(value, Number(input.min)); }
+            if (input.max !== "") { value = Math.min(value, Number(input.max)); }
+            if (value !== Number(input.value)) { input.value = String(value); }
+            last = input.value;
+        }, true);
+
         // To the next whole step. (stepUp() counts from `min`: from 200 with min 1 and step 5 it goes to 201.)
         function nudge(up) {
             if (input.disabled) { return; }

@@ -65,6 +65,11 @@
    or a <div> with aria-describedby from the value to the label. The demos' older names look the same. ---- */
 
 .kpi,
+/* Where a pressed button leads to its results (ui.js), they stop below the fixed bar. */
+.card {
+    scroll-margin-top: calc(var(--bar) + 12px);
+}
+
 .kpi-card,
 .kpi-tile,
 .theme-stat {
@@ -105,6 +110,15 @@
     line-height: 1.3;
 }
 
+/* A figure stays on one line: in a narrow card it is smaller. */
+[class*="col"] > .kpi-card {
+    container-type: inline-size;
+}
+
+[class*="col"] > .kpi-card > .kpi-value {
+    font-size: clamp(1.1rem, 20cqi, 1.75rem);
+}
+
 /* Two by two on a phone; the last of three takes the whole row. */
 @media (max-width: 767.98px) {
     [class*="col-md-"]:has(> .kpi-card) {
@@ -133,7 +147,8 @@
     color: var(--text);
 }
 
-.legend > li {
+.legend > li,
+.legend__item {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;

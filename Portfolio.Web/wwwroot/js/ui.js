@@ -59,18 +59,31 @@
     };
   }
 
+  // The button that was pressed last, or null after any other control was changed.
+  var pressed = null;
+  document.addEventListener("click", function (e) { pressed = e.target.closest ? e.target.closest("button") : null; }, true);
+  document.addEventListener("change", function () { pressed = null; }, true);
+
+  // Where the results are below the controls (on a phone), a pressed button leads to them.
+  // The pages that are a map show it themselves (PortfolioRoom.show).
+  function lead(region) {
+    if (!region || region.closest(".mapped") || region.getBoundingClientRect().top < g.innerHeight * 0.6) { return; }
+    region.scrollIntoView({ block: "start", behavior: document.documentElement.dataset.motion === "reduce" ? "auto" : "smooth" });
+  }
+
   // runAction({ trigger, alert, region, request, render, summary }): hide alert -> busy -> await
   // request() -> render(result) -> announce(summary(result)); on error show alert; always done().
   // A summary that returns "" announces nothing (a page uses that to drop a stale result). An error is
   // announced only when there is no alert box to show it in: the box is role="alert", so it speaks itself.
   function runAction(opts) {
-    var al = opts.alert;
+    var al = opts.alert, asked = Boolean(pressed) && pressed === opts.trigger;
     if (al && al.hide) { al.hide(); }
     var done = busy({ buttons: [opts.trigger], region: opts.region });
     return Promise.resolve()
       .then(function () { return opts.request(); })
       .then(function (result) {
         if (opts.render) { opts.render(result); }
+        if (asked) { lead(opts.region); }
         if (opts.summary) {
           var text = opts.summary(result);
           if (text) { announce(text); }
@@ -84,11 +97,26 @@
       .then(function (r) { done(); return r; });
   }
 
+  // oneAtATime(run) -> go(). run() returns a promise; a go() in the meantime is taken up once it has settled,
+  // so that the last wish wins and no two answers cross.
+  function oneAtATime(run) {
+    var running = false, again = false;
+    return function go() {
+      if (running) { again = true; return; }
+      running = true;
+      run().then(function () {
+        running = false;
+        if (again) { again = false; go(); }
+      });
+    };
+  }
+
   g.PortfolioUi = {
     announce: announce,
     inlineAlert: inlineAlert,
     busy: busy,
     runAction: runAction,
+    oneAtATime: oneAtATime,
     escapeHtml: function (s) { return g.PortfolioDom.escapeHtml(s); },
     el: function () { return g.PortfolioDom.el.apply(null, arguments); }
   };
