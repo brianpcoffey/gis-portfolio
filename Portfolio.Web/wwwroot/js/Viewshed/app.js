@@ -29,12 +29,18 @@
     var elevation = [];
     var observerX = 12;
     var observerY = 12;
-    var running = false;
+    var land = 0; // counts the lands: a view of an earlier one is not shown
+    var lastResult = null;
+
+    // A click elsewhere, or a turn of the slider, during a run waits for it and then goes out.
+    var compute = PortfolioUi.oneAtATime(run);
 
     heightInput.addEventListener("input", function () { heightValue.textContent = heightInput.value; });
-    runBtn.addEventListener("click", function () { onObserverInput(); run(); });
+    heightInput.addEventListener("change", function () { if (lastResult) { compute(); } });
+    runBtn.addEventListener("click", function () { onObserverInput(); compute(); });
     regenBtn.addEventListener("click", function () { rng(); regenerate(); });
     terrainSelect.addEventListener("change", regenerate);
+    sizeInput.addEventListener("change", regenerate);
     // Cells are mouse targets; the column/row inputs are the keyboard-operable equivalent (FE-A05).
     grid.addEventListener("click", onCellClick);
     observerXInput.addEventListener("change", onObserverInput);
@@ -50,8 +56,10 @@
         observerYInput.max = height - 1;
         setObserver(Math.floor(width / 2), Math.floor(height / 2));
         elevation = generateTerrain(terrainSelect.value, width, height);
+        land++;
         drawGrid(null);
         summary.textContent = "";
+        kpiVisible.textContent = kpiPct.textContent = "—";
     }
 
     function setObserver(x, y) {
@@ -59,18 +67,18 @@
         observerY = y;
         observerXInput.value = x;
         observerYInput.value = y;
+        kpiObserver.textContent = "(" + x + "," + y + ")";
     }
 
     // Typed column/row: clamp into the grid and move the marker; the next Compute uses it. The grid is
     // redrawn (shading cleared) only when the observer actually moved, so pressing Compute with the
     // observer where it already is does not blank the last result, nor leave it blank if the run fails.
     function onObserverInput() {
-        if (running) { return; }
         var x = Math.max(0, Math.min(width - 1, Math.round(Number(observerXInput.value) || 0)));
         var y = Math.max(0, Math.min(height - 1, Math.round(Number(observerYInput.value) || 0)));
         var moved = x !== observerX || y !== observerY;
         setObserver(x, y);
-        if (moved) { drawGrid(null); }
+        if (moved) { drawGrid(null); kpiVisible.textContent = kpiPct.textContent = "—"; }
     }
 
     function clampSize(value) {
@@ -113,22 +121,19 @@
             elevation: elevation
         };
 
-        running = true;
-        var releaseRegen = PortfolioUi.busy({ buttons: [regenBtn] });
-        PortfolioUi.runAction({
+        var of = land;
+        return PortfolioUi.runAction({
             trigger: runBtn,
             alert: alertBox,
             region: resultsPanel,
             request: function () { return apiPost(window.PortfolioApi.routes.spatialCompute.viewshed.compute, request); },
-            render: render,
+            render: function (result) { if (of === land) { render(result); } },
             summary: function (result) {
+                if (of !== land) { return ""; }
                 return fmt.number(result.visibleCells) + " of " + fmt.number(result.totalCells) + " cells visible (" +
                     fmt.percent(result.visibleCells / result.totalCells, { fraction: true }) + ") from observer (" +
                     result.observerX + "," + result.observerY + ").";
             }
-        }).then(function () {
-            running = false;
-            releaseRegen();
         });
     }
 
@@ -136,7 +141,6 @@
         drawGrid(result);
         kpiVisible.textContent = fmt.number(result.visibleCells);
         kpiPct.textContent = fmt.percent(result.visibleCells / result.totalCells, { fraction: true });
-        kpiObserver.textContent = "(" + result.observerX + "," + result.observerY + ")";
         kpiNative.textContent = fmt.yesNo(result.nativeAccelerated);
         summary.textContent = JSON.stringify({
             nativeAccelerated: result.nativeAccelerated,
@@ -147,6 +151,7 @@
     }
 
     function drawGrid(result) {
+        lastResult = result;
         // Cells that stay are recolored, so that the view spreads over the land.
         if (grid.children.length !== width * height) { grid.replaceChildren(); }
         grid.style.gridTemplateColumns = "repeat(" + width + ", 1fr)";
@@ -183,8 +188,8 @@
 
     function onCellClick(event) {
         var cell = event.target.closest(".viewshed-cell");
-        if (!cell || running) { return; }
+        if (!cell) { return; }
         setObserver(Number(cell.dataset.x), Number(cell.dataset.y));
-        run();
+        compute();
     }
 }());

@@ -96,6 +96,20 @@
         applySwipeFraction(parseFloat(swipeRange.value) / 100);
     });
 
+    // A click on a box of the picture picks that change. (The list below is the way for the keyboard.)
+    maskCanvas.addEventListener("click", function (event) {
+        if (!detection) { return; }
+        var area = maskCanvas.getBoundingClientRect(), x = (event.clientX - area.left) / area.width * scene.width,
+            y = (event.clientY - area.top) / area.height * scene.height;
+        var hit = detection.blobs.filter(function (b) { return x >= b.minX - 1 && x <= b.maxX + 2 && y >= b.minY - 1 && y <= b.maxY + 2; })
+            .sort(function (a, b) { return a.area - b.area; })[0];
+        selectedBlobId = !hit || hit.id === selectedBlobId ? 0 : hit.id;
+        renderBlobList();
+        drawMask();
+        var row = blobList.querySelector('[aria-pressed="true"]');
+        if (row) { blobList.scrollTop += row.getBoundingClientRect().top - blobList.getBoundingClientRect().top - 8; }
+    });
+
     blobList.addEventListener("click", function (event) {
         toggleBlobRow(event.target.closest ? event.target.closest("[data-blob-id]") : null);
     });
@@ -463,11 +477,11 @@
                     el("strong", { text: "#" + blob.id + " " + label }),
                     el("span", { text: blob.area + " px" })),
                 el("div", { class: "geo-cell-meta",
-                    text: "centroid (" + blob.centroidX.toFixed(1) + ", " + blob.centroidY.toFixed(1) +
-                        ") · mean magnitude " + blob.meanMagnitude.toFixed(3) }),
+                    text: "At " + Math.round(blob.centroidX) + ", " + Math.round(blob.centroidY) +
+                        " · size of change " + blob.meanMagnitude.toFixed(2) }),
                 el("div", { class: "progress mt-1 change-blob-confidence", role: "progressbar", "aria-label": "Relative confidence",
                     "aria-valuenow": percent, "aria-valuemin": "0", "aria-valuemax": "100" }, bar),
-                el("div", { class: "geo-cell-meta", text: "relative confidence " + percent + "%" }));
+                el("div", { class: "geo-cell-meta", text: percent + "% confidence" }));
         });
 
         blobList.replaceChildren.apply(blobList, rows);

@@ -24,10 +24,12 @@
     var points = [];
     var zones = [];
     var lastResult = null;
+    var set = 0; // counts the point sets: a join of an earlier one is not shown
 
     runBtn.addEventListener("click", run);
     regenBtn.addEventListener("click", function () { rng(); regenerate(); });
     zonesSelect.addEventListener("change", regenerate);
+    pointCountInput.addEventListener("change", regenerate);
     // Palette colours are resolved per theme, so repaint when the theme flips.
     charts.onThemeChange(function () {
         drawScene(lastResult);
@@ -44,6 +46,7 @@
         pointCountInput.value = count;
         points = [];
         lastResult = null;
+        set++;
         for (var i = 0; i < count; i++) {
             // Cluster points loosely around a few centers so zone counts vary.
             var mode = rng();
@@ -54,6 +57,9 @@
         drawScene(null);
         zoneTable.replaceChildren();
         summary.textContent = "";
+        kpiPoints.textContent = fmt.number(count);
+        kpiZones.textContent = fmt.number(zones.length);
+        kpiUnassigned.textContent = "—";
         charts.describe(svg, fmt.number(count) + " points over " + zones.length + " zones, not yet joined. Choose Run Spatial Join.");
     }
 
@@ -91,21 +97,22 @@
         ];
     }
 
-    // Runs the join; the regenerate button is guarded too so the points cannot change mid-request.
+    // Runs the join.
     function run() {
         var request = { points: points, zones: zones };
-        var releaseRegen = PortfolioUi.busy({ buttons: [regenBtn] });
+        var of = set;
         PortfolioUi.runAction({
             trigger: runBtn,
             alert: alertBox,
             region: resultsPanel,
             request: function () { return apiPost(window.PortfolioApi.routes.spatialCompute.overlay.spatialJoin, request); },
-            render: render,
+            render: function (result) { if (of === set) { render(result); } },
             summary: function (result) {
+                if (of !== set) { return ""; }
                 return "Spatial join complete: " + fmt.number(result.assignedCount) + " points assigned, " +
                     fmt.number(result.unassignedCount) + " outside all zones.";
             }
-        }).then(releaseRegen);
+        });
     }
 
     function render(result) {

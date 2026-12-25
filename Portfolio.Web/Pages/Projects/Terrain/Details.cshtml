@@ -19,9 +19,9 @@
 	<section class="panel">
 		<h2>Frontend Architecture</h2>
 		<ul>
-			<li><strong>Page:</strong> <code>Pages/Projects/Terrain/Index.cshtml</code> exposes raster dimensions, hillshade azimuth, and operation buttons.</li>
+			<li><strong>Page:</strong> <code>Pages/Projects/Terrain/Index.cshtml</code> exposes raster detail, hillshade azimuth, and operation buttons.</li>
 			<li><strong>Script:</strong> <code>wwwroot/js/Terrain/app.js</code> generates deterministic sample elevation grids and heatmap point sets, then posts to the backend through <code>apiPost</code>.</li>
-			<li><strong>Rendering:</strong> Hillshade values render as grayscale cells; heatmap values render as normalized red-opacity cells.</li>
+			<li><strong>Rendering:</strong> Both results are drawn on one canvas: hillshade values light a land colored by height, heatmap values run from yellow to dark red.</li>
 			<li><strong>UX:</strong> KPI cards expose cell count, native/fallback mode, and active operation so the demo can support a technical walkthrough.</li>
 			<li><strong>Future ArcGIS path:</strong> The same output could be encoded as PNG tiles or exposed through an ArcGIS-compatible tile endpoint.</li>
 		</ul>

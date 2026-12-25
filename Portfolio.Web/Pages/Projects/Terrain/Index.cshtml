@@ -19,12 +19,12 @@
 					<div class="card-body d-flex flex-column gap-3">
 						<div class="settings">
 							<div class="setting">
-								<label for="terrainWidth">Width</label>
-								<input id="terrainWidth" class="form-control" type="number" min="4" max="24" value="12" />
-							</div>
-							<div class="setting">
-								<label for="terrainHeight">Height</label>
-								<input id="terrainHeight" class="form-control" type="number" min="4" max="24" value="12" />
+								<label for="terrainSize">Detail</label>
+								<select id="terrainSize" class="form-select">
+									<option value="96">Coarse</option>
+									<option value="192" selected>Fine</option>
+									<option value="320">Finest</option>
+								</select>
 							</div>
 							<div class="setting setting-wide">
 								<label for="terrainAzimuth"><span>Sun direction</span> <span id="terrainAzimuthValue" class="setting-value" aria-hidden="true">315°</span></label>
@@ -49,8 +49,9 @@
 							<div class="col-md-4"><div class="kpi-card text-center"><div id="terrainKpiNative" class="kpi-value">No</div><div class="kpi-label">Native</div></div></div>
 							<div class="col-md-4"><div class="kpi-card text-center"><div id="terrainKpiMode" class="kpi-value">—</div><div class="kpi-label">Mode</div></div></div>
 						</div>
-						<div class="spatial-map-panel d-flex align-items-center justify-content-center p-3">
-							<div id="terrainGrid" class="raster-grid" role="img" aria-label="Raster output grid: no results yet"></div>
+						<div class="spatial-map-panel land">
+							<canvas id="terrainGrid" role="img" aria-label="Generated land, not shaded yet"></canvas>
+							<span id="terrainSun" class="land__sun" aria-hidden="true"></span>
 						</div>
 					</div>
 				</div>

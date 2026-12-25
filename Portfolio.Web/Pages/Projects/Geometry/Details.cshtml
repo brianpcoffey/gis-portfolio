@@ -19,7 +19,7 @@
 	<section class="panel">
 		<h2>Frontend Architecture</h2>
 		<ul>
-			<li><strong>Page:</strong> <code>Pages/Projects/Geometry/Index.cshtml</code> provides JSON coordinate input, bounding-box controls, operation buttons, KPI cards, and an SVG viewport.</li>
+			<li><strong>Page:</strong> <code>Pages/Projects/Geometry/Index.cshtml</code> provides points to drag, JSON coordinate input, bounding-box controls, operation buttons, KPI cards, and an SVG viewport.</li>
 			<li><strong>Script:</strong> <code>wwwroot/js/Geometry/app.js</code> uses the existing IIFE pattern and shared <code>apiPost</code> helper.</li>
 			<li><strong>Rendering:</strong> Triangle and clipped polygon results are rendered as SVG polygons, which maps cleanly to future ArcGIS graphics or feature layers.</li>
 			<li><strong>State:</strong> The browser stores only the active point set and result payload; geometry rules remain server-side.</li>

@@ -7,6 +7,18 @@
     position: relative;
 }
 
+/* On a phone the picture alone gives the height. */
+@media (max-width: 767.98px) {
+    .spatial-compute-page .spatial-map-panel {
+        min-height: 0;
+    }
+}
+
+/* The footprint of the worst event may reach past the locations. */
+#catExposureSvg {
+    overflow: visible;
+}
+
 /* Before the first run the stage says so. (Its aria-label does too.) */
 .spatial-compute-page .spatial-map-panel:has(> :is(svg, .raster-grid):empty)::after,
 .spatial-compute-page .spatial-stage:empty::after {
@@ -23,7 +35,7 @@
     min-height: 420px;
 }
 
-/* Telemetry: one dot per cell, larger with more events (--size), on a fine grid. */
+/* Telemetry: one dot per cell, larger with more events (--size). The lines become the borders of the cells (GeoStream/app.js). */
 .spatial-compute-page .spatial-stage {
     background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px);
     background-size: 44px 44px;
@@ -40,6 +52,7 @@
     border-radius: 50%;
     background: var(--dot);
     box-shadow: 0 0 0 9px color-mix(in srgb, var(--dot) 16%, transparent), 0 3px 10px rgba(0, 0, 0, 0.2);
+    transition: width 0.4s var(--smooth), height 0.4s var(--smooth), margin 0.4s var(--smooth), background-color 0.4s;
     animation: dot-in 0.6s var(--bouncy) backwards;
 }
 
@@ -63,7 +76,26 @@
 .spatial-compute-page .triangle-shape:nth-of-type(3n + 1) { fill: color-mix(in srgb, var(--graph) 34%, transparent); }
 .spatial-compute-page .triangle-shape:nth-of-type(3n + 2) { fill: color-mix(in srgb, var(--graph) 10%, transparent); }
 
+/* The shape as it was entered, and the box that clips it. */
+.spatial-compute-page .outline-shape {
+    fill: none;
+    stroke: var(--text-muted);
+    stroke-width: 0.5;
+    stroke-dasharray: 1.6 1.4;
+    stroke-linejoin: round;
+}
+
+.spatial-compute-page .clip-box {
+    fill: color-mix(in srgb, var(--text-muted) 8%, transparent);
+}
+
+#geometrySvg {
+    cursor: crosshair;
+    user-select: none;
+}
+
 .spatial-compute-page .corner {
+    cursor: grab;
     fill: var(--graph-card);
     stroke: var(--graph);
     stroke-width: 0.9;
@@ -99,6 +131,35 @@
 .spatial-compute-page .zone-count {
     font-weight: 700;
     letter-spacing: -0.02em;
+}
+
+/* Terrain: the land fills its panel, with the sun at its edge (Terrain/app.js). */
+.spatial-compute-page .land {
+    position: relative;
+    min-height: 0;
+    line-height: 0;
+}
+
+.spatial-compute-page .land canvas {
+    width: 100%;
+    aspect-ratio: 8 / 5;
+    border-radius: inherit;
+}
+
+.spatial-compute-page .land__sun {
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 40% 35%, #fff6d6, #ffd04d);
+    box-shadow: 0 0 0 7px rgba(255, 220, 110, 0.35), 0 2px 14px rgba(120, 80, 0, 0.35);
+    opacity: 0.55;
+    transition: opacity 0.6s;
+}
+
+.spatial-compute-page .land__sun.is-up {
+    opacity: 1;
 }
 
 .spatial-compute-page .raster-grid {
@@ -220,6 +281,11 @@
     border: 0;
     background: var(--surface-2);
     color: var(--text);
+}
+
+/* A row that shows its part of the map alone, as long as it is pressed. */
+.spatial-compute-page .geo-cell-item[aria-pressed="true"] {
+    box-shadow: inset 0 0 0 2px var(--accent);
 }
 
 .spatial-compute-page .geo-cell-item:last-child {
