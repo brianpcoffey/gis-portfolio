@@ -118,10 +118,9 @@ if (typeof loadPlantOpsMap !== 'function') {
     }
 
     async function plotPlantOpsShipments(shipments) {
-        const [Graphic, Point, SimpleMarkerSymbol, PopupTemplate] = await window.$arcgis.import([
+        const [Graphic, Point, PopupTemplate] = await window.$arcgis.import([
             '@arcgis/core/Graphic.js',
             '@arcgis/core/geometry/Point.js',
-            '@arcgis/core/symbols/SimpleMarkerSymbol.js',
             '@arcgis/core/PopupTemplate.js'
         ]);
         plantOpsGraphicsLayer.removeAll();
@@ -139,10 +138,7 @@ if (typeof loadPlantOpsMap !== 'function') {
 
             plantOpsGraphicsLayer.add(new Graphic({
                 geometry: new Point({ longitude: lon, latitude: lat }),
-                symbol: new SimpleMarkerSymbol({
-                    color, size: 12,
-                    outline: { color: [255, 255, 255], width: 1 }
-                }),
+                symbol: PortfolioPins.picture(color, 'box'),
                 attributes: s,
                 popupTemplate: new PopupTemplate({
                     title: `${PortfolioDom.escapeHtml(s.trackingNumber)} — ${PortfolioDom.escapeHtml(s.carrierName)}`,

@@ -33,5 +33,38 @@
     });
   }
 
-  g.PortfolioMap = { create: create, fit: fit };
+  function calm() {
+    return document.documentElement.dataset.motion === "reduce" || g.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  // Calls step(share) on every frame while share goes from 0 to 1, or once with 1 for people who want no motion.
+  // Returns a function that stops it.
+  function play(ms, step) {
+    var frame = 0, start = 0;
+    if (calm() || document.hidden) { step(1); return function () { }; }
+    function next(now) {
+      start = start || now;
+      var t = Math.min(1, (now - start) / ms);
+      step(1 - Math.pow(1 - t, 3));
+      frame = t < 1 ? requestAnimationFrame(next) : 0;
+    }
+    step(0);
+    frame = requestAnimationFrame(next);
+    return function () { cancelAnimationFrame(frame); };
+  }
+
+  // A route: the line on a white one, so that it stands off from any street. grow(share) shows it up to there.
+  function route(latlngs, o) {
+    var under = g.L.polyline(latlngs, { color: "#fff", weight: o.weight + 4, opacity: 0.95, lineJoin: "round", lineCap: "round", interactive: false });
+    var line = g.L.polyline(latlngs, { color: o.color, weight: o.weight, opacity: 1, lineJoin: "round", lineCap: "round", dashArray: o.dashArray || null, interactive: false });
+    var group = g.L.featureGroup([under, line]);
+    group.grow = function (share) {
+      var part = latlngs.slice(0, Math.max(2, Math.ceil(latlngs.length * share)));
+      under.setLatLngs(part);
+      line.setLatLngs(part);
+    };
+    return group;
+  }
+
+  g.PortfolioMap = { create: create, fit: fit, play: play, route: route };
 }(window));

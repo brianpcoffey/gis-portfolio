@@ -93,13 +93,10 @@
 
         state.scenario.candidates.forEach(function (candidate) {
             var isChosen = !!chosen[candidate.id];
-            var marker = L.circleMarker([candidate.latitude, candidate.longitude], {
-                radius: isChosen ? 10 : candidate.isExisting ? 7 : 4,
-                fillColor: isChosen ? chosenFill : candidate.isExisting ? SLATE : "transparent",
-                fillOpacity: isChosen ? 0.95 : candidate.isExisting ? 0.85 : 0,
-                color: isChosen || candidate.isExisting ? outline : SLATE,
-                weight: isChosen ? 2.5 : 1.2
-            }).addTo(map);
+            var at = [candidate.latitude, candidate.longitude];
+            var marker = (isChosen || candidate.isExisting
+                ? window.PortfolioPins.marker(at, { kind: "balloon", color: isChosen ? chosenFill : SLATE, sign: "cross", small: !isChosen })
+                : L.circleMarker(at, { radius: 4.5, fillColor: outline, fillOpacity: 0.9, color: SLATE, weight: 1.5 })).addTo(map);
 
             var tip = el("span", {}, el("strong", { text: candidate.label }));
             if (candidate.isExisting) { tip.append(document.createElement("br"), "In service today"); }

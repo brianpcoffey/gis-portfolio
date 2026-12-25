@@ -220,6 +220,8 @@
         routeList.replaceChildren.apply(routeList, rows);
     }
 
+    var stopPlaying = function () { };
+
     function drawMap(result) {
         overlay.clearLayers();
         if (!scenario) {
@@ -230,19 +232,21 @@
         var series = charts.mapPalette(VEHICLE_SERIES);
         var onDark = charts.token("on-dark");
 
-        // Routes first so the markers sit on top of the polylines.
+        // Routes first so the markers sit on top of the lines.
+        var lines = [];
+        stopPlaying();
         if (result) {
             result.routes.forEach(function (route) {
                 if (!route.path || route.path.length < 2) { return; }
                 var latlngs = route.path.map(function (c) { return [c.y, c.x]; });
-                L.polyline(latlngs, {
+                lines.push(window.PortfolioMap.route(latlngs, {
                     color: series[route.vehicleIndex % VEHICLE_SERIES],
-                    weight: 4,
-                    opacity: 0.85,
-                    lineJoin: "round",
-                    lineCap: "round",
+                    weight: 4.5,
                     dashArray: route.vehicleIndex >= VEHICLE_SERIES ? "10 6" : null
-                }).addTo(overlay);
+                }).addTo(overlay));
+            });
+            stopPlaying = window.PortfolioMap.play(1600, function (share) {
+                lines.forEach(function (line) { line.grow(share); });
             });
         }
 
@@ -262,14 +266,10 @@
         scenario.stops.forEach(function (stop) {
             var assigned = assignment[stop.id];
             var served = assigned !== undefined;
-            var marker = L.circleMarker([stop.latitude, stop.longitude], {
-                radius: served ? 7 : 5,
-                fillColor: served ? series[assigned % VEHICLE_SERIES] : MAP_UNSERVED,
-                color: onDark,
-                weight: served ? 1.6 : 1,
-                fillOpacity: served ? 0.95 : 0.5,
-                dashArray: served ? null : "2 2"
-            }).addTo(overlay);
+            var at = [stop.latitude, stop.longitude];
+            var marker = (served
+                ? window.PortfolioPins.marker(at, { kind: "stop", color: series[assigned % VEHICLE_SERIES], sign: sequence[stop.id] })
+                : L.circleMarker(at, { radius: 7, fillColor: MAP_UNSERVED, color: onDark, weight: 2, fillOpacity: 0.7 })).addTo(overlay);
 
             var tip = el("span", {}, el("strong", { text: stop.label }), document.createElement("br"),
                 Math.round(stop.demand) + " kg · window " + fmt.clock(stop.readyMinutes) + "–" + fmt.clock(stop.dueMinutes));
@@ -284,13 +284,8 @@
             bounds.push([stop.latitude, stop.longitude]);
         });
 
-        var depot = L.circleMarker([scenario.depotLatitude, scenario.depotLongitude], {
-            radius: 10,
-            fillColor: MAP_DEPOT,
-            color: onDark,
-            weight: 2.5,
-            fillOpacity: 0.95
-        }).addTo(overlay);
+        var depot = window.PortfolioPins.marker([scenario.depotLatitude, scenario.depotLongitude],
+            { kind: "balloon", color: MAP_DEPOT, sign: "depot" }).addTo(overlay);
         depot.bindTooltip(el("strong", { text: scenario.depotLabel }), { direction: "top" });
         bounds.push([scenario.depotLatitude, scenario.depotLongitude]);
 

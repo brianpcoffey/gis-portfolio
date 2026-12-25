@@ -96,29 +96,44 @@
         });
     }
 
+    /** What the popup says about a home: the price large, then the facts. */
+    function homeCard(p) {
+        const el = PortfolioDom.el;
+        const facts = [
+            ["Score", `${p.compositeScore}/100`],
+            ["Monthly", PortfolioFormat.money(p.estimatedMonthlyCost)],
+            ["Bed/Bath", `${p.bedrooms}/${p.bathrooms}`],
+            ["Sq Ft", PortfolioFormat.number(p.lotSqft)],
+            ["Type", `${p.propertyType}, ${p.stories}-story`],
+            ["Built", p.yearBuilt],
+            ["Garage", `${p.garageSpaces} car${p.garageSpaces === 1 ? "" : "s"}${p.hasPool ? ", pool" : ""}`],
+            ["School rating", `${p.schoolRating}/100`],
+            ["HOA", p.hoaFee > 0 ? `${PortfolioFormat.money(p.hoaFee)}/mo` : "None"],
+            ["Zip", p.zipCode],
+            ["On the market", `${p.daysOnMarket} days`]
+        ];
+        return el("div", { class: "map-card" },
+            el("p", { class: "map-card__lead" }, PortfolioFormat.money(p.price), " ", el("small", { text: `${HF.pricePerSqft(p)}/sqft` })),
+            el("dl", {}, ...facts.map(([name, value]) => el("div", {}, el("dt", { text: name }), el("dd", { text: String(value) })))),
+            el("p", { class: "map-card__foot", text: `Listed by ${p.brokeredBy || ""}` }));
+    }
+
     async function plotResults(results) {
         // No map (the ArcGIS API failed to load): the results panel still lists the matches.
         if (!state.graphicsLayer || !state.mapView) return;
-        const [Graphic, Point, SimpleMarkerSymbol, PopupTemplate] = await window.$arcgis.import([
+        const [Graphic, Point, PopupTemplate] = await window.$arcgis.import([
             "@arcgis/core/Graphic.js",
             "@arcgis/core/geometry/Point.js",
-            "@arcgis/core/symbols/SimpleMarkerSymbol.js",
             "@arcgis/core/PopupTemplate.js"
         ]);
         state.graphicsLayer.removeAll();
 
-        results.forEach((p) => {
+        // From the last to the first, so the best pins lie on top.
+        [...results].reverse().forEach((p) => {
             const point = new Point({ longitude: p.longitude, latitude: p.latitude });
 
-            const color = p.rank <= 3 ? [76, 175, 80, 0.9]
-                : p.rank <= 7 ? [255, 193, 7, 0.9]
-                    : [244, 67, 54, 0.8];
-
-            const symbol = new SimpleMarkerSymbol({
-                color: color,
-                size: 14 - p.rank * 0.3,
-                outline: { color: [255, 255, 255], width: 1 }
-            });
+            const kind = p.rank <= 3 ? "success" : p.rank <= 7 ? "info" : "warning";
+            const symbol = PortfolioPins.picture(PortfolioCharts.status(kind), p.rank);
 
             const graphic = new Graphic({
                 geometry: point,
@@ -126,20 +141,7 @@
                 attributes: p,
                 popupTemplate: new PopupTemplate({
                     title: `#${p.rank} \u2014 ${PortfolioDom.escapeHtml(p.street)}`,
-                    content: `
-                    <b>Score:</b> ${p.compositeScore}/100<br>
-                    <b>Price:</b> $${p.price.toLocaleString()} (${HF.pricePerSqft(p)}/sqft)<br>
-                    <b>Monthly:</b> $${p.estimatedMonthlyCost.toLocaleString()}<br>
-                    <b>Type:</b> ${PortfolioDom.escapeHtml(p.propertyType)} \u2014 ${p.stories}-story<br>
-                    <b>Bed/Bath:</b> ${p.bedrooms}/${p.bathrooms}<br>
-                    <b>Sq Ft:</b> ${p.lotSqft.toLocaleString()}<br>
-                    <b>Built:</b> ${p.yearBuilt}<br>
-                    <b>Garage:</b> ${p.garageSpaces} car${p.garageSpaces === 1 ? "" : "s"}${p.hasPool ? " \u2014 Pool" : ""}<br>
-                    <b>School rating:</b> ${p.schoolRating}/100<br>
-                    <b>HOA:</b> ${p.hoaFee > 0 ? "$" + p.hoaFee.toLocaleString() + "/mo" : "None"}<br>
-                    <b>Zip:</b> ${PortfolioDom.escapeHtml(p.zipCode)} \u2014 ${p.daysOnMarket} days on market<br>
-                    <span class="theme-text-muted">Listed by ${PortfolioDom.escapeHtml(p.brokeredBy || "")}</span>
-                `
+                    content: () => homeCard(p)
                 })
             });
 

@@ -67,8 +67,10 @@ body.dark-mode .destination-chip {
     z-index: 500;
     padding: 8px 18px;
     border-radius: 99px;
-    background: rgba(20, 23, 26, 0.82);
-    color: var(--on-dark);
+    background: var(--sheet-glass);
+    color: var(--text);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 6px 20px rgba(0, 0, 0, 0.16);
+    backdrop-filter: blur(20px) saturate(1.6);
     font-size: 0.92rem;
     font-weight: 600;
     white-space: nowrap;
@@ -78,16 +80,6 @@ body.dark-mode .destination-chip {
 
 .map-click-hint.d-none {
     opacity: 0;
-}
-
-/* Leaflet override: route polyline pulse. */
-.network-route-line {
-    stroke: var(--chart-1);
-    stroke-width: 5;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    fill: none;
-    filter: drop-shadow(0 0 4px color-mix(in srgb, var(--chart-1) 55%, transparent));
 }
 
 /* Search-space legend swatches (explored-node overlay); same tokens as the map dots in app.js */

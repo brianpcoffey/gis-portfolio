@@ -273,6 +273,88 @@ body:has(.mapped) > footer {
     margin: 0 auto !important;
 }
 
+/* Pins (pins.js): a balloon that drops in, a numbered stop, and the blue dot of a starting point. */
+.map-pin svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.map-pin-balloon svg {
+    transform-origin: 50% 92%;
+    animation: pin-drop 0.6s var(--bouncy) backwards;
+    transition: scale 0.4s var(--bouncy);
+}
+
+.map-pin-balloon.is-small svg {
+    scale: 0.78;
+}
+
+.map-pin-stop svg {
+    filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.3));
+    transition: scale 0.4s var(--bouncy);
+}
+
+.map-pin-balloon:hover svg {
+    scale: 1.14;
+}
+
+.map-pin-stop:hover svg {
+    scale: 1.25;
+}
+
+.map-pin-here::before,
+.map-pin-here::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: #0a6cff;
+}
+
+.map-pin-here::before {
+    opacity: 0.35;
+    animation: pin-pulse 2.4s ease-out infinite;
+}
+
+.map-pin-here::after {
+    border: 3.5px solid #fff;
+    box-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+@keyframes pin-drop {
+    from { opacity: 0; translate: 0 -34px; }
+}
+
+@keyframes pin-pulse {
+    from { transform: scale(0.9); opacity: 0.5; }
+    to { transform: scale(3); opacity: 0; }
+}
+
+/* What a pin says */
+.world .leaflet-tooltip {
+    padding: 9px 14px;
+    border: 0;
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--text);
+    font-size: 0.88rem;
+    line-height: 1.35;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 8px 26px rgba(0, 0, 0, 0.2);
+}
+
+.world .leaflet-tooltip strong {
+    font-size: 0.95rem;
+}
+
+.world .leaflet-tooltip-top::before {
+    border-top-color: var(--surface);
+}
+
+.world .leaflet-tooltip-bottom::before {
+    border-bottom-color: var(--surface);
+}
+
 /* ---- Narrow: the sheets scroll over the map ---- */
 
 @media (max-width: 991.98px) {

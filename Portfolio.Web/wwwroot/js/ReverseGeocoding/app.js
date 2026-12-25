@@ -183,17 +183,9 @@
 
         graphicsLayer.removeAll();
 
-        // Marker colours come from the theme tokens (resolved, since the map needs concrete values)
-        var accentColor = window.PortfolioCharts.token("accent");
-
         var point = { type: "point", longitude: lng, latitude: lat, spatialReference: { wkid: 4326 } };
 
-        var symbol = {
-            type: "simple-marker",
-            color: accentColor,
-            size: "14px",
-            outline: { color: window.PortfolioCharts.token("on-dark"), width: 2 }
-        };
+        var symbol = window.PortfolioPins.picture(window.PortfolioCharts.status("danger"), "dot");
 
         var graphic = new GraphicClass({ geometry: point, symbol: symbol });
         graphicsLayer.add(graphic);

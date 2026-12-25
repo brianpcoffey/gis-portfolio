@@ -68,13 +68,17 @@
 .kpi-card,
 .kpi-tile,
 .theme-stat {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    height: 100%;
     margin: 0;
-    padding: 14px 12px;
+    padding: 13px 16px 11px;
     border: 0 !important;
-    border-radius: var(--radius-s) !important;
-    background: var(--surface-2);
+    border-radius: 18px !important;
+    background: var(--well);
     color: var(--text);
-    text-align: center;
+    text-align: left !important;
 }
 
 .kpi__value,
@@ -83,21 +87,21 @@
 .theme-stat .h4 {
     margin: 0;
     color: var(--text);
-    font-size: 1.5rem;
+    font-family: ui-rounded, inherit;
+    font-size: 1.75rem;
     font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.025em;
-    font-variant-numeric: tabular-nums;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
     overflow-wrap: anywhere;
 }
 
 .kpi__label,
 .kpi-label,
 .theme-stat small {
-    margin: 2px 0 0;
+    margin: 0 0 2px;
     color: var(--text-muted);
-    font-size: 0.82rem;
-    font-weight: 400;
+    font-size: 0.85rem;
+    font-weight: 500;
     line-height: 1.3;
 }
 

@@ -26,14 +26,59 @@
     box-shadow: 0 2px 12px rgba(0, 0, 0, 0.2);
 }
 
-/* The map's popup follows the page. */
-body.dark-mode .esri-popup__main-container {
+/* The map's popup is a card of the page. ArcGIS brings its own colors, so these have to insist. */
+.esri-popup__main-container {
+    overflow: hidden;
+    border: 0 !important;
+    border-radius: 20px !important;
     background: var(--surface) !important;
     color: var(--text) !important;
-    border-color: var(--border) !important;
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 14px 44px rgba(0, 0, 0, 0.26) !important;
 }
 
-body.dark-mode .esri-popup__header-title,
-body.dark-mode .esri-popup__content {
+.esri-popup__pointer-direction {
+    background: var(--surface) !important;
+}
+
+.esri-popup__header-title,
+.esri-popup__content,
+.esri-popup__button {
     color: var(--text) !important;
+}
+
+.esri-popup__header-title {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+}
+
+.map-card p {
+    margin: 0;
+}
+
+.map-card__lead {
+    font-size: 1.55rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+}
+
+.map-card__lead small,
+.map-card__foot,
+.map-card dt {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    font-weight: 400;
+    letter-spacing: 0;
+}
+
+.map-card dl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 16px;
+    margin: 12px 0;
+}
+
+.map-card dd {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
 }
