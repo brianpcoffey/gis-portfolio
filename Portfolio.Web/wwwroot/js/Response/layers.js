@@ -19,8 +19,7 @@
     // Response-time ramp used for the demand circles, in minutes.
     var RAMP_MAX_MINUTES = 12;
 
-    // The OpenStreetMap raster tiles stay light in both themes, so the neutral marker colour
-    // drawn over them is fixed; every coloured series uses the (theme-independent) status fills.
+    // The neutral marker colour shows on light and dark tiles, so it is fixed; every coloured series uses the (theme-independent) status fills.
     var SLATE = "#64748b";
 
     function drawDemand(assignments) {

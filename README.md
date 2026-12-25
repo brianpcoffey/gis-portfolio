@@ -462,6 +462,7 @@ Authenticated operations dashboard for fiber orders, materials, shipments, and K
 GPS-style telemetry batch processing pipeline that reduces high-volume sensor or vehicle events into spatial grid aggregates, speed metrics, and anomaly counts for a live-feed style GIS dashboard. A native C++ kernel handles the numeric loops when the shared library is present; the managed fallback activates automatically when it is not. **Measured at 0.41× — the second-slowest of the 21 workloads** (only geometry fan triangulation, at 0.37×, is slower), because the service caps a batch at 10,000 events, so the per-call marshalling is paid far more often than the aggregation work amortises it.
 
 - Channel-oriented GPS event batching with configurable grid size and anomaly threshold
+- Optional live stream in the page: twelve simulated vehicles, one batch every two seconds, stopping by itself after a minute
 - Native C++ telemetry kernel (`geostream_processor`) processes contiguous event arrays via a stable C ABI
 - Aggregate output shaped for ArcGIS JS rendering as point, grid, heatmap, or feature-layer graphics
 - Stateless request/response MVP — no per-user persistence; future evolution paths include Redis-backed windows and SignalR live updates
@@ -475,7 +476,7 @@ GPS-style telemetry batch processing pipeline that reduces high-volume sensor or
 ### 🔷 Geometry Toolkit
 Computational geometry API that transforms map-drawn coordinates into derived geometry ready for GIS visualization and downstream analysis. The architecture establishes the API and native bridge boundary for future robust algorithms; the current MVP implements fan triangulation and bounding-box clipping.
 
-- SVG workbench frontend for point input, operation selection, and result rendering
+- SVG workbench: drag a point or click to add one, choose an operation, and see the result redraw; a JSON field is the keyboard path
 - Native C++ geometry kernel (`spatial_geometry_kernel`) exposing `Geometry_TriangulateFan` and `Geometry_ClipToBoundingBox` through a stable C ABI
 - C# owns preallocated output buffers; native code fills them without cross-runtime allocation
 - Foundation for future Delaunay triangulation, Voronoi generation, polygon intersection, and topology validation with GEOS, CGAL, or Clipper2
@@ -490,6 +491,7 @@ Computational geometry API that transforms map-drawn coordinates into derived ge
 Raster terrain analysis API that generates hillshade and heatmap outputs from dense numeric grid inputs and renders the results as a browser-visible raster grid. The native C++ kernel processes dense arrays when available; the managed fallback computes slope/aspect and Gaussian-style kernel weights in C#. **Measured split: the Gaussian heatmap runs 1.28× faster natively, hillshade 0.83× — slower.** Same kernel, same grid size; the heatmap loop is flat arithmetic over every cell while hillshade pays a 250,000-element `ToArray()` before touching a pixel.
 
 - Hillshade computation from configurable sun azimuth/altitude and per-cell slope/aspect approximation
+- Procedural mountains on a `<canvas>`, colored by height; dragging the sun re-lights them with the server's hillshade
 - Gaussian-style heatmap kernel from weighted point samples over a target raster extent
 - Native C++ raster kernel (`raster_terrain_kernel`) exposing `Raster_GenerateHillshade` and `Raster_GenerateHeatmap`
 - Stateless per-request processing; future evolution paths include PNG tile generation, GeoTIFF/COG ingestion, and Redis tile caching
@@ -688,7 +690,7 @@ Last-mile dispatch planning as an actual optimization problem rather than a shor
 
 Bootstrap 5.3 supplies the grid, components and native color modes (`data-bs-theme`); a small layered set of stylesheets in `Portfolio.Web/wwwroot/css/` adds the palette, theming and page styles. `_Layout.cshtml` loads the global ones in this order: Bootstrap and Font Awesome (vendor), then `base.css` (palette tokens and base elements — every later file consumes its variables), `site.css` (buttons, fields, dialogs, notices), `layout.css` (bar, titles, demo tiles, footer, page motion), `components.css` (cards, figures, tables, badges) and `preferences.css` (user display and accessibility preferences: text scale, contrast, motion, underline, readable font, focus ring). Page stylesheets (e.g. `gis.css`, `spatialcompute.css`, `homefinder.css`) and vendor CSS such as DataTables link from each page's `Styles` section, which renders after the globals.
 
-Tokens live in `base.css`: never hard-code palette colors, use `var(--text)`, `var(--surface)`, `var(--accent)`; dark mode is `body.dark-mode { --var: … }`. Leaflet and Esri basemap tiles stay light in both themes, so marks drawn over them use the theme-independent `--map-series-1…8` / `--map-muted` tokens, declared once in `:root` and never redefined in dark mode, while charts and SVG panels on the page surface use the theme-aware `--chart-1…8`. Each demo has one entry in `Portfolio.Web/Demos/DemoCatalog.cs` (name, one line, one sentence, group), which the home page, the list of demos and both of its pages read, and one drawing in `wwwroot/img/demos.svg`. Page-specific rules are scoped under a page class, and `preferences.css` neutralizes every transition and animation when the user (or the OS) asks for reduced motion.
+Tokens live in `base.css`: never hard-code palette colors, use `var(--text)`, `var(--surface)`, `var(--accent)`; dark mode is `body.dark-mode { --var: … }`. Maps follow the theme as well (Esri maps switch their basemap, and `mapped.css` turns the OpenStreetMap day tiles over with a filter), while the marks drawn over them keep the theme-independent `--map-series-1…8` / `--map-muted` tokens, declared once in `:root` and never redefined in dark mode. Charts and SVG panels on the page surface use the theme-aware `--chart-1…8`. Each demo has one entry in `Portfolio.Web/Demos/DemoCatalog.cs` (name, one line, one sentence, group), which the home page, the list of demos and both of its pages read, and one drawing in `wwwroot/img/demos.svg`. Page-specific rules are scoped under a page class, and `preferences.css` neutralizes every transition and animation when the user (or the OS) asks for reduced motion.
 
 ---
 

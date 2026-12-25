@@ -93,8 +93,8 @@
     --graph: #2563eb;            /* a graph with one series (graph.css) */
     --graph-card: #e9ebee;
 
-    /* Marks drawn over basemap tiles (Leaflet / Esri). The tiles stay light in both
-       themes, so these are declared here only and never redefined in body.dark-mode:
+    /* Marks drawn over basemap tiles (Leaflet / Esri). They mean the same in both themes,
+       so they are declared here only and never redefined in body.dark-mode:
        --map-series-1..8 equal the light --chart-1..8, --map-muted is the neutral for
        nodes, edges and unselected outlines. Read them with PortfolioCharts.mapPalette()
        / token("map-muted"); charts and SVG panels on the page surface keep --chart-*. */

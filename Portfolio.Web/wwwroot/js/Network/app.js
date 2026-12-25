@@ -43,7 +43,7 @@
     var C                = readColors();
 
     // Canvas/Leaflet need concrete colours, so resolve the tokens once. Every mark sits over the
-    // OpenStreetMap tiles, which stay light in both themes, so they use the theme-independent
+    // OpenStreetMap tiles, light or dark, so they use the theme-independent
     // map tokens (--map-series-N, --map-muted) and the status fills:
     // the colours never change with the theme and nothing needs restyling when it flips.
     function readColors() {
