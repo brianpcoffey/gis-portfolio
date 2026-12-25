@@ -12,10 +12,12 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 # Precise floating point, not fast-math: a ray sample is rounded to a cell and two angles are
 # compared, so a division compiled as a multiplication by the reciprocal can pick another cell
 # than the managed ViewshedService. NativeGridAbiTests caught one such cell (165 instead of 166).
+# -ffp-contract=off for the same reason: a multiply and an add merged into one FMA round once
+# instead of twice, and .NET never merges them.
 if(MSVC)
-    add_compile_options(/O2 /GR-)
+    add_compile_options(/O2 /fp:precise /GR-)
 else()
-    add_compile_options(-O3 -fno-rtti)
+    add_compile_options(-O3 -ffp-contract=off -fno-rtti)
 endif()
 
 add_library(viewshed_kernel SHARED
