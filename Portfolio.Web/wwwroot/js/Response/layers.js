@@ -130,13 +130,19 @@
         group.addTo(map);
         state.isochroneLayer = group;
 
-        var legend = ISOCHRONE_BANDS.map(function (band, i) {
-            return "≤" + band + " min: " + result.bandCounts[i];
-        }).join(" · ");
+        // The legend of the bands, each with the intersections in it.
+        var bands = ISOCHRONE_BANDS.map(function (band) { return "Within " + band + " min"; });
+        bands.push("Beyond " + ISOCHRONE_BANDS[ISOCHRONE_BANDS.length - 1] + " min");
+        var legend = bands.map(function (band, i) {
+            var swatch = el("span", { class: "legend__swatch", "aria-hidden": "true" });
+            swatch.style.setProperty("--swatch", bandColor(i, ramp));
+            return el("span", { class: "legend__item" }, swatch, band + ": " + result.bandCounts[i] + " ");
+        });
+        if (result.unreachableNodes > 0) { legend.push(el("span", { class: "legend__item", text: "Out of reach: " + result.unreachableNodes })); }
+        window.PortfolioRoom.show();
         R.setComparison([
-            el("strong", { text: "Isochrone from " + candidate.label + ":" }),
-            " " + legend + " · beyond " + ISOCHRONE_BANDS[ISOCHRONE_BANDS.length - 1] + " min: " +
-                result.bandCounts[ISOCHRONE_BANDS.length] + " · unreachable: " + result.unreachableNodes
+            el("strong", { text: "Drive time from " + candidate.label + ", in intersections " }),
+            el.apply(null, ["span", { class: "legend mt-1" }].concat(legend))
         ]);
     }
 

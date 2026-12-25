@@ -107,6 +107,7 @@
                 mapHint.classList.remove("d-none");
             })
             .catch(function (err) {
+                startSelect.options[0].textContent = "Not available";
                 alertUi.show("Could not load road graph: " + err.message);
             });
     }
@@ -266,6 +267,7 @@
             function () { return apiPost(window.PortfolioApi.routes.spatialCompute.network.route, request); },
             function (result) {
                 lastResult = result;
+                window.PortfolioRoom.show();
                 renderRoute(result);
                 playResult(result);
                 updateKpis(result);
@@ -292,8 +294,12 @@
             nodes: graph.nodes,
             edges: graph.edges,
             originNodeId: origin,
-            maxCost: parseFloat(maxCostInput.value) || 1.5
+            maxCost: parseFloat(maxCostInput.value)
         };
+        if (!(request.maxCost > 0)) {
+            alertUi.show("Enter a distance above 0 km.");   // role="alert": speaks itself
+            return;
+        }
 
         clearRoute();
 
@@ -301,6 +307,7 @@
             function () { return apiPost(window.PortfolioApi.routes.spatialCompute.network.serviceArea, request); },
             function (result) {
                 var ids = result.reachableNodeIds || [];
+                window.PortfolioRoom.show();
                 renderServiceArea(ids);
                 kpiExplored.textContent = Fmt.number(ids.length);
                 kpiAlgo.textContent = "Area";
@@ -386,6 +393,7 @@
             if (nodeMarkers[id]) nodeMarkers[id].setStyle({ fillColor: C.node, radius: NODE_RADIUS, fillOpacity: 0.55 });
         });
 
+        [kpiDistance, kpiTime, kpiExplored, kpiAlgo].forEach(function (figure) { figure.textContent = "—"; });
         routeStepsRegion.classList.add("d-none");
         routeStepsList.replaceChildren();
         routeStepsEmpty.style.display = "";

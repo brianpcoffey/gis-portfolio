@@ -19,7 +19,7 @@
 	<section class="panel">
 		<h2>Frontend Architecture</h2>
 		<ul>
-			<li><strong>Page:</strong> <code>Pages/Projects/GeoStream/Index.cshtml</code> provides a telemetry JSON editor, processing controls, KPI cards, and a grid-style visualization panel.</li>
+			<li><strong>Page:</strong> <code>Pages/Projects/GeoStream/Index.cshtml</code> provides a telemetry JSON editor, a live stream of moving vehicles, processing controls, KPI cards, and a grid-style visualization panel.</li>
 			<li><strong>Script:</strong> <code>wwwroot/js/GeoStream/app.js</code> follows the existing self-contained IIFE pattern, uses <code>apiPost</code>, and stores only page-local state.</li>
 			<li><strong>Visualization:</strong> The MVP renders aggregate cells as positioned markers over a GIS-styled panel. Anomaly cells receive a distinct visual treatment.</li>
 			<li><strong>API routing:</strong> <code>api-config.js</code> exposes <code>PortfolioApi.routes.spatialCompute.geostream.events</code> so route versioning stays centralized.</li>

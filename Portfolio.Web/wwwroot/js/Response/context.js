@@ -50,6 +50,7 @@
         candidateById: {},
         demandById: {},
         lastResult: null,
+        showsToday: true, // today's stations are on the map, not the chosen ones
         demandLayer: null,
         assignmentLayer: null,
         isochroneLayer: null,

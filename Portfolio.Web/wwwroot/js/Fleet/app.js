@@ -171,6 +171,7 @@
         kpiLongest.textContent = fmt.unit(longest, "km");
         kpiImprovement.textContent = fmt.percent(result.improvementPercent);
 
+        window.PortfolioRoom.show();
         buildRouteList(result);
         drawMap(result);
         drawConvergence(result);
@@ -197,14 +198,25 @@
         var rows = result.routes.map(function (route) {
             var swatch = el("span", { class: "legend__swatch", "aria-hidden": "true" });
             swatch.style.setProperty("--swatch", seriesVar(route.vehicleIndex));
-            return el("div", { class: route.feasible ? "geo-cell-item" : "geo-cell-item geo-cell-anomaly" },
-                el("div", { class: "d-flex align-items-center justify-content-between" },
+            var row = el("button", {
+                type: "button", "aria-pressed": "false", title: "Show this route alone",
+                class: "geo-cell-item w-100 text-start d-block" + (route.feasible ? "" : " geo-cell-anomaly")
+            },
+                el("span", { class: "d-flex align-items-center justify-content-between" },
                     el("span", { class: "d-inline-flex align-items-center gap-2" },
                         swatch, "Vehicle " + (route.vehicleIndex + 1)),
                     el("strong", { text: fmt.unit(route.distanceKm, "km") })),
-                el("div", { class: "geo-cell-meta",
+                el("span", { class: "geo-cell-meta d-block",
                     text: route.stopIds.length + " stops · " + Math.round(route.load) + "/" + Math.round(capacity) +
                         " kg · back " + fmt.clock(route.returnMinutes) }));
+            row.addEventListener("click", function () {
+                var alone = row.getAttribute("aria-pressed") !== "true";
+                rows.forEach(function (other) {
+                    if (other.hasAttribute("aria-pressed")) { other.setAttribute("aria-pressed", String(alone && other === row)); }
+                });
+                showAlone(alone ? route.vehicleIndex : null);
+            });
+            return row;
         });
 
         if (result.unservedStopIds.length > 0) {
@@ -221,9 +233,21 @@
     }
 
     var stopPlaying = function () { };
+    var onMap = []; // { vehicle, line } and { vehicle, marker }: what belongs to a vehicle
+
+    // One vehicle's route with the others faded, or (null) all of them.
+    function showAlone(vehicle) {
+        onMap.forEach(function (part) {
+            var clear = vehicle === null || part.vehicle === vehicle;
+            if (part.line) { part.line.setStyle({ opacity: clear ? 1 : 0.12 }); if (clear && vehicle !== null) { part.line.bringToFront(); } }
+            if (part.marker) { part.marker.setOpacity(clear ? 1 : 0.2); part.marker.setZIndexOffset(clear && vehicle !== null ? 500 : 0); }
+        });
+        if (vehicle !== null) { window.PortfolioRoom.show(); }
+    }
 
     function drawMap(result) {
         overlay.clearLayers();
+        onMap = [];
         if (!scenario) {
             return;
         }
@@ -239,11 +263,13 @@
             result.routes.forEach(function (route) {
                 if (!route.path || route.path.length < 2) { return; }
                 var latlngs = route.path.map(function (c) { return [c.y, c.x]; });
-                lines.push(window.PortfolioMap.route(latlngs, {
+                var line = window.PortfolioMap.route(latlngs, {
                     color: series[route.vehicleIndex % VEHICLE_SERIES],
                     weight: 4.5,
                     dashArray: route.vehicleIndex >= VEHICLE_SERIES ? "10 6" : null
-                }).addTo(overlay));
+                }).addTo(overlay);
+                lines.push(line);
+                onMap.push({ vehicle: route.vehicleIndex, line: line });
             });
             stopPlaying = window.PortfolioMap.play(1600, function (share) {
                 lines.forEach(function (line) { line.grow(share); });
@@ -280,6 +306,7 @@
                 tip.append(document.createElement("br"), el("em", { text: "Unserved" }));
             }
             marker.bindTooltip(tip, { direction: "top" });
+            if (served) { onMap.push({ vehicle: assigned, marker: marker }); }
 
             bounds.push([stop.latitude, stop.longitude]);
         });
