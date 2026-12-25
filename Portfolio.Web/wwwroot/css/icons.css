@@ -1,0 +1,46 @@
+/*!
+ * The icons this site uses from Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com
+ * License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License)
+ * Copyright 2024 Fonticons, Inc.
+ * Written by tools/icons.py. Don't change it by hand.
+ */
+.fa{font-family:var(--fa-style-family,"Font Awesome 6 Free");font-weight:var(--fa-style,900)}
+.fa,.fa-regular,.fa-solid{-moz-osx-font-smoothing:grayscale;-webkit-font-smoothing:antialiased;display:var(--fa-display,inline-block);font-style:normal;font-variant:normal;line-height:1;text-rendering:auto}
+.fa-regular:before,.fa-solid:before,.fa:before{content:var(--fa)}
+.fa-regular,.fa-solid{font-family:"Font Awesome 6 Free"}
+.fa-2x{font-size:2em}
+.fa-3x{font-size:3em}
+.fa-spin{animation-delay:var(--fa-animation-delay,0s);animation-direction:var(--fa-animation-direction,normal)}
+.fa-spin{animation-name:fa-spin;animation-duration:var(--fa-animation-duration,2s);animation-iteration-count:var(--fa-animation-iteration-count,infinite);animation-timing-function:var(--fa-animation-timing,linear)}
+@media (prefers-reduced-motion:reduce){.fa-spin{animation-delay:-1ms;animation-duration:1ms;animation-iteration-count:1;transition-delay:0s;transition-duration:0s}}
+.fa-file-csv{--fa:"\f6dd"}
+.fa-circle-exclamation{--fa:"\f06a"}
+.fa-edit{--fa:"\f044"}
+.fa-circle-check{--fa:"\f058"}
+.fa-shield-halved{--fa:"\f3ed"}
+.fa-signs-post{--fa:"\f277"}
+.fa-pen{--fa:"\f304"}
+.fa-scale-unbalanced{--fa:"\f515"}
+.fa-trash{--fa:"\f1f8"}
+.fa-circle-info{--fa:"\f05a"}
+.fa-truck{--fa:"\f0d1"}
+.fa-map-pin{--fa:"\f276"}
+.fa-upload{--fa:"\f093"}
+.fa-map-marker-alt{--fa:"\f3c5"}
+.fa-arrow-down{--fa:"\f063"}
+.fa-magnifying-glass{--fa:"\f002"}
+.fa-chevron-down{--fa:"\f078"}
+.fa-copy{--fa:"\f0c5"}
+.fa-xmark{--fa:"\f00d"}
+.fa-spinner{--fa:"\f110"}
+.fa-check{--fa:"\f00c"}
+.fa-triangle-exclamation{--fa:"\f071"}
+.fa-circle-xmark{--fa:"\f057"}
+.fa-magnifying-glass-plus{--fa:"\f00e"}
+:host,:root{--fa-font-regular:normal 400 1em/1 "Font Awesome 6 Free"}
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:400;font-display:block;src:url(../lib/fontawesome/webfonts/fa-regular-400.woff2?v=6.7.2) format("woff2")}
+.fa-regular{font-weight:400}
+:host,:root{--fa-style-family-classic:"Font Awesome 6 Free";--fa-font-solid:normal 900 1em/1 "Font Awesome 6 Free"}
+@font-face{font-family:"Font Awesome 6 Free";font-style:normal;font-weight:900;font-display:block;src:url(../lib/fontawesome/webfonts/fa-solid-900.woff2?v=6.7.2) format("woff2")}
+.fa-solid{font-weight:900}
+@keyframes fa-spin{0%{transform:rotate(0deg)}to{transform:rotate(1turn)}}
