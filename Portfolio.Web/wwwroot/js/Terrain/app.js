@@ -21,6 +21,7 @@
     var LAND_METERS = 9600; // from the left edge to the right one
     var width = 0, height = 0, elevation = [], shares = [];
     var mode = null; // "hillshade" or "heatmap", once one is on the canvas
+    var wanted = null; // the one that is asked for or shown: a moved sun or another detail runs it again
     var shown = null; // the colors on the canvas now, red, green and blue of each cell in turn
     var frame = 0;
 
@@ -30,9 +31,9 @@
     hillshadeBtn.addEventListener("click", hillshade);
     heatmapBtn.addEventListener("click", heatmap);
     azimuthInput.addEventListener("input", showAzimuth);
-    azimuthInput.addEventListener("change", function () { if (mode === "hillshade") { hillshade(); } });
+    azimuthInput.addEventListener("change", function () { if (wanted === "hillshade") { hillshade(); } });
     sizeSelect.addEventListener("change", function () {
-        if (mode === "hillshade") { hillshade(); } else if (mode === "heatmap") { heatmap(); } else { layLand(); }
+        if (wanted === "hillshade") { hillshade(); } else if (wanted === "heatmap") { heatmap(); } else { layLand(); }
     });
 
     // Visible value for the azimuth slider plus the matching aria-valuetext ("315°"), and the sun at that edge.
@@ -56,6 +57,7 @@
     // Runs one request; the sibling button is guarded too so only one request is in flight.
     function runOperation(trigger, sibling, request, render, label) {
         var releaseSibling = PortfolioUi.busy({ buttons: [sibling] });
+        wanted = trigger === hillshadeBtn ? "hillshade" : "heatmap";
         return PortfolioUi.runAction({
             trigger: trigger,
             alert: alertBox,
@@ -63,7 +65,7 @@
             request: request,
             render: render,
             summary: function (result) { return label + " generated: " + fmt.number(result.width * result.height) + " cells."; }
-        }).then(releaseSibling);
+        }).then(function () { releaseSibling(); wanted = mode; }); // if it failed, the one before is still shown
     }
 
     function runHillshade() {
@@ -79,7 +81,7 @@
 
         return runOperation(hillshadeBtn, heatmapBtn,
             function () { return apiPost(window.PortfolioApi.routes.spatialCompute.raster.hillshade, request); },
-            function (result) { if (result.width === width) { renderRaster(landColors(result.intensities), "hillshade", result.nativeAccelerated); } },
+            function (result) { renderRaster(landColors(result.intensities), "hillshade", result.nativeAccelerated); },
             "Hillshade");
     }
 
@@ -102,7 +104,7 @@
 
         return runOperation(heatmapBtn, hillshadeBtn,
             function () { return apiPost(window.PortfolioApi.routes.spatialCompute.raster.heatmap, request); },
-            function (result) { if (result.width === width) { renderRaster(heatColors(result.values), "heatmap", result.nativeAccelerated); } },
+            function (result) { renderRaster(heatColors(result.values), "heatmap", result.nativeAccelerated); },
             "Heatmap");
     }
 

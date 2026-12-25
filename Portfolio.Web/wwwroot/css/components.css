@@ -61,15 +61,15 @@
     padding: 16px 22px 20px;
 }
 
-/* ---- Figures. Markup: <dl class="kpi"><dt class="kpi__label">..</dt><dd class="kpi__value">..</dd></dl>
-   or a <div> with aria-describedby from the value to the label. The demos' older names look the same. ---- */
-
-.kpi,
 /* Where a pressed button leads to its results (ui.js), they stop below the fixed bar. */
 .card {
     scroll-margin-top: calc(var(--bar) + 12px);
 }
 
+/* ---- Figures. Markup: <dl class="kpi"><dt class="kpi__label">..</dt><dd class="kpi__value">..</dd></dl>
+   or a <div> with aria-describedby from the value to the label. The demos' older names look the same. ---- */
+
+.kpi,
 .kpi-card,
 .kpi-tile,
 .theme-stat {

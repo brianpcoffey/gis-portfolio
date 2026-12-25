@@ -42,6 +42,7 @@
         // A field left empty gets its last number back, one outside its limits the nearest that is allowed.
         // First of all listeners, so that a demo never sees anything else.
         var last = input.value;
+        input.addEventListener("focus", function () { if (input.value !== "") { last = input.value; } }); // a demo may have set it
         input.addEventListener("change", function () {
             var value = input.value === "" ? NaN : Number(input.value);
             if (!isFinite(value)) { input.value = last; return; }

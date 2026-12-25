@@ -98,17 +98,19 @@
   }
 
   // oneAtATime(run) -> go(). run() returns a promise; a go() in the meantime is taken up once it has settled,
-  // so that the last wish wins and no two answers cross.
+  // so that the last wish wins and no two answers cross. go.busy() tells whether an answer is on its way.
   function oneAtATime(run) {
     var running = false, again = false;
-    return function go() {
+    function go() {
       if (running) { again = true; return; }
       running = true;
       run().then(function () {
         running = false;
         if (again) { again = false; go(); }
       });
-    };
+    }
+    go.busy = function () { return running; };
+    return go;
   }
 
   g.PortfolioUi = {

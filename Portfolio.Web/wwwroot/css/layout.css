@@ -732,6 +732,7 @@ html:not(.js) .choices {
 }
 
 .scene h1 {
+    position: relative;
     isolation: isolate;
     margin: 0;
     font-size: 100px;

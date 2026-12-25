@@ -190,7 +190,7 @@ function renderShipmentModal(shipment, isEdit, modalId, $modals) {
           </div>
           <div class="col-md-6">
             <label class="form-label">Estimated Arrival</label>
-            <input type="datetime-local" class="form-control" name="estimatedArrival" value="${plantOpsLocalTime(shipment.estimatedArrival)}" required />
+            <input type="datetime-local" class="form-control" name="estimatedArrival" max="9999-12-31T23:59" value="${plantOpsLocalTime(shipment.estimatedArrival)}" required />
           </div>
           <div class="col-md-6">
             <label class="form-label">Origin Lat</label>

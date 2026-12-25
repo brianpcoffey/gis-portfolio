@@ -44,11 +44,12 @@ function plantOpsSave(form, modal, { url, method, payload, saved, failed, reload
         // aria-disabled rather than disabled keeps focus on the button; busy() also swallows the click that
         // Enter in a field fires at the form's default button.
         const done = PortfolioUi.busy({ buttons: [form.querySelector('button[type="submit"]')] });
-        window.apiFetch(url, {
+        // In a promise, so that a field that payload() cannot read ends in the catch below as well.
+        new Promise(resolve => resolve(window.apiFetch(url, {
             method,
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(payload(Object.fromEntries(new FormData(form).entries())))
-        })
+        })))
             .then(plantOpsJson)
             .then(() => {
                 // The modal is closing and its form is thrown away, so the button stays busy: no second save.

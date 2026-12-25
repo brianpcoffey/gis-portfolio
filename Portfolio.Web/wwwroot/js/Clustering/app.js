@@ -30,7 +30,7 @@
 
     // Once there are clusters, a turned control finds them anew by itself.
     var cluster = PortfolioUi.oneAtATime(run);
-    function again() { if (lastResult) { cluster(); } }
+    function again() { if (lastResult || cluster.busy()) { cluster(); } }
 
     epsilonInput.addEventListener("input", function () { epsilonValue.textContent = Number(epsilonInput.value).toFixed(2); });
     epsilonInput.addEventListener("change", again);

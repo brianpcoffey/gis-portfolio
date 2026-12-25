@@ -73,7 +73,6 @@ export const UI = {
                             const newList = state.collections.map(c => String(c.id) === String(id) ? updated : c);
                             updateCollections(newList);
                             UI.showToast("Collection", "Collection updated", "success");
-                            setSelectedCollection(id);
                             // The re-render replaced the edit button that held focus.
                             if (!document.activeElement || document.activeElement === document.body) restoreCollectionFocus(null, id);
                         } catch (err) {

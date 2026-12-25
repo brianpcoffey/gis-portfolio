@@ -32,6 +32,8 @@
     sampleJson.value = JSON.stringify(sampleEvents, null, 2);
     runBtn.addEventListener("click", function () { processTelemetry(false); });
 
+    var sent = 0;
+
     function processTelemetry(live) {
         var events;
         try {
@@ -47,12 +49,13 @@
             events: events
         };
 
+        var of = ++sent; // an answer that a later one has overtaken is not shown
         return PortfolioUi.runAction({
             trigger: runBtn,
             alert: alertBox,
             region: live ? null : resultsPanel,
             request: function () { return apiPost(window.PortfolioApi.routes.spatialCompute.geostream.events, request); },
-            render: function (result) { renderResult(result, request.gridSizeDegrees); },
+            render: function (result) { if (of === sent) { renderResult(result, request.gridSizeDegrees); } },
             // Only a run that the visitor asked for speaks; the stream would never stop talking.
             summary: live ? undefined : function (result) {
                 return "Telemetry processed: " + fmt.number(result.validEvents) + " valid events in " +
@@ -127,7 +130,7 @@
     // by itself after a minute, when the page is hidden, and when a request fails.
 
     var EVERY_MS = 2000, TURNS = 30, KEEP = 60;
-    var streaming = false, timer = 0, turns = 0, vehicles = [], track = [];
+    var streaming = false, round = 0, timer = 0, turns = 0, vehicles = [], track = [];
 
     function setUp() {
         vehicles = [];
@@ -161,13 +164,13 @@
         sampleJson.value = JSON.stringify(track, null, 2);
     }
 
-    function next() {
-        if (!streaming) { return; }
+    // `of` is the stream that this step belongs to: switched off and on again, the one before goes no further.
+    function next(of) {
         drive();
         processTelemetry(true).then(function (result) {
-            if (!streaming) { return; }
+            if (!streaming || of !== round) { return; }
             if (!result || ++turns >= TURNS) { stream(false); return; }
-            timer = setTimeout(next, EVERY_MS);
+            timer = setTimeout(next, EVERY_MS, of);
         });
     }
 
@@ -179,7 +182,7 @@
         runBtn.disabled = on;
         sampleJson.readOnly = on;
         PortfolioUi.announce(on ? "The stream is running." : "The stream has stopped: " + stage.getAttribute("aria-label") + ".");
-        if (on) { setUp(); next(); }
+        if (on) { setUp(); next(++round); }
     }
 
     streamSwitch.addEventListener("change", function () { stream(streamSwitch.checked); });

@@ -36,7 +36,7 @@
     var compute = PortfolioUi.oneAtATime(run);
 
     heightInput.addEventListener("input", function () { heightValue.textContent = heightInput.value; });
-    heightInput.addEventListener("change", function () { if (lastResult) { compute(); } });
+    heightInput.addEventListener("change", function () { if (lastResult || compute.busy()) { compute(); } });
     runBtn.addEventListener("click", function () { onObserverInput(); compute(); });
     regenBtn.addEventListener("click", function () { rng(); regenerate(); });
     terrainSelect.addEventListener("change", regenerate);
@@ -79,6 +79,7 @@
         var moved = x !== observerX || y !== observerY;
         setObserver(x, y);
         if (moved) { drawGrid(null); kpiVisible.textContent = kpiPct.textContent = "—"; }
+        if (moved && compute.busy()) { compute(); } // the answer on its way is for the place before
     }
 
     function clampSize(value) {
@@ -122,14 +123,15 @@
         };
 
         var of = land;
+        function fits() { return of === land && request.observerX === observerX && request.observerY === observerY; }
         return PortfolioUi.runAction({
             trigger: runBtn,
             alert: alertBox,
             region: resultsPanel,
             request: function () { return apiPost(window.PortfolioApi.routes.spatialCompute.viewshed.compute, request); },
-            render: function (result) { if (of === land) { render(result); } },
+            render: function (result) { if (fits()) { render(result); } },
             summary: function (result) {
-                if (of !== land) { return ""; }
+                if (!fits()) { return ""; }
                 return fmt.number(result.visibleCells) + " of " + fmt.number(result.totalCells) + " cells visible (" +
                     fmt.percent(result.visibleCells / result.totalCells, { fraction: true }) + ") from observer (" +
                     result.observerX + "," + result.observerY + ").";

@@ -327,6 +327,7 @@
     }
 
     $textarea.on("input", function () {
+        request++; // an answer on its way belongs to the text as it was
         var val = $textarea.val();
         var len = val.length;
         $charCount.text(len + (len === 1 ? " character" : " characters"));
@@ -342,7 +343,6 @@
                 doParse(val, true);
             }, DEBOUNCE_MS);
         } else {
-            request++; // nothing in the field: an answer on its way has nothing to belong to
             $parsePlaceholder.removeClass("d-none");
             $parseResult.addClass("d-none");
             showAnalyzing(false);

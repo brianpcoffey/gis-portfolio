@@ -115,6 +115,12 @@ namespace Portfolio.Services.Services
             ("Washington", "WA"), ("Wisconsin", "WI"), ("Wyoming", "WY"), ("District of Columbia", "DC")
         ];
 
+        // Words that no town is called by themselves: "Port Washington" and "West New York" are towns, not "Port" and "West".
+        private static readonly HashSet<string> TownPrefixes = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "Port","Fort","Ft","Mount","Mt","Point","Lake","New","Old","North","South","East","West"
+        };
+
         private static readonly Regex ZipTokenPattern = new(@"^\d{5}(-\d{4})?$", RegexOptions.Compiled);
         private static readonly Regex NormalizeSpaces = new(@"\s+", RegexOptions.Compiled);
 
@@ -304,12 +310,17 @@ namespace Portfolio.Services.Services
 
             foreach (var (name, abbreviation) in StateNames)
             {
-                if (parts.City.EndsWith(" " + name, StringComparison.OrdinalIgnoreCase))
+                if (!parts.City.EndsWith(" " + name, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var town = parts.City[..^(name.Length + 1)];
+                if (!TownPrefixes.Contains(town))
                 {
-                    parts.City = parts.City[..^(name.Length + 1)];
+                    parts.City = town;
                     parts.State = abbreviation;
-                    return;
                 }
+
+                return;
             }
         }
 

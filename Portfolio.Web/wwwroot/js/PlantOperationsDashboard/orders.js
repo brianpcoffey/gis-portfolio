@@ -137,11 +137,11 @@ function renderOrderModal(order, isEdit, modalId, $modals) {
           </div>
             <div class="col-md-6">
             <label class="form-label">Order Date</label>
-            <input type="date" class="form-control" name="orderDate" value="${order.orderDate ? order.orderDate.substring(0,10) : ''}" required />
+            <input type="date" class="form-control" name="orderDate" max="9999-12-31" value="${order.orderDate ? order.orderDate.substring(0,10) : ''}" required />
           </div>
           <div class="col-md-6">
             <label class="form-label">Ship Date</label>
-            <input type="date" class="form-control" name="shipDate" value="${order.shipDate ? order.shipDate.substring(0,10) : ''}" required />
+            <input type="date" class="form-control" name="shipDate" max="9999-12-31" value="${order.shipDate ? order.shipDate.substring(0,10) : ''}" required />
           </div>
         </div>
       </div>

@@ -28,6 +28,7 @@
     var MAX_BY_HAND = 40; // points that clicks may add
     var points = samplePoints; // as in the text field, and what the picture shows
     var latest = null; // the operation that is on the picture: moved points run it again
+    var asked = null; // the operation whose answer is on its way, or came too late for moved points
     var held = -1; // the point under the finger
     var dragged = false; // the press was on a point, so its click adds none
     var turn = 0; // counts the changes: a result of earlier points is not shown
@@ -39,7 +40,7 @@
     triangulateBtn.addEventListener("click", triangulateNow);
     clipBtn.addEventListener("click", clipNow);
     pointsText.addEventListener("change", function () { if (readPoints()) { changed(); } });
-    box.forEach(function (input) { input.addEventListener("change", function () { if (latest === clipNow) { changed(); } else if (!latest) { drawInput(); } }); });
+    box.forEach(function (input) { input.addEventListener("change", function () { if ((asked || latest) === clipNow) { changed(); } else if (!asked && !latest) { drawInput(); } }); });
     svg.addEventListener("click", add);
     svg.addEventListener("pointerdown", grab);
     svg.addEventListener("pointermove", drag);
@@ -98,7 +99,8 @@
 
     function changed() {
         turn++;
-        if (latest) { latest(); } else { drawInput(); }
+        var go = asked || latest;
+        if (go) { go(); } else { drawInput(); }
     }
 
     // The shape as it is entered, with the clip box.
@@ -119,6 +121,7 @@
     // Runs one operation; the sibling button is guarded too so only one request is in flight.
     function runOperation(trigger, sibling, request, render, summary) {
         var releaseSibling = PortfolioUi.busy({ buttons: [sibling] }), of = turn;
+        asked = trigger === clipBtn ? clipNow : triangulateNow;
         return PortfolioUi.runAction({
             trigger: trigger,
             alert: alertBox,
@@ -126,11 +129,15 @@
             request: request,
             render: function (result) {
                 if (of !== turn) { return; }
-                latest = trigger === clipBtn ? clipNow : triangulateNow;
+                latest = asked;
+                asked = null;
                 render(result);
             },
             summary: function (result) { return of === turn ? summary(result) : ""; }
-        }).then(releaseSibling);
+        }).then(function (result) {
+            releaseSibling();
+            if (!result) { asked = null; } // it failed
+        });
     }
 
     function triangulate() {

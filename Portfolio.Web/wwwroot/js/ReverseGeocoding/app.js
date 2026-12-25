@@ -107,10 +107,12 @@
         });
     }
 
+    var flight = Promise.resolve(); // settles when the map has arrived
+
     function flyTo(lat, lng) {
         if (!mapView) return;
         window.PortfolioRoom.show();
-        mapView.goTo({ center: [lng, lat], zoom: 14 }).catch(function () { }); // another one is on its way
+        flight = mapView.goTo({ center: [lng, lat], zoom: 14 }).catch(function () { }); // another one is on its way
     }
 
     function onHistoryItemClick(entry) {
@@ -211,7 +213,10 @@
         if (mapView) {
             // On a phone the popup is almost as wide as the map: the pin moves to the middle for it.
             if (window.matchMedia("(max-width: 600px)").matches) {
-                mapView.goTo({ center: [markerGraphic.geometry.longitude, mapView.center.latitude] }).catch(function () { });
+                var pin = markerGraphic;
+                flight.then(function () {
+                    if (pin === markerGraphic) { mapView.goTo({ center: [pin.geometry.longitude, mapView.center.latitude] }).catch(function () { }); }
+                });
             }
             mapView.openPopup({ features: [markerGraphic], location: markerGraphic.geometry }).catch(console.error);
         }
