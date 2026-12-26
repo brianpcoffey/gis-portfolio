@@ -237,8 +237,8 @@
             request: request,
             render: render,
             summary: summary
-        }).then(function () {
-            doneOther();
+        }).then(function (result) {
+            doneOther(result);
             loadingSpinner.classList.add("d-none");
         });
     }

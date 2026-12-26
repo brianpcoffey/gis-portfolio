@@ -42,6 +42,8 @@ function onSearch(e) {
         setSelectedFeature(null);
         return;
     }
+    if (!getState().features.length) return; // not here yet: app.js searches again once they are
+
     const match = findState(getState().features, text);
     if (match) {
         const id = String(match.featureId || match.FeatureId);
