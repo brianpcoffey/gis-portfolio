@@ -14,7 +14,7 @@ A live, full-stack .NET 10 portfolio: 18 interactive demos, mostly GIS and spati
 
 *Recorded on the live site before its 2026 redesign, signed out, in the light theme; waits between steps are shortened, and the yellow dot is the pointer. Each clip links to its demo.*
 
-[![Home page of gis.brianpcoffey.com in the light theme: the title Maps above a street map drawn in floating layers](docs/media/readme/home-hero.png)](https://gis.brianpcoffey.com)
+[![Home page of gis.brianpcoffey.com in the light theme: a street map drawn in floating layers, each with a link to its demos](docs/media/readme/home-hero.png)](https://gis.brianpcoffey.com)
 
 ## At a glance
 
