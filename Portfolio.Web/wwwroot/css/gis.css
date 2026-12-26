@@ -25,7 +25,11 @@
     box-shadow: none !important;
 }
 
-.esri-popup,
+/* The font of the page, not that of the map around it. */
+.esri-popup {
+    font-family: -apple-system, BlinkMacSystemFont, system-ui, "Segoe UI", Roboto, sans-serif !important;
+}
+
 .esri-popup .esri-widget,
 .esri-popup .esri-widget__heading {
     font-family: inherit !important;

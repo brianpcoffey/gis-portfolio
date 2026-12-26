@@ -10,9 +10,9 @@ A live, full-stack .NET 10 portfolio: 18 interactive demos, mostly GIS and spati
 
 | Home Finder | Route Planner | US State Explorer |
 |:---:|:---:|:---:|
-| [![Home Finder: lowering the Max Price slider and running Find Homes ranks Redlands properties by weighted score, plots the top-ranked homes as colored pins and lists them as cards; clicking the first card zooms the map to that home](docs/media/readme/home-finder.gif)](https://gis.brianpcoffey.com/Projects/HomeFinder) | [![Route Planner: clicking the street network snaps the origin to the nearest intersection; A* draws the route to Esri HQ, then Dijkstra finds the same route while exploring more nodes](docs/media/readme/route-planner.gif)](https://gis.brianpcoffey.com/Projects/Network) | [![US State Explorer: clicking Nebraska on the ArcGIS map highlights it and fills the State Details panel, then searching for Colorado selects it and zooms the map there](docs/media/readme/state-explorer.gif)](https://gis.brianpcoffey.com/Projects/StateExplorer) |
+| [![Home Finder: lowering the price and running Find Homes ranks Redlands properties by weighted score, plots the top-ranked homes as colored pins and lists them as cards; clicking the first card zooms the map to that home](docs/media/readme/home-finder.gif)](https://gis.brianpcoffey.com/Projects/HomeFinder) | [![Route Planner: clicking the street network snaps the origin to the nearest intersection; A* draws the route to Esri HQ, then Dijkstra finds the same route while exploring more nodes](docs/media/readme/route-planner.gif)](https://gis.brianpcoffey.com/Projects/Network) | [![US State Explorer: clicking Nebraska on the ArcGIS map highlights it and fills the State Details panel, then searching for Colorado selects it and zooms the map there](docs/media/readme/state-explorer.gif)](https://gis.brianpcoffey.com/Projects/StateExplorer) |
 
-*Recorded on the live site before its 2026 redesign, signed out, in the light theme; waits between steps are shortened, and the yellow dot is the pointer. Each clip links to its demo.*
+*Recorded signed out, in the light theme; waits between steps are shortened. Each clip links to its demo.*
 
 [![Home page of gis.brianpcoffey.com in the light theme: a street map drawn in floating layers, each with a link to its demos](docs/media/readme/home-hero.png)](https://gis.brianpcoffey.com)
 
@@ -388,7 +388,7 @@ Interactive ArcGIS feature exploration with anonymous saved-feature persistence 
 ---
 
 ### 🏠 Redlands Smart Home Finder
-[![Home Finder: lowering the Max Price slider and running Find Homes ranks Redlands properties by weighted score, plots the top-ranked homes as colored pins and lists them as cards; clicking the first card zooms the map to that home](docs/media/readme/home-finder.gif)](https://gis.brianpcoffey.com/Projects/HomeFinder)
+[![Home Finder: lowering the price and running Find Homes ranks Redlands properties by weighted score, plots the top-ranked homes as colored pins and lists them as cards; clicking the first card zooms the map to that home](docs/media/readme/home-finder.gif)](https://gis.brianpcoffey.com/Projects/HomeFinder)
 
 Property scoring API that ranks Redlands homes using weighted preferences and stores named searches per user. The scoring service is isolated from controller and repository concerns so the ranking algorithm can evolve without changing the API surface. A native C++ kernel accelerates the compute-intensive ranking math when the shared library is present; the managed C# fallback activates automatically when it is not.
 
