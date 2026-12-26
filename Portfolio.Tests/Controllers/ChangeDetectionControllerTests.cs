@@ -13,17 +13,19 @@ namespace Portfolio.Tests.Controllers
         {
             // Arrange
             var service = new Mock<IChangeDetectionService>();
-            service.Setup(s => s.GetSceneAsync(256, 256, 0.025, It.IsAny<CancellationToken>()))
-                .ReturnsAsync(new ChangeSceneDto { Width = 256, Height = 256, BandCount = 4 });
+            service.Setup(s => s.GetSceneAsync(256, 256, 0.025, 7, It.IsAny<CancellationToken>()))
+                .ReturnsAsync(new ChangeSceneDto { Width = 256, Height = 256, BandCount = 4, EpochA = [0.123456], EpochB = [0.98765] });
             var controller = new ChangeDetectionController(service.Object);
 
             // Act
-            var result = await controller.Scene(256, 256, 0.025, CancellationToken.None);
+            var result = await controller.Scene(256, 256, 0.025, 7, CancellationToken.None);
 
             // Assert
             var ok = Assert.IsType<OkObjectResult>(result.Result);
             var scene = Assert.IsType<ChangeSceneDto>(ok.Value);
             Assert.Equal(4, scene.BandCount);
+            Assert.Equal(0.123, Assert.Single(scene.EpochA)); // rounded, to keep the download small
+            Assert.Equal(0.988, Assert.Single(scene.EpochB));
         }
 
         [Fact]
@@ -31,12 +33,12 @@ namespace Portfolio.Tests.Controllers
         {
             // Arrange: [BadRequestOnArgumentException] turns it into the 400 body (see the filter tests).
             var service = new Mock<IChangeDetectionService>();
-            service.Setup(s => s.GetSceneAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<double>(), It.IsAny<CancellationToken>()))
+            service.Setup(s => s.GetSceneAsync(It.IsAny<int>(), It.IsAny<int>(), It.IsAny<double>(), It.IsAny<int>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new ArgumentException("Raster dimensions are limited to 512."));
             var controller = new ChangeDetectionController(service.Object);
 
             // Act & Assert
-            await Assert.ThrowsAsync<ArgumentException>(() => controller.Scene(4096, 4096, 0.025, CancellationToken.None));
+            await Assert.ThrowsAsync<ArgumentException>(() => controller.Scene(4096, 4096, 0.025, 7, CancellationToken.None));
         }
 
         [Fact]

@@ -12,7 +12,7 @@ using Portfolio.Web.RateLimiting;
 namespace Portfolio.Tests.Integration;
 
 /// <summary>
-/// Pins the "expensive" policy (15 requests per minute per client key) on a cheap, anonymous, DB-free
+/// Pins the "heavy" policy (40 requests per minute per client key) on a cheap, anonymous, DB-free
 /// endpoint, and the X-Forwarded-For partitioning of the test host's configuration (every proxy trusted, one hop).
 /// </summary>
 /// <remarks>
@@ -39,31 +39,31 @@ public class RateLimitingTests
         return results;
     }
 
-    private static void AssertFifteenThenLimited(List<HttpStatusCode> codes)
+    private static void AssertFortyThenLimited(List<HttpStatusCode> codes)
     {
-        Assert.Equal(16, codes.Count);
-        Assert.All(codes.Take(15), s => Assert.Equal(HttpStatusCode.OK, s));
-        Assert.Equal(HttpStatusCode.TooManyRequests, codes[15]);
+        Assert.Equal(41, codes.Count);
+        Assert.All(codes.Take(40), s => Assert.Equal(HttpStatusCode.OK, s));
+        Assert.Equal(HttpStatusCode.TooManyRequests, codes[40]);
     }
 
     private static void AssertNeverLimited(List<HttpStatusCode> codes)
     {
-        Assert.Equal(16, codes.Count);
+        Assert.Equal(41, codes.Count);
         Assert.All(codes, s => Assert.Equal(HttpStatusCode.OK, s));
     }
 
     [Fact]
-    public async Task Expensive_Allows15_ThenReturns429() // also XFF case (a): no header
+    public async Task Heavy_Allows40_ThenReturns429() // also XFF case (a): no header
     {
         // Arrange
         await using var f = new PortfolioAppFactory();
         var c = f.Client();
 
         // Act
-        var codes = await Send(c, 16, _ => null);
+        var codes = await Send(c, 41, _ => null);
 
         // Assert
-        AssertFifteenThenLimited(codes);
+        AssertFortyThenLimited(codes);
         var limited = await c.GetAsync(Path, TestContext.Current.CancellationToken);
         Assert.Equal(HttpStatusCode.TooManyRequests, limited.StatusCode);
         Assert.Equal("nosniff", limited.Headers.GetValues("X-Content-Type-Options").Single());
@@ -76,17 +76,17 @@ public class RateLimitingTests
         await using var f = new PortfolioAppFactory();
 
         // Act & Assert
-        AssertNeverLimited(await Send(f.Client(), 16, i => $"203.0.113.{i + 1}"));
+        AssertNeverLimited(await Send(f.Client(), 41, i => $"203.0.113.{i + 1}"));
     }
 
     [Fact]
-    public async Task Xff_CaseC_RotatingLeftEntry_FixedRight_IsLimitedAfter15()
+    public async Task Xff_CaseC_RotatingLeftEntry_FixedRight_IsLimitedAfter40()
     {
         // Arrange
         await using var f = new PortfolioAppFactory();
 
         // Act & Assert
-        AssertFifteenThenLimited(await Send(f.Client(), 16, i => $"198.51.100.{i + 1}, 192.0.2.77"));
+        AssertFortyThenLimited(await Send(f.Client(), 41, i => $"198.51.100.{i + 1}, 192.0.2.77"));
     }
 
     [Fact]
@@ -96,7 +96,7 @@ public class RateLimitingTests
         await using var f = new PortfolioAppFactory();
 
         // Act & Assert
-        AssertNeverLimited(await Send(f.Client(), 16, i => $"192.0.2.88, 198.51.100.{i + 1}"));
+        AssertNeverLimited(await Send(f.Client(), 41, i => $"192.0.2.88, 198.51.100.{i + 1}"));
     }
 
     [Fact]
@@ -161,6 +161,22 @@ public class RateLimitingTests
 
     private static ConcurrencyLimiter TinyShared(int permits = 1, int queue = 1) =>
         new(new ConcurrencyLimiterOptions { PermitLimit = permits, QueueLimit = queue });
+
+    [Fact]
+    public void Expensive_Allows15_AndRefusesThe16th()
+    {
+        // Arrange: an endpoint that calls the paid ArcGIS API.
+        using var shared = TinyShared(1, 0);
+        var policy = new ExpensiveRateLimiterPolicy(new NonDisposingRateLimiter(shared));
+        var limiter = Limiter(policy, ContextFor(typeof(BatchGeocodingController)));
+
+        // Act
+        var leases = Enumerable.Range(0, 16).Select(_ => limiter.AttemptAcquire().IsAcquired).ToList();
+
+        // Assert
+        Assert.All(leases.Take(15), acquired => Assert.True(acquired));
+        Assert.False(leases[15]);
+    }
 
     [Fact]
     public async Task OverBudgetClient_IsRejectedImmediately_WhileTheSharedQueueIsBusy()

@@ -56,14 +56,19 @@
     var kpiRecovered = document.getElementById("changeKpiRecovered");
 
     var scene = null;
+    var source = null; // the settings `scene` was made with
     var detection = null;
     var selectedBlobId = 0;
     var swipeFraction = 0.5;
     var dragging = false;
     var sceneSeq = 0;
+    var seed = null; // which scene; null is the one the page opens with
 
     runBtn.addEventListener("click", run);
-    sceneBtn.addEventListener("click", loadScene);
+    sceneBtn.addEventListener("click", function () {
+        seed = 1 + Math.floor(Math.random() * 2147483645);
+        loadScene();
+    });
     sizeSelect.addEventListener("change", loadScene);
     noiseInput.addEventListener("input", function () {
         noiseValue.textContent = parseFloat(noiseInput.value).toFixed(3);
@@ -154,7 +159,8 @@
         var size = parseInt(sizeSelect.value, 10);
         var noise = parseFloat(noiseInput.value);
         var route = window.PortfolioApi.routes.spatialCompute.change.scene +
-            "?width=" + size + "&height=" + size + "&noise=" + noise;
+            "?width=" + size + "&height=" + size + "&noise=" + noise + (seed === null ? "" : "&seed=" + seed);
+        var from = { sceneNoise: noise, sceneSeed: seed };
         var seq = ++sceneSeq;
 
         runExclusive(sceneBtn, [runBtn, sizeSelect], {
@@ -162,6 +168,7 @@
             render: function (result) {
                 if (seq !== sceneSeq) { return; }
                 scene = result;
+                source = from;
                 detection = null;
                 selectedBlobId = 0;
                 drawComposites();
@@ -199,9 +206,9 @@
                 return apiPost(window.PortfolioApi.routes.spatialCompute.change.detect, {
                     width: scene.width,
                     height: scene.height,
-                    bandCount: scene.bandCount,
-                    epochA: scene.epochA,
-                    epochB: scene.epochB,
+                    // The server builds this scene again from its settings. Its pixels would be up to 40 MB of upload.
+                    sceneNoise: source.sceneNoise,
+                    sceneSeed: source.sceneSeed,
                     thresholdMode: modeManual.checked ? "manual" : "otsu",
                     manualThreshold: parseFloat(manualInput.value),
                     openIterations: parseInt(openInput.value, 10),

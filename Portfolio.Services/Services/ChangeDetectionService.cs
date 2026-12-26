@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using Portfolio.Common.Constants;
 using Portfolio.Common.DTOs;
 using Portfolio.Services.Data;
 using Portfolio.Services.Interfaces;
@@ -36,15 +37,14 @@ namespace Portfolio.Services.Services
             int width,
             int height,
             double noiseLevel,
+            int seed = ChangeSceneDefaults.Seed,
             CancellationToken cancellationToken = default)
         {
-            ValidateDimensions(width, height, nameof(width));
-            if (!double.IsFinite(noiseLevel) || noiseLevel < 0 || noiseLevel > MaxNoiseLevel)
-                throw new ArgumentException($"Noise level must be between 0 and {MaxNoiseLevel}.", nameof(noiseLevel));
+            ValidateScene(width, height, noiseLevel, seed);
 
             cancellationToken.ThrowIfCancellationRequested();
 
-            return Task.FromResult(SyntheticChangeScene.Build(width, height, noiseLevel));
+            return Task.FromResult(SyntheticChangeScene.Build(width, height, noiseLevel, seed));
         }
 
         public Task<DetectResultDto> DetectAsync(
@@ -53,6 +53,7 @@ namespace Portfolio.Services.Services
         {
             ArgumentNullException.ThrowIfNull(request);
 
+            request = WithScene(request);
             var (mode, epochA, epochB) = ValidateDetectRequest(request);
             var width = request.Width;
             var height = request.Height;
@@ -86,6 +87,31 @@ namespace Portfolio.Services.Services
             return Task.FromResult(BuildResult(
                 request, mode, threshold, magnitude, mask, histogram,
                 histogramMin, histogramMax, components, nativeAccelerated));
+        }
+
+        // A request with a scene's settings instead of epochs runs on that scene. The page works this way: it would
+        // otherwise upload tens of megabytes of pixels that this service made in the first place.
+        private static DetectRequestDto WithScene(DetectRequestDto request)
+        {
+            if (request.SceneNoise is not { } noise || request.EpochA is { Count: > 0 } || request.EpochB is { Count: > 0 })
+                return request;
+
+            var seed = request.SceneSeed ?? ChangeSceneDefaults.Seed;
+            ValidateScene(request.Width, request.Height, noise, seed);
+            var scene = SyntheticChangeScene.Build(request.Width, request.Height, noise, seed);
+
+            return new DetectRequestDto
+            {
+                Width = scene.Width,
+                Height = scene.Height,
+                BandCount = scene.BandCount,
+                EpochA = scene.EpochA,
+                EpochB = scene.EpochB,
+                ThresholdMode = request.ThresholdMode,
+                ManualThreshold = request.ManualThreshold,
+                OpenIterations = request.OpenIterations,
+                MinBlobArea = request.MinBlobArea
+            };
         }
 
         private double[] ComputeMagnitude(
@@ -207,6 +233,15 @@ namespace Portfolio.Services.Services
             if (mode == "manual" && (!double.IsFinite(request.ManualThreshold) || request.ManualThreshold < 0))
                 throw new ArgumentException("Manual threshold must be a finite non-negative value.", nameof(request));
             return mode;
+        }
+
+        private static void ValidateScene(int width, int height, double noiseLevel, int seed)
+        {
+            ValidateDimensions(width, height, nameof(width));
+            if (!double.IsFinite(noiseLevel) || noiseLevel < 0 || noiseLevel > MaxNoiseLevel)
+                throw new ArgumentException($"Noise level must be between 0 and {MaxNoiseLevel}.", nameof(noiseLevel));
+            if (seed < 1 || seed > ChangeSceneDefaults.MaxSeed)
+                throw new ArgumentException($"Seed must be between 1 and {ChangeSceneDefaults.MaxSeed}.", nameof(seed));
         }
 
         private static void ValidateDimensions(int width, int height, string paramName)

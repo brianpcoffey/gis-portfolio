@@ -16,7 +16,7 @@ namespace Portfolio.Web.Controllers.Api
     [ApiController]
     [ApiVersion("1.0")]
     [AllowAnonymous]
-    [EnableRateLimiting("expensive")]
+    [EnableRateLimiting("heavy")]
     [CpuBound]
     [Route("api/v{version:apiVersion}/outage")]
     public class OutageController : ControllerBase

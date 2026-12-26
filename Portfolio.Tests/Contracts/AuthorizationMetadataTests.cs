@@ -95,7 +95,16 @@ public class AuthorizationMetadataTests
     [InlineData("SpatialClusterController", "compute")]
     [InlineData("ViewshedController", "compute")]
     [InlineData("SpatialOverlayController", "compute")]
+    [InlineData("HomeFinderController", "heavy")]
+    [InlineData("CatRiskController", "heavy")]
+    [InlineData("ResponseCoverageController", "heavy")]
+    [InlineData("OutageController", "heavy")]
+    [InlineData("ChangeDetectionController", "heavy")]
+    [InlineData("FleetRoutingController", "heavy")]
     [InlineData("FeaturesController", "expensive")]
+    [InlineData("ReverseGeocodingController", "expensive")]
+    [InlineData("BatchGeocodingController", "expensive")]
+    [InlineData("AddressStandardizationController", "expensive")]
     public void ComputeAndProxyControllers_CarryTheirRateLimitPolicy(string controller, string policy)
     {
         // Arrange

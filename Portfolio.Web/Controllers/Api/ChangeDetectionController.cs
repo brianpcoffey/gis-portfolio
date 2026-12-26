@@ -18,7 +18,7 @@ namespace Portfolio.Web.Controllers.Api
     [ApiController]
     [ApiVersion("1.0")]
     [AllowAnonymous]
-    [EnableRateLimiting("expensive")]
+    [EnableRateLimiting("heavy")]
     [CpuBound]
     [Route("api/v{version:apiVersion}/change")]
     public class ChangeDetectionController : ControllerBase
@@ -31,10 +31,11 @@ namespace Portfolio.Web.Controllers.Api
         }
 
         /// <summary>Builds the deterministic synthetic two-epoch, four-band scene.</summary>
-        /// <remarks>Four planted changes are exposed as ground truth.</remarks>
+        /// <remarks>Four planted changes are exposed as ground truth. Reflectances are rounded to three decimals.</remarks>
         /// <param name="width">Raster width in pixels, up to 512.</param>
         /// <param name="height">Raster height in pixels, up to 512.</param>
         /// <param name="noise">Gaussian noise standard deviation applied to both epochs.</param>
+        /// <param name="seed">Which scene: every seed gives another landscape with its changes in other places.</param>
         /// <returns>Both epochs, band names, and the ground-truth change boxes.</returns>
         [HttpGet("scene")]
         [BadRequestOnArgumentException]
@@ -44,9 +45,13 @@ namespace Portfolio.Web.Controllers.Api
             [FromQuery] int width = 256,
             [FromQuery] int height = 256,
             [FromQuery] double noise = ChangeSceneDefaults.NoiseLevel,
+            [FromQuery] int seed = ChangeSceneDefaults.Seed,
             CancellationToken cancellationToken = default)
         {
-            return Ok(await _changeDetectionService.GetSceneAsync(width, height, noise, cancellationToken));
+            var scene = await _changeDetectionService.GetSceneAsync(width, height, noise, seed, cancellationToken);
+            Round(scene.EpochA);
+            Round(scene.EpochB);
+            return Ok(scene);
         }
 
         /// <summary>Runs the change detection pipeline over a co-registered two-epoch stack.</summary>
@@ -65,7 +70,16 @@ namespace Portfolio.Web.Controllers.Api
             [FromBody] DetectRequestDto request,
             CancellationToken cancellationToken)
         {
-            return Ok(await _changeDetectionService.DetectAsync(request, cancellationToken));
+            var result = await _changeDetectionService.DetectAsync(request, cancellationToken);
+            Round(result.Magnitude);
+            return Ok(result);
+        }
+
+        // Three decimals are finer than any picture of the raster can show, and a third of the bytes.
+        private static void Round(List<double> raster)
+        {
+            for (var i = 0; i < raster.Count; i++)
+                raster[i] = Math.Round(raster[i], 3);
         }
     }
 }

@@ -246,6 +246,7 @@
         root.classList.add('theming');
         var done = function () { root.classList.remove('theming'); };
         var transition = document.startViewTransition(change);
+        if (window.PortfolioPressThrough) { window.PortfolioPressThrough(transition); } // zoom.js
         transition.ready.then(function () {
             root.animate(
                 { clipPath: ['circle(0' + at, 'circle(' + radius + at] },

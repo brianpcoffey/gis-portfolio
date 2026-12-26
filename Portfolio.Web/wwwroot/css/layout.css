@@ -319,7 +319,8 @@ html:not(.js) #themeToggle {
     height: clamp(480px, 66svh, 660px);
     margin: calc(-1 * var(--bar) - 8px) 0 calc(-1 * var(--rise));
     padding-top: calc(var(--bar) + 8px);
-    background: linear-gradient(var(--panel) 62%, transparent);
+    /* It starts in the page's color, which Safari also gives the strip behind the clock: no edge between the two. */
+    background: linear-gradient(var(--background), var(--panel) 26%, var(--panel) 62%, transparent);
     color: var(--ink);
 }
 

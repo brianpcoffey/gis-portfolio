@@ -76,6 +76,15 @@ namespace Portfolio.Common.DTOs
         /// <summary>Epoch B reflectance, row-major and band-sequential.</summary>
         public List<double> EpochB { get; set; } = [];
 
+        /// <summary>
+        /// Noise of the synthetic scene to run on when both epochs are left out: the server builds that scene
+        /// itself, so its pixels need no upload.
+        /// </summary>
+        public double? SceneNoise { get; set; }
+
+        /// <summary>Seed of that scene; without one, the default scene.</summary>
+        public int? SceneSeed { get; set; }
+
         /// <summary>Either "otsu" (automatic) or "manual".</summary>
         public string ThresholdMode { get; set; } = "otsu";
 
