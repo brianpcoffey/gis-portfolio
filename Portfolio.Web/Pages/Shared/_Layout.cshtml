@@ -106,7 +106,7 @@
                 <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg><span>Brian Coffey</span>
             </a>
         }
-        <span class="bar-title" aria-hidden="true">@(route == "/Index" ? "Maps" : demo?.Title ?? title)</span>
+        <span class="bar-title" aria-hidden="true">@(demo?.Title ?? title)</span>
         @if (demo is not null)
         {
             <nav class="tabs glass" aria-label="@demo.Title">

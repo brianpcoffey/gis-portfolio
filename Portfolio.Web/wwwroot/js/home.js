@@ -4,7 +4,7 @@
  *
  * The city is drawn on one canvas: a layer that lies flat in the picture is an affine transform, so the streets are
  * ordinary paths and a house is three faces. Colors come from the --c-* tokens in layout.css, so dark mode is a night
- * in the same city. With reduced motion there is one still picture; without this script there is the title alone.
+ * in the same city. With reduced motion there is one still picture; without this script there is the sky alone.
  */
 (function () {
     'use strict';
@@ -14,7 +14,6 @@
     var scene = story.querySelector('.scene');
     var canvas = scene.querySelector('canvas');
     var ctx = canvas.getContext('2d');
-    var label = scene.querySelector('h1');
     var tags = Array.prototype.slice.call(scene.querySelectorAll('.tags a'));
     var SIZE = 1000;
 
@@ -292,11 +291,6 @@
             ctx.fillStyle = color[pin[2]]; ctx.fill();
             ctx.beginPath(); ctx.arc(0, -68, 14, 0, 7); ctx.fillStyle = '#ffffff'; ctx.fill();
         });
-
-        // The name lies on the map too, like the name of a very large city.
-        var type = mix(Math.min(width * 0.37, height * 0.5), side * 0.36, tilt) * mix(0.9, 1, arrive);
-        var middle = spot(SIZE / 2, SIZE / 2, high + 30 * tilt), k = type / 100;
-        label.style.transform = 'matrix(' + [k * cosR, k * sinR * cosT, -k * sinR, k * cosR * cosT, middle[0], middle[1]].map(function (n) { return n.toFixed(4); }).join() + ') translate(-50%, -50%)';
 
         // The tags at the right corner of each layer.
         tags.forEach(function (tag, n) {

@@ -14,7 +14,6 @@
 <section class="story" aria-labelledby="heroTitle">
     <div class="scene">
         <canvas aria-hidden="true"></canvas>
-        <h1 id="heroTitle" data-halo="Maps">Maps</h1>
         <nav class="tags" aria-label="Demos by layer">
             @foreach (var layer in layers)
             {
@@ -22,7 +21,7 @@
             }
         </nav>
         <div class="start glass">
-            <p>@DemoCatalog.All.Count live demos.</p>
+            <h1 id="heroTitle">@DemoCatalog.All.Count live demos.</h1>
             <a href="/Projects" class="btn btn-lg btn-accent">Try Them All</a>
         </div>
     </div>
