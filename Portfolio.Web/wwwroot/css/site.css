@@ -774,7 +774,8 @@
 
 .form-switch .form-check-input,
 .form-switch .form-check-input:focus {
-    --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 24'%3e%3crect width='38' height='24' rx='12' fill='%23fff'/%3e%3c/svg%3e");
+    /* Not Bootstrap's own variable: at night it puts a small gray knob there while the switch is off. */
+    --knob: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 38 24'%3e%3crect width='38' height='24' rx='12' fill='%23fff'/%3e%3c/svg%3e");
     float: none;
     flex: none;
     width: 62px;
@@ -783,7 +784,7 @@
     border: 0;
     border-radius: 99px;
     background-color: var(--input-border);
-    background-image: var(--bs-form-switch-bg);
+    background-image: var(--knob);
     background-position: 2px center;
     background-size: 38px 24px;
     box-shadow: none;

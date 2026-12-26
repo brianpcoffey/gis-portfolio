@@ -206,6 +206,15 @@ html[data-motion="reduce"]::view-transition-new(*) {
     font-weight: 600;
 }
 
+/* A name and its value stand on one line, the value at the end of it. */
+.pref-title:has(.pref-value) {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
 .pref-hint {
     display: block;
     margin: 0;
