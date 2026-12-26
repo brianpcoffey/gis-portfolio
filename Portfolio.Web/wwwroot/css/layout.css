@@ -929,6 +929,7 @@ html:not(.js) .choices {
 footer {
     width: 100%;
     max-width: calc(1360px + 2 * var(--side));
+    container-type: inline-size;
     margin: 0 auto;
     padding: 0 var(--side) max(30px, env(safe-area-inset-bottom));
     color: var(--text-muted);
@@ -960,7 +961,7 @@ footer nav a {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
-    padding: 0 12px;
+    padding: 0 1em;
     color: inherit;
 }
 
@@ -978,54 +979,56 @@ footer nav a:last-child {
     padding-right: 0;
 }
 
-footer a:hover {
+footer a:is(:hover, :active) {
     color: var(--text);
     text-decoration: underline;
 }
 
-/* On a phone the links are one group of large fields, two in a row, as in Settings. */
-@media (max-width: 759px) {
+/* With less room the links stand in the middle, in even rows: all six, three and three, or two at a time. The widths are
+   in em, so larger text gets more rows too. A hairline stands only between two links of the same row. */
+@container (width < 55em) {
     footer .line {
         flex-direction: column-reverse;
-        align-items: stretch;
-        gap: 18px;
-        padding-top: 0;
-        border-top: 0;
+        padding-top: 12px;
         text-align: center;
     }
 
     footer nav {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1px;
-        overflow: hidden;
-        border-radius: var(--radius);
-        background: var(--border);
+        justify-content: center;
     }
 
-    footer nav a,
     footer nav a:last-child {
-        justify-content: center;
-        min-width: 0;
-        min-height: 54px;
-        padding: 6px 4px;
-        background: var(--surface);
-        color: var(--text);
-        font-size: 0.95rem;
-        font-weight: 500;
-        transition: background-color 0.2s;
+        padding-right: 1em;
+    }
+}
+
+@container (22em <= width < 42em) {
+    footer nav {
+        max-width: 23.5em;
+    }
+
+    footer nav a:nth-child(3n + 1)::before {
+        content: none;
+    }
+}
+
+@container (width < 22em) {
+    footer nav {
+        max-width: 17.4em;
+    }
+
+    footer nav a:nth-child(2n + 1)::before {
+        content: none;
+    }
+}
+
+@container (width < 16em) {
+    footer nav {
+        flex-direction: column;
     }
 
     footer nav a + a::before {
         content: none;
-    }
-
-    footer nav a:active {
-        background: var(--surface-2);
-    }
-
-    footer a:hover {
-        text-decoration: none;
     }
 }
 
