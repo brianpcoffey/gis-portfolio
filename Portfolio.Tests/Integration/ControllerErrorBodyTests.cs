@@ -67,7 +67,7 @@ public class ControllerErrorBodyTests
 
         // Assert
         await AssertBody(r, HttpStatusCode.BadRequest, "application/json",
-            "{\"error\":\"At least one point is required. (Parameter 'request')\"}");
+            "{\"error\":\"At least one point is required.\"}");
     }
 
     [Fact]
@@ -81,7 +81,7 @@ public class ControllerErrorBodyTests
 
         // Assert
         await AssertBody(r, HttpStatusCode.BadRequest, "application/json",
-            "{\"error\":\"Latitude must be between -90 and 90 (Parameter 'latitude')\"}");
+            "{\"error\":\"Latitude must be between -90 and 90\"}");
         Assert.Equal(0, f.ArcGisAttempts("IReverseGeocodingService"));
     }
 
@@ -97,7 +97,7 @@ public class ControllerErrorBodyTests
 
         // Assert
         await AssertBody(r, HttpStatusCode.BadRequest, "application/json",
-            "{\"error\":\"The CSV file contains no data rows. (Parameter 'addresses.csv')\"}");
+            "{\"error\":\"The CSV file contains no data rows.\"}");
         Assert.Equal(0, f.ArcGisAttempts("IBatchGeocodingService"));
     }
 

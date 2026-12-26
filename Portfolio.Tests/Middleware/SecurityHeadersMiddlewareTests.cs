@@ -5,7 +5,7 @@ namespace Portfolio.Tests.Middleware
 {
     public class SecurityHeadersMiddlewareTests
     {
-        private const string ExpectedCsp = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
+        private const string BaselineCsp = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
 
         private static async Task<(DefaultHttpContext Context, bool NextCalled)> RunAsync(DefaultHttpContext? context = null)
         {
@@ -26,24 +26,25 @@ namespace Portfolio.Tests.Middleware
 
             // Assert
             var headers = context.Response.Headers;
-            Assert.Equal(9, headers.Count);
+            Assert.Equal(8, headers.Count);
             Assert.Equal("nosniff", headers["X-Content-Type-Options"]);
             Assert.Equal("DENY", headers["X-Frame-Options"]);
             Assert.Equal("strict-origin-when-cross-origin", headers["Referrer-Policy"]);
-            Assert.Equal(ExpectedCsp, headers["Content-Security-Policy"]);
+            Assert.StartsWith("default-src 'self'; ", headers["Content-Security-Policy"].ToString());
         }
 
         [Fact]
-        public async Task InvokeAsync_CspIsTheMinimalNonScriptRestrictingPolicy()
+        public async Task InvokeAsync_ForTheApiReference_DoesNotRestrictScriptsOrStyles()
         {
+            // Arrange
+            var context = new DefaultHttpContext();
+            context.Request.Path = "/scalar/v1";
+
             // Act
-            var (context, _) = await RunAsync();
+            await RunAsync(context);
 
             // Assert
-            var csp = context.Response.Headers["Content-Security-Policy"].ToString();
-            Assert.DoesNotContain("script-src", csp);
-            Assert.DoesNotContain("style-src", csp);
-            Assert.DoesNotContain("default-src", csp);
+            Assert.Equal(BaselineCsp, context.Response.Headers["Content-Security-Policy"]);
         }
 
         [Fact]
@@ -69,7 +70,7 @@ namespace Portfolio.Tests.Middleware
 
             // Assert
             Assert.Equal("DENY", context.Response.Headers["X-Frame-Options"]);
-            Assert.Equal(ExpectedCsp, context.Response.Headers["Content-Security-Policy"]);
+            Assert.DoesNotContain("default-src *", context.Response.Headers["Content-Security-Policy"].ToString());
         }
 
         [Fact]
@@ -92,7 +93,7 @@ namespace Portfolio.Tests.Middleware
         }
 
         [Fact]
-        public async Task InvokeAsync_AddsReportOnlyPolicyReportingAndIsolationHeaders()
+        public async Task InvokeAsync_AddsTheStrictPolicyReportingAndIsolationHeaders()
         {
             // Act
             var (context, _) = await RunAsync();
@@ -100,11 +101,12 @@ namespace Portfolio.Tests.Middleware
             // Assert
             var headers = context.Response.Headers;
             var nonce = (string)context.Items["csp-nonce"]!;
-            var reportOnly = headers["Content-Security-Policy-Report-Only"].ToString();
-            Assert.Contains($"script-src 'self' 'nonce-{nonce}' https://js.arcgis.com https://unpkg.com/leaflet@1.9.4/;", reportOnly);
-            Assert.Contains($"style-src 'self' 'nonce-{nonce}' ", reportOnly);
-            Assert.Contains("script-src-attr 'none';", reportOnly);
-            Assert.EndsWith("report-uri /csp-report; report-to csp", reportOnly);
+            var policy = headers["Content-Security-Policy"].ToString();
+            Assert.Contains($"script-src 'self' 'nonce-{nonce}' https://js.arcgis.com https://unpkg.com/leaflet@1.9.4/ 'wasm-unsafe-eval';", policy);
+            Assert.Contains($"style-src 'self' 'nonce-{nonce}' ", policy);
+            Assert.Contains("script-src-attr 'none';", policy);
+            Assert.DoesNotContain("'unsafe-eval'", policy);
+            Assert.EndsWith("report-uri /csp-report; report-to csp", policy);
             Assert.Equal("csp=\"/csp-report\"", headers["Reporting-Endpoints"]);
             Assert.Equal("same-origin", headers["Cross-Origin-Opener-Policy"]);
             Assert.Equal("same-origin", headers["Cross-Origin-Resource-Policy"]);

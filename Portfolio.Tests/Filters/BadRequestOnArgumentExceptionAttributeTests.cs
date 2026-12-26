@@ -82,7 +82,7 @@ public class BadRequestOnArgumentExceptionAttributeTests
 
         // Assert
         Assert.IsType<BadRequestObjectResult>(context.Result);
-        ControllerBodyAssert.ErrorBody(context.Result, 400, "Bad epsilon. (Parameter 'request')");
+        ControllerBodyAssert.ErrorBody(context.Result, 400, "Bad epsilon.");
         Assert.True(context.ExceptionHandled);
     }
 
@@ -96,7 +96,7 @@ public class BadRequestOnArgumentExceptionAttributeTests
         new BadRequestOnArgumentExceptionAttribute().OnException(context);
 
         // Assert
-        ControllerBodyAssert.ErrorBody(context.Result, 400, "Value cannot be null. (Parameter 'request')");
+        ControllerBodyAssert.ErrorBody(context.Result, 400, "Value cannot be null.");
         Assert.True(context.ExceptionHandled);
     }
 

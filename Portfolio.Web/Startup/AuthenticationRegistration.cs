@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.Http.Extensions;
 using Portfolio.Common.Configuration;
 
 namespace Portfolio.Web.Startup;
@@ -52,6 +53,19 @@ internal static class AuthenticationRegistration
             // the normal Google redirect.
             options.Events.OnRedirectToAuthorizationEndpoint = context =>
                 PortfolioCookieEvents.ApiAwareRedirect(context, StatusCodes.Status401Unauthorized);
+
+            // Cancelled at Google, or the callback opened without a sign-in behind it: back to the Sign In
+            // page with a message. Unhandled, this is a 500.
+            options.Events.OnRemoteFailure = context =>
+            {
+                var query = new QueryBuilder { { "failed", "true" } };
+                if (context.Properties?.RedirectUri is { Length: > 0 } returnUrl)
+                    query.Add("ReturnUrl", returnUrl);
+
+                context.Response.Redirect("/Login" + query.ToQueryString());
+                context.HandleResponse();
+                return Task.CompletedTask;
+            };
         });
 
         services.AddOptions<CookieAuthenticationOptions>(CookieAuthenticationDefaults.AuthenticationScheme)

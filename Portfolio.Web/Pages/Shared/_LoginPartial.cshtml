@@ -24,7 +24,11 @@
 }
 else
 {
-    <a class="round glass" href="/Login?ReturnUrl=@Uri.EscapeDataString(Context.Request.Path + Context.Request.QueryString)" aria-label="Sign in" title="Sign in">
+    // On the error page the request says /Error; the address the visitor opened is in the feature.
+    var here = Context.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>() is { } failed
+        ? failed.OriginalPath + failed.OriginalQueryString
+        : Context.Request.Path + Context.Request.QueryString;
+    <a class="round glass" href="/Login?ReturnUrl=@Uri.EscapeDataString(here)" aria-label="Sign in" title="Sign in">
         <svg class="i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4.5 20.5c.9-4 3.8-6 7.5-6s6.6 2 7.5 6" /></svg>
     </a>
 }

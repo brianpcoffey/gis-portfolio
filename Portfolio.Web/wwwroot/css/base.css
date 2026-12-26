@@ -184,6 +184,8 @@ body.dark-mode {
 html {
     font-size: calc(106.25% * var(--user-font-scale, 1));
     scroll-behavior: smooth;
+    /* What the keyboard reaches stays clear of the bar, and of the tabs at the lower edge of a phone. */
+    scroll-padding-block: calc(var(--bar) + 10px) 110px;
     -webkit-text-size-adjust: 100%;
     background: #f3f4f6;
 }
@@ -287,7 +289,7 @@ hr {
     stroke-linejoin: round;
 }
 
-/* An anchor stops below the fixed bar. */
+/* An anchor stops a little below the bar (scroll-padding above leaves the room for the bar itself). */
 [id] {
-    scroll-margin-top: calc(var(--bar) + 20px);
+    scroll-margin-top: 10px;
 }

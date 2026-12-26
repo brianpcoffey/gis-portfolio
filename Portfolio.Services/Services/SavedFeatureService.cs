@@ -37,6 +37,9 @@ namespace Portfolio.Services.Services
         private const int MaxDescriptionLength = 2000;
         private const int MaxGeometryJsonLength = 1_000_000;
 
+        // Saving needs no sign-in, so one visitor must not be able to fill the database.
+        private const int MaxFeaturesPerUser = 200;
+
         private Guid CurrentUserId =>
             _userProfileService.GetCurrentUserId()
                 ?? throw new InvalidOperationException("User not identified");
@@ -92,6 +95,8 @@ namespace Portfolio.Services.Services
             if (existing != null)
                 throw new InvalidOperationException("Feature already saved");
 
+            await RequireRoomAsync(userId, cancellationToken);
+
             var now = _timeProvider.GetUtcNow().UtcDateTime;
             var entity = new SavedFeature
             {
@@ -110,6 +115,12 @@ namespace Portfolio.Services.Services
             _logger.LogInformation("Feature {FeatureId} (layer {LayerId}) saved for user {UserId}",
                 LogRedaction.SingleLine(saved.FeatureId), LogRedaction.SingleLine(saved.LayerId), LogRedaction.UserId(userId));
             return MapToDto(saved);
+        }
+
+        private async Task RequireRoomAsync(Guid userId, CancellationToken cancellationToken)
+        {
+            if (await _repo.CountAsync(userId, cancellationToken) >= MaxFeaturesPerUser)
+                throw new ArgumentException($"You can save up to {MaxFeaturesPerUser} places. Remove one to save another.");
         }
 
         public async Task<bool> DeleteByDbIdAsync(int id, CancellationToken cancellationToken = default)

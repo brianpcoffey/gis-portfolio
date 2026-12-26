@@ -20,10 +20,8 @@ public readonly record struct ConsoleEntry(string Text, string Location)
 /// only list that applies to the page-health, layout and accessibility suites is <see cref="ForPage"/>.
 /// </para>
 /// <para>
-/// Chromium currently logs a Report-Only CSP violation at <c>info</c>, which <see cref="BrowserSession"/> does not
-/// collect, so <see cref="ForPage"/> matches nothing today. It stays because it is the one message the site's
-/// CSP soak already treats as expected: if a Chromium update raised the level to <c>error</c>, the suite would not
-/// start failing on the ArcGIS API's own probe.
+/// Sessions run with the site's policy off unless a test asks for it (<see cref="BrowserSessionOptions"/>), so
+/// <see cref="ForPage"/> matches nothing in most suites. It names the one refusal the site expects.
 /// </para>
 /// </remarks>
 public sealed class ConsoleAllowList
@@ -46,7 +44,7 @@ public sealed class ConsoleAllowList
 
     /// <summary>
     /// The list for a page that may load the ArcGIS API: only the CSP probe the API runs itself
-    /// (<c>new Function</c>, refused by the Report-Only policy because it has no <c>'unsafe-eval'</c>), and only
+    /// (<c>new Function</c>, refused by the site's policy because it has no <c>'unsafe-eval'</c>), and only
     /// when the script that triggered it lives under <paramref name="esriBaseUrl"/> (<c>PortfolioEsri.baseUrl</c>,
     /// read from the page). A page without ArcGIS passes <c>null</c> and gets <see cref="None"/>.
     /// </summary>
@@ -54,7 +52,7 @@ public sealed class ConsoleAllowList
         string.IsNullOrWhiteSpace(esriBaseUrl)
             ? None
             : None.Allow(
-                "The ArcGIS API's own `new Function` probe, reported by the Report-Only CSP (no 'unsafe-eval' in script-src).",
+                "The ArcGIS API's own `new Function` probe, refused by the site's CSP (no 'unsafe-eval' in script-src).",
                 textContains: EvalViolationText,
                 locationStartsWith: esriBaseUrl);
 

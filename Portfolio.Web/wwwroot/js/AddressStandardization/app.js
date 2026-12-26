@@ -247,11 +247,7 @@
     }
 
     function handleApiError(response) {
-        return response.json().then(function (body) {
-            showAlert(body.error || "An unexpected error occurred.");
-        }).catch(function () {
-            showAlert("An unexpected error occurred (status " + response.status + ").");
-        });
+        return window.getApiError(response).then(showAlert);
     }
 
     // Only the answer to the latest request is shown: it belongs to the text that is in the field now.
@@ -284,8 +280,8 @@
                 }
             })
             .catch(function (err) {
-                if (window.showToast) window.showToast("Network error: " + err.message, "danger");
-                announce("Network error: " + err.message);
+                if (window.showToast) window.showToast(err.message, "danger");
+                announce(err.message);
             })
             .finally(function () {
                 if (turn === request) showAnalyzing(false);
@@ -317,7 +313,7 @@
                 }
             })
             .catch(function (err) {
-                if (window.showToast) window.showToast("Network error: " + err.message, "danger");
+                if (window.showToast) window.showToast(err.message, "danger");
             })
             .finally(function () {
                 $parseSpinner.addClass("d-none");

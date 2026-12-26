@@ -8,7 +8,8 @@ namespace Portfolio.E2E.Infrastructure;
 /// <param name="ColorScheme">The emulated <c>prefers-color-scheme</c>.</param>
 /// <param name="Width">Viewport width in CSS pixels.</param>
 /// <param name="Height">Viewport height in CSS pixels.</param>
-public sealed record BrowserSessionOptions(ColorScheme ColorScheme = ColorScheme.Light, int Width = 1280, int Height = 800);
+/// <param name="EnforceContentPolicy">True to keep the site's Content-Security-Policy on.</param>
+public sealed record BrowserSessionOptions(ColorScheme ColorScheme = ColorScheme.Light, int Width = 1280, int Height = 800, bool EnforceContentPolicy = false);
 
 /// <summary>
 /// One isolated browser context and page for one test, with the network policy installed and the page's
@@ -63,7 +64,10 @@ public sealed class BrowserSession : IAsyncDisposable
             ColorScheme = options.ColorScheme,
             ViewportSize = new ViewportSize { Width = options.Width, Height = options.Height },
             ServiceWorkers = ServiceWorkerPolicy.Block,
-            Locale = "en-US"
+            Locale = "en-US",
+            // Playwright's WaitForFunction evaluates a string in the page, which the site's policy refuses.
+            // ContentPolicyTests opens every page with the policy on.
+            BypassCSP = !options.EnforceContentPolicy
         });
 
         var network = new NetworkPolicy(host.BaseUri);

@@ -7,6 +7,7 @@ using Portfolio.Common.Constants;
 using Portfolio.Common.Models;
 using Portfolio.Repositories;
 using Portfolio.Repositories.Diagnostics;
+using Portfolio.Web.Infrastructure;
 
 namespace Portfolio.Web.Middleware
 {
@@ -53,8 +54,9 @@ namespace Portfolio.Web.Middleware
 
         public async Task InvokeAsync(HttpContext context, PortfolioDbContext db, TimeProvider timeProvider)
         {
-            // Nothing to do when an identity is already stored for this request.
-            if (context.Items.ContainsKey(HttpContextItemKey))
+            // Nothing to do when an identity is already stored for this request, or for the error page,
+            // which must also work while the database does not.
+            if (context.Items.ContainsKey(HttpContextItemKey) || ErrorPage.IsBeingShown(context))
             {
                 await _next(context);
                 return;

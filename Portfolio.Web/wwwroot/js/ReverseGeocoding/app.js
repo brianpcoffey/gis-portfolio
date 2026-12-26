@@ -268,7 +268,7 @@
                 if (turn !== lookup) return;
                 showState("placeholder");
                 if (window.showToast) {
-                    window.showToast("Network error: " + err.message, "danger");
+                    window.showToast(err.message, "danger");
                 }
             })
             .finally(function () {

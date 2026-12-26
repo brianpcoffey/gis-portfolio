@@ -36,7 +36,7 @@
             setComparison([
                 el("strong", { text: "Today:" }),
                 " p90 " + fmt.unit(result.baseline.p90Minutes, "min") + ", " +
-                    fmt.percent(result.baseline.percentWithinFirstThreshold) + " within " + within + " min.  ",
+                    fmt.percent(result.baseline.percentWithinFirstThreshold) + " within " + within + " min. ",
                 el("strong", { text: "Optimized:" }),
                 " p90 " + fmt.unit(result.optimized.p90Minutes, "min") + ", " +
                     fmt.percent(result.optimized.percentWithinFirstThreshold) + " within " + within + " min — " +

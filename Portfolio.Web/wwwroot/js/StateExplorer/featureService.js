@@ -14,7 +14,10 @@ export const FeatureService = {
         try {
             const res = await window.apiFetch(`${FEATURES}?layerId=${encodeURIComponent(layerId)}`);
             if (!res.ok) throw new Error((await safeJson(res))?.error || "Failed to fetch features");
-            return await res.json();
+            const features = await res.json();
+            // The server answers with an empty list when the service behind it is away.
+            if (!features.length) throw new Error("The states can\u2019t be loaded right now. Please try again in a moment.");
+            return features;
         } catch (e) {
             console.error("getFeatures", e);
             UI.showToast("Error", e.message || "Failed to load features", "danger");

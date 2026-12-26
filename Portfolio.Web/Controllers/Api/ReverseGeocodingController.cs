@@ -1,6 +1,7 @@
 using Asp.Versioning;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.AspNetCore.RateLimiting;
 using Portfolio.Common.DTOs;
 using Portfolio.Common.Enums;
@@ -38,7 +39,7 @@ namespace Portfolio.Web.Controllers.Api
         [ProducesResponseType(StatusCodes.Status404NotFound)]
         [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
         [ProducesResponseType(StatusCodes.Status500InternalServerError)]
-        public async Task<IActionResult> GetPlaceData([FromQuery] double lat, [FromQuery] double lng, CancellationToken cancellationToken)
+        public async Task<IActionResult> GetPlaceData([FromQuery, BindRequired] double lat, [FromQuery, BindRequired] double lng, CancellationToken cancellationToken)
         {
             try
             {

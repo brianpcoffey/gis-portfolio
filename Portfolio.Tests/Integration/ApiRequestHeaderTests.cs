@@ -87,7 +87,7 @@ public class ApiRequestHeaderTests
         AssertRejected(r, body);
         Assert.Equal("nosniff", r.Headers.GetValues("X-Content-Type-Options").Single());
         Assert.Equal("DENY", r.Headers.GetValues("X-Frame-Options").Single());
-        Assert.Equal("frame-ancestors 'none'; base-uri 'self'; object-src 'none'", r.Headers.GetValues("Content-Security-Policy").Single());
+        Assert.Contains("frame-ancestors 'none'", r.Headers.GetValues("Content-Security-Policy").Single(), StringComparison.Ordinal);
         Assert.Equal("no-store", r.Headers.CacheControl?.ToString());
         Assert.False(r.Headers.Contains("Set-Cookie"), "a rejected request must not issue a cookie");
         Assert.Equal(stale, LastActive(f, user));

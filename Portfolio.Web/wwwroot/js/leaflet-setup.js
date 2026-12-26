@@ -2,17 +2,17 @@
 (function (g) {
   "use strict";
 
-  // create("networkMap", { center, zoom, label }) -> L.Map with an OSM tile layer and attribution.
+  // create("networkMap", { bounds, gap, label }) -> L.Map with an OSM tile layer and attribution. It starts at the bounds that
+  // the page's data will have (see fit), so that no tiles load for a view that is left again a moment later.
   function create(id, o) {
     if (!g.L) { throw new Error("PortfolioMap requires Leaflet (load leaflet.js first)."); }
     o = o || {};
     var map = g.L.map(id, {
-      center: o.center || [34.0565, -117.1850],
-      zoom: o.zoom === undefined ? 13 : o.zoom,
       zoomControl: false,
       zoomSnap: 0.25,
       preferCanvas: true
     });
+    fit(map, o.bounds, o.gap);
     g.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19
@@ -22,7 +22,20 @@
     // Leaflet keeps its built-in keyboard pan/zoom; give the container an accessible name.
     if (o.label) { map.getContainer().setAttribute("aria-label", o.label); }
     map.on("tooltipopen", function (e) { place(map, e.tooltip); });
+    leaveSwipesToThePage(map);
     return map;
+  }
+
+  // A swipe that begins on a sheet while the page is still busy can reach Safari's page late, at a place that is on the map by
+  // then. The page scrolls and the map would be dragged along: when both move, the map goes back to where it was.
+  function leaveSwipesToThePage(map) {
+    var top = 0, center = null;
+    map.on("dragstart", function () { top = g.scrollY; center = map.getCenter(); });
+    map.on("drag", function () {
+      if (Math.abs(g.scrollY - top) < 8) { return; }
+      map.dragging.disable().enable(); // ends this drag
+      map.setView(center, map.getZoom(), { animate: false });
+    });
   }
 
   // A label opens above its point, or at another side of it where it would lie under a sheet or the bar.

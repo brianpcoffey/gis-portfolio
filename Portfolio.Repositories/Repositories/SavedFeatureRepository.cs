@@ -39,6 +39,13 @@ namespace Portfolio.Repositories.Repositories
                 .FirstOrDefaultAsync(sf => sf.FeatureId == featureKey && sf.UserId == userId, cancellationToken);
         }
 
+        public async Task<int> CountAsync(Guid userId, CancellationToken cancellationToken = default)
+        {
+            return await _db.SavedFeatures
+                .AsNoTracking()
+                .CountAsync(sf => sf.UserId == userId, cancellationToken);
+        }
+
         public async Task<SavedFeature> AddAsync(SavedFeature feature, CancellationToken cancellationToken = default)
         {
             _db.SavedFeatures.Add(feature);

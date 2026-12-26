@@ -55,6 +55,11 @@
         g.scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
     }
 
+    // The map does not scroll with the page, so the browser can't bring a button on it into view for the keyboard.
+    world.addEventListener('focusin', function (e) {
+        if (e.target.matches(':focus-visible')) { show(); }
+    });
+
     /** A light or a dark basemap, as the page is, until the visitor picks one in the select (if the page has one). */
     function basemap(map, light, dark, select) {
         // A style chosen while the map was still loading counts as well.

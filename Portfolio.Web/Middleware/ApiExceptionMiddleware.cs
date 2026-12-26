@@ -1,11 +1,13 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc;
 using Portfolio.Repositories.Diagnostics;
+using Portfolio.Web.Infrastructure;
 
 namespace Portfolio.Web.Middleware
 {
     /// <summary>
-    /// Catches unhandled exceptions on all routes and returns an RFC 7807 ProblemDetails JSON response.
+    /// Catches unhandled exceptions on all routes and returns an RFC 7807 ProblemDetails JSON response,
+    /// or the site's error page when the request is a page opened in a browser.
     /// </summary>
     /// <remarks>
     /// UseExceptionHandler("/Error") remains as a final fallback but this middleware handles the
@@ -52,6 +54,16 @@ namespace Portfolio.Web.Middleware
                     throw;
                 }
 
+                // A page opened in a browser gets the site's error page (Pipeline.cs re-executes /Error for the
+                // status alone). If that page fails as well, the JSON below is what is left.
+                if (ErrorPage.AppliesTo(context) && !ErrorPage.IsBeingShown(context))
+                {
+                    context.Response.StatusCode = Describe(ex).Status;
+                    context.Response.ContentType = null;
+                    context.Response.ContentLength = null;
+                    return;
+                }
+
                 await WriteProblemDetailsAsync(context, ex);
             }
         }
@@ -67,14 +79,14 @@ namespace Portfolio.Web.Middleware
         internal static bool IsOwn(Exception ex) =>
             ex.TargetSite?.DeclaringType?.Assembly.GetName().Name?.StartsWith("Portfolio.", StringComparison.Ordinal) == true;
 
-        private static async Task WriteProblemDetailsAsync(HttpContext context, Exception ex)
+        // Detail is only surfaced from Portfolio-originated exceptions, whose
+        // messages are validation/lookup text. Framework-originated messages and
+        // anything unmapped (5xx) may leak schema/internal details, so they get a
+        // fixed generic detail per status instead of ex.Message.
+        private static (int Status, string Title, string Detail) Describe(Exception ex)
         {
-            // Detail is only surfaced from Portfolio-originated exceptions, whose
-            // messages are validation/lookup text. Framework-originated messages and
-            // anything unmapped (5xx) may leak schema/internal details, so they get a
-            // fixed generic detail per status instead of ex.Message.
             var own = IsOwn(ex);
-            var (status, title, detail) = ex switch
+            return ex switch
             {
                 ArgumentNullException
                 or ArgumentException => (StatusCodes.Status400BadRequest, "Bad Request", own ? ex.Message : "The request was invalid."),
@@ -85,6 +97,11 @@ namespace Portfolio.Web.Middleware
                 BadHttpRequestException b => (b.StatusCode, "Bad Request", "The request was rejected."),
                 _ => (StatusCodes.Status500InternalServerError, "An unexpected error occurred.", "An unexpected error occurred.")
             };
+        }
+
+        private static async Task WriteProblemDetailsAsync(HttpContext context, Exception ex)
+        {
+            var (status, title, detail) = Describe(ex);
 
             var problem = new ProblemDetails
             {
