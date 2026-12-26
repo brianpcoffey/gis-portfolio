@@ -355,6 +355,17 @@
     flex: 1 0 100%;
 }
 
+/* A menu with long names has its own line. */
+.setting.setting-wide > .form-select {
+    flex: 1 0 100%;
+    max-width: calc(100% + 12px);
+    margin-left: -6px;
+    padding-right: 18px;
+    font-size: 0.86rem;
+    text-align: left;
+    text-align-last: left;
+}
+
 .setting-value {
     flex: none;
     color: var(--text-muted);
@@ -483,14 +494,18 @@
     stroke-width: 2.6;
 }
 
-/* A menu in a row: the chosen name in gray, with the two small arrows. */
+/* A menu in a row: the chosen name in gray, with the two small arrows. If it doesn't fit beside the label, it goes below it. */
+.setting:has(> .form-select) {
+    flex-wrap: wrap;
+}
+
 .setting .form-select {
-    flex: 0 1 auto;
+    flex: 0 0 auto;
     width: auto;
-    min-width: 0;
-    max-width: 66%;
+    max-width: calc(100% + 6px);
     min-height: 38px;
     margin-right: -6px;
+    margin-left: auto;
     padding: 0 24px 0 6px;
     border: 0;
     border-radius: 10px;
@@ -963,9 +978,22 @@ body.dark-mode {
     --status-info-ink: var(--status-info-text);
 }
 
-/* Toasts: shared slide in / out; showToast in toasts.js adds the classes. */
+/* Toasts come from under the bar, in the middle, where they cover no buttons and no results; showToast in toasts.js adds the classes. */
+.toast-container {
+    position: fixed;
+    z-index: 1090;
+    inset: calc(var(--bar) + 6px) var(--side) auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: auto;
+}
+
 .toast {
     --bs-toast-border-radius: 20px;
+    --bs-toast-max-width: min(100%, 380px);
+    width: auto;
     --bs-toast-padding-x: 1rem;
     --bs-toast-padding-y: 0.85rem;
     box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 10px 34px rgba(0, 0, 0, 0.16);
@@ -995,7 +1023,7 @@ body.dark-mode {
 
 .toast:not(.fade) {
     opacity: 0;
-    transform: translateY(40px) scale(0.94);
+    transform: translateY(-30px) scale(0.94);
     transition: opacity 0.25s, transform 0.45s var(--smooth);
 }
 
@@ -1006,14 +1034,7 @@ body.dark-mode {
 
 .toast.toast-slide-out {
     opacity: 0;
-    transform: translateY(24px) scale(0.96);
-}
-
-@media (max-width: 759px) {
-    /* Above the floating tabs. */
-    .toast-container {
-        bottom: 84px !important;
-    }
+    transform: translateY(-20px) scale(0.96);
 }
 
 /* ---- Sign in ---- */

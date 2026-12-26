@@ -25,10 +25,20 @@
         return 591657527.59 * 256 * degrees / (wide * 360); // the scale at which the world is 256 pixels wide
     }
 
+    /** The scale at which the whole world is so many pixels wide. A map zoomed out further would end in gray before its frame does. */
+    function farthest(pixels) {
+        return 591657527.59 * 256 / Math.max(256, pixels);
+    }
+
     /** Keeps the center, the zoom buttons and the credits of an ArcGIS view (made with padding: covered()) in the free part. */
     function fit(view) {
         view.ui.move('zoom', 'bottom-right');
-        g.addEventListener('resize', function () { view.padding = covered(); });
+        function room() {
+            view.padding = covered();
+            view.constraints.minScale = farthest(world.clientWidth);
+        }
+        g.addEventListener('resize', room);
+        room();
     }
 
     /** The popup of an ArcGIS view is a plain card at its pin: docked, it would lie under the glass. */

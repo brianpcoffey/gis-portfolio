@@ -45,3 +45,9 @@ body table.table > tbody > tr.plant-ops-low-stock > td {
 #ordersShipmentsTabsContent .table {
     min-width: 600px;
 }
+
+/* The number of an order and the buttons of a row stay in one line. */
+#plantOpsOrdersTable td:first-child:not(:last-child),
+#ordersShipmentsTabsContent td:last-child {
+    white-space: nowrap;
+}

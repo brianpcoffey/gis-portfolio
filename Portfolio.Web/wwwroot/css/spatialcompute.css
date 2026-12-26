@@ -269,11 +269,6 @@
     font-size: 0.8rem;
 }
 
-.spatial-compute-page .result-list {
-    max-height: 320px;
-    overflow: auto;
-}
-
 .spatial-compute-page .geo-cell-item {
     border-radius: var(--radius-s);
     padding: 0.65rem 0.95rem;

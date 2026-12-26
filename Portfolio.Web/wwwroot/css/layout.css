@@ -113,10 +113,9 @@ main .container-fluid {
 
 .bar-title {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
     font-weight: 600;
+    line-height: 1.15;
+    text-wrap: balance;
     opacity: 0;
     translate: 0 8px;
     pointer-events: none;
@@ -254,8 +253,33 @@ html:not(.js) #themeToggle {
     }
 
     .bar-title {
-        max-width: calc(50vw - var(--side) - 340px);
+        max-width: calc(50vw - var(--side) - 200px);
         margin-left: 4px;
+    }
+
+    .back ~ .bar-title {
+        max-width: calc(50vw - var(--side) - 336px);
+    }
+}
+
+/* Two lines are enough for the longest title. */
+@media (max-width: 400px) {
+    .bar-title {
+        font-size: 0.9rem;
+    }
+}
+
+@media (max-width: 350px) {
+    .bar-title {
+        font-size: 0.8rem;
+        line-height: 1.08;
+    }
+}
+
+/* No room for a title between the button back and the tabs. */
+@media (min-width: 760px) and (max-width: 1079.98px), (min-width: 620px) and (max-width: 759.98px) and (max-height: 480px) {
+    .back ~ .bar-title {
+        display: none;
     }
 }
 
@@ -590,6 +614,14 @@ html:not(.js) #themeToggle {
     .choices {
         margin-inline: calc(-1 * var(--side));
         padding-inline: var(--side);
+        -webkit-mask: linear-gradient(90deg, transparent, #000 var(--side) calc(100% - 2 * var(--side)), transparent);
+        mask: linear-gradient(90deg, transparent, #000 var(--side) calc(100% - 2 * var(--side)), transparent);
+    }
+
+    /* At the end of the row the last one is as far from the edge as the first. */
+    .choices::after {
+        content: "";
+        flex: 0 0 calc(var(--side) - 8px);
     }
 }
 

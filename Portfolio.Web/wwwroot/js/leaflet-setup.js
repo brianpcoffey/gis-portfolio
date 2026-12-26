@@ -21,12 +21,36 @@
     g.L.control.zoom({ position: "bottomright" }).addTo(map);
     // Leaflet keeps its built-in keyboard pan/zoom; give the container an accessible name.
     if (o.label) { map.getContainer().setAttribute("aria-label", o.label); }
+    map.on("tooltipopen", function (e) { place(map, e.tooltip); });
     return map;
   }
 
-  // Shows the bounds in the part of the map that the sheets leave free (mapped.js), with `gap` pixels around them.
+  // A label opens above its point, or at another side of it where it would lie under a sheet or the bar.
+  function place(map, label) {
+    label.usual = label.usual || label.options.direction;
+    label.options.direction = label.usual;
+    label.update();
+    var sides = g.PortfolioRoom.covered(), all = map.getContainer().getBoundingClientRect(), at = label.getElement().getBoundingClientRect();
+    if (at.right > all.right - sides.right) { label.options.direction = "left"; }
+    else if (at.left < all.left + sides.left) { label.options.direction = "right"; }
+    else if (at.top < all.top + sides.top) { label.options.direction = "bottom"; }
+    else { return; }
+    label.update();
+  }
+
+  // Shows the bounds in the part of the map that the sheets leave free (mapped.js), with `gap` pixels around them, and does so
+  // again when the window gets another width, unless the visitor has moved the map since.
   function fit(map, bounds, gap) {
     var sides = g.PortfolioRoom.covered();
+    if (map.shown === undefined) {
+      ["pointerdown", "wheel", "keydown"].forEach(function (type) {
+        map.getContainer().addEventListener(type, function () { map.shown = null; }, { capture: true, passive: true });
+      });
+      map.on("resize", function (e) {
+        if (map.shown && e.newSize.x !== e.oldSize.x) { fit(map, map.shown.bounds, map.shown.gap); }
+      });
+    }
+    map.shown = { bounds: bounds, gap: gap };
     map.fitBounds(bounds, {
       paddingTopLeft: [sides.left + gap, sides.top + gap],
       paddingBottomRight: [sides.right + gap, sides.bottom + gap]

@@ -152,9 +152,15 @@ if (typeof loadPlantOpsMap !== 'function') {
             map: plantOpsMapInstance,
             center: [-98.5795, 39.8283], // Center of North America (USA)
             zoom: 4,
+            // Zoomed out further the world would be narrower than the map, with gray at both sides.
+            constraints: { minScale: 591657527.59 * 256 / Math.max(256, mapContainer.clientWidth) },
             highlightOptions: { haloOpacity: 0, fillOpacity: 0 }, // the popup shows which pin is meant
             popup: { dockEnabled: false, dockOptions: { buttonEnabled: false, breakpoint: false }, visibleElements: { actionBar: false, collapseButton: false } }
         });
+
+        // This map is a part of a page that scrolls: one finger or the wheel moves the page, two fingers (or Control) the map.
+        plantOpsMapView.navigation.browserTouchPanEnabled = false;
+        mapContainer.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, { capture: true, passive: true });
 
         if (basemapSelect) {
             basemapSelect.addEventListener('change', () => {

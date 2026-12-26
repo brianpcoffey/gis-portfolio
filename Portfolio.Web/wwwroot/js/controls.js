@@ -1,4 +1,5 @@
-// Sliders get their filled part, numbers their minus and plus. The look is in site.css.
+// Sliders get their filled part, numbers their minus and plus, and a high panel knows when it holds its main button at its
+// lower edge. The look is in site.css and components.css.
 (function () {
     "use strict";
 
@@ -88,4 +89,14 @@
 
     document.querySelectorAll('input[type="range"].form-range').forEach(dressRange);
     document.querySelectorAll('.setting > input[type="number"]').forEach(dressNumber);
+
+    // The button is held 18 pixels above the edge (components.css), so then it is not completely in what is left without 19.
+    document.querySelectorAll(".sheet-left > .sheet-body > .btn-accent, .spatial-compute-page .col-lg-4:first-child > .card > .card-body > .btn-accent").forEach(function (button) {
+        var panel = button.parentElement.parentElement;
+        if (panel.querySelector(".btn-accent") !== button) { return; }
+        new IntersectionObserver(function (seen) {
+            var last = seen[seen.length - 1];
+            panel.classList.toggle("holds-button", last.intersectionRatio < 1 && last.boundingClientRect.bottom > last.rootBounds.bottom);
+        }, { root: panel, rootMargin: "0px 0px -19px", threshold: [0, 1] }).observe(button);
+    });
 }());

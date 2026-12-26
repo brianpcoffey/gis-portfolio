@@ -133,7 +133,7 @@
         startSelect.innerHTML = "";
         var placeholder = document.createElement("option");
         placeholder.value = "";
-        placeholder.textContent = "— click map or choose —";
+        placeholder.textContent = "Choose a start";
         startSelect.appendChild(placeholder);
 
         junctionIds

@@ -63,11 +63,35 @@
     font-weight: 700 !important;
 }
 
-/* On a phone the card is low, so that its pin stays above the sheets; the rest of it scrolls. */
+/* Between two sheets it is narrower than the map there: ArcGIS then centers it above its pin. */
+@media (min-width: 992px) {
+    .mapped:has(.sheet-right) .esri-popup__main-container {
+        max-width: calc(100vw - 2 * (var(--side) + var(--sheet)) - 60px) !important;
+    }
+}
+
+/* On a phone the card is low, so that its pin stays above the sheets; the rest of it scrolls, and fades out until then. */
 @media (max-width: 991.98px) {
     .mapped .esri-popup .map-card {
         max-height: 176px;
         overflow-y: auto;
+    }
+
+    @supports (animation-timeline: scroll()) {
+        .mapped .esri-popup .map-card:has(dl)::after {
+            content: "";
+            display: block;
+            position: sticky;
+            bottom: 0;
+            height: 44px;
+            margin-top: -44px;
+            background: linear-gradient(transparent, var(--surface));
+            pointer-events: none;
+            opacity: 0;
+            animation: more-below 1ms linear both;
+            animation-timeline: scroll(nearest);
+            animation-range: calc(100% - 44px) 100%;
+        }
     }
 }
 
@@ -93,9 +117,15 @@
 
 .map-card dl {
     display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px 16px;
-    margin: 12px 0;
+    grid-template-columns: repeat(3, auto);
+    justify-content: space-between;
+    gap: 6px 14px;
+    margin: 6px 0;
+}
+
+/* The type of a home is long. */
+.map-card dl > :last-child {
+    grid-column: span 2;
 }
 
 .map-card dd {
