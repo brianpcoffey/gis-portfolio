@@ -140,6 +140,10 @@
             @await Html.PartialAsync("_LoginPartial")
         </div>
     </header>
+    @if (route == "/Index" || (demo is { FullMap: true } && !isDetails))
+    {
+        <div class="foot-color" aria-hidden="true"></div>
+    }
 
     <main id="mainContent" tabindex="-1">
         @if (demo is not null && (isDetails || !demo.FullMap))
@@ -159,7 +163,7 @@
         <div class="line">
             <p>&copy; @DateTime.Now.Year Brian Coffey</p>
             <nav aria-label="More">
-                <a href="https://brianpcoffey.com">brianpcoffey.com</a>
+                <a href="https://brianpcoffey.com">brianpcoffey<wbr>.com</a>
                 <a href="https://apps.brianpcoffey.com">Apps</a>
                 <a href="https://github.com/brianpcoffey/gis-portfolio">GitHub</a>
                 <a href="https://linkedin.com/in/brianpatrickcoffey">LinkedIn</a>

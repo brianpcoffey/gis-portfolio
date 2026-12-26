@@ -84,6 +84,24 @@ main .container-fluid {
     pointer-events: none;
 }
 
+/* Safari on iPhone fills the strips around the page, behind the clock and behind its own bar, with the colors of what is
+   fixed at those edges, and changes them with the look. Nothing of this is painted: neither has a border. A picture that
+   fills the window has the second one, which is only there for its color. */
+.foot-color {
+    position: fixed;
+    z-index: 1009;
+    inset: auto 0 0;
+    height: 12px;
+    pointer-events: none;
+}
+
+@supports (background-clip: border-area) {
+    .site-bar,
+    .foot-color {
+        background: var(--background) border-area;
+    }
+}
+
 /* Over a picture or a map that reaches the top edge the bar needs no fade: its parts are glass. */
 .on-scene .site-bar::before {
     opacity: 0;
@@ -602,7 +620,7 @@ html:not(.js) #themeToggle {
     display: flex;
     gap: 8px;
     width: fit-content;
-    max-width: calc(100% + 2 * var(--side));
+    max-width: 100%;
     margin: 0 auto;
     padding: 6px;
     border: 0;
@@ -612,6 +630,7 @@ html:not(.js) #themeToggle {
 
 @media (max-width: 699px) {
     .choices {
+        max-width: calc(100% + 2 * var(--side));
         margin-inline: calc(-1 * var(--side));
         padding-inline: var(--side);
         -webkit-mask: linear-gradient(90deg, transparent, #000 var(--side) calc(100% - 2 * var(--side)), transparent);
@@ -827,97 +846,12 @@ html:not(.js) .choices {
     text-align: center;
 }
 
-.skills {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-    gap: var(--gap);
-}
-
-.skills > div {
-    padding: 26px 28px;
-    border-radius: var(--radius);
-    background: var(--surface);
-}
-
-.skills h3 {
-    margin: 0 0 10px;
-    font-size: 1.2rem;
-}
-
-.skills ul {
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    color: var(--text-muted);
-}
-
-.skills li {
-    padding: 3px 0;
-}
-
-.who {
-    max-width: 900px;
-    margin: 0 auto;
-    text-align: center;
-}
-
-.who > p {
-    margin: 0;
-    font-size: clamp(1.7rem, 1.1rem + 2.7vw, 3.2rem);
-    font-weight: 700;
-    line-height: 1.2;
-    letter-spacing: -0.03em;
-    text-wrap: balance;
-}
-
 .links {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
     gap: 12px;
     margin-top: 34px;
-}
-
-/* "More" opens the longer text. */
-.disclosure {
-    max-width: 720px;
-    margin: 26px auto 0;
-    text-align: left;
-}
-
-.disclosure summary {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-    width: fit-content;
-    min-height: 44px;
-    margin: 0 auto;
-    padding: 0 18px;
-    border-radius: 99px;
-    color: var(--accent-text);
-    font-weight: 600;
-    cursor: pointer;
-    list-style: none;
-}
-
-.disclosure summary::-webkit-details-marker {
-    display: none;
-}
-
-.disclosure summary .i {
-    width: 16px;
-    height: 16px;
-    stroke-width: 2.6;
-    transition: rotate 0.5s var(--snappy);
-}
-
-.disclosure[open] summary .i {
-    rotate: 180deg;
-}
-
-.disclosure > div {
-    padding: 14px 4px 0;
 }
 
 /* ---- Reading pages: how a demo works, privacy, accessibility, messages ---- */
@@ -1049,19 +983,49 @@ footer a:hover {
     text-decoration: underline;
 }
 
+/* On a phone the links are one group of large fields, two in a row, as in Settings. */
 @media (max-width: 759px) {
     footer .line {
         flex-direction: column-reverse;
-        padding-top: 12px;
+        align-items: stretch;
+        gap: 18px;
+        padding-top: 0;
+        border-top: 0;
         text-align: center;
     }
 
     footer nav {
-        justify-content: center;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1px;
+        overflow: hidden;
+        border-radius: var(--radius);
+        background: var(--border);
     }
 
+    footer nav a,
     footer nav a:last-child {
-        padding-right: 12px;
+        justify-content: center;
+        min-width: 0;
+        min-height: 54px;
+        padding: 6px 4px;
+        background: var(--surface);
+        color: var(--text);
+        font-size: 0.95rem;
+        font-weight: 500;
+        transition: background-color 0.2s;
+    }
+
+    footer nav a + a::before {
+        content: none;
+    }
+
+    footer nav a:active {
+        background: var(--surface-2);
+    }
+
+    footer a:hover {
+        text-decoration: none;
     }
 }
 
