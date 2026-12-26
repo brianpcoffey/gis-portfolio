@@ -9,6 +9,10 @@ public class LoginModel : PageModel
     [BindProperty(SupportsGet = true)]
     public string? ReturnUrl { get; set; }
 
+    /// <summary>True when Google sent the visitor back without signing them in.</summary>
+    [BindProperty(SupportsGet = true)]
+    public bool Failed { get; set; }
+
     public IActionResult OnGet(string? handler)
     {
         if (handler == "Google")

@@ -113,9 +113,14 @@
             return res;
         }, function (err) {
             settle();
-            throw err;
+            // A browser's own words for a lost connection ("Failed to fetch", "Load failed") tell a visitor nothing.
+            throw err instanceof TypeError ? new Error(global.navigator.onLine === false ? OFFLINE : UNREACHABLE, { cause: err }) : err;
         });
     }
+
+    var OFFLINE = "You\u2019re offline. Please check your connection and try again.";
+    var UNREACHABLE = "The server can\u2019t be reached. Please try again in a moment.";
+    var SERVER_PROBLEM = "The server has a problem. Please try again in a moment.";
 
     var TOO_MANY_REQUESTS = "Too many requests. Please wait a minute and try again.";
 
@@ -136,7 +141,7 @@
                 return (body && (body.error || body.detail || body.title)) || "An unexpected error occurred.";
             })
             .catch(function () {
-                return "An unexpected error occurred (HTTP " + response.status + ").";
+                return response.status >= 500 ? SERVER_PROBLEM : "An unexpected error occurred (HTTP " + response.status + ").";
             });
     }
 

@@ -127,6 +127,18 @@ namespace Portfolio.Tests.Services
         }
 
         [Fact]
+        public async Task CreateAsync_AtTheLimitPerVisitor_IsRefusedAndSavesNothing()
+        {
+            _repoMock.Setup(r => r.CountAsync(_testUserId, It.IsAny<CancellationToken>())).ReturnsAsync(200);
+            var dto = new CreateSavedFeatureDto { LayerId = "3", FeatureId = "42", Name = "Colorado", GeometryJson = "{}" };
+
+            var ex = await Assert.ThrowsAsync<ArgumentException>(() => _service.CreateAsync(dto, TestContext.Current.CancellationToken));
+
+            Assert.Equal("You can save up to 200 places. Remove one to save another.", ex.Message);
+            _repoMock.Verify(r => r.AddAsync(It.IsAny<SavedFeature>(), It.IsAny<CancellationToken>()), Times.Never);
+        }
+
+        [Fact]
         public async Task DeleteByDbIdAsync_WhenExists_ReturnsTrue()
         {
             _repoMock

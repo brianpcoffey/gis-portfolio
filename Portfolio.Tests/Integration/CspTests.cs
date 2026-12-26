@@ -7,11 +7,9 @@ using Microsoft.Extensions.Logging;
 
 namespace Portfolio.Tests.Integration;
 
-/// <summary>WP-20: Report-Only CSP, nonce stamping, API no-store and the public /csp-report sink.</summary>
+/// <summary>WP-20: the enforced CSP, nonce stamping, API no-store and the public /csp-report sink.</summary>
 public class CspTests
 {
-    private const string EnforcedCsp = "frame-ancestors 'none'; base-uri 'self'; object-src 'none'";
-
     private sealed class CapturingProvider : ILoggerProvider
     {
         public ConcurrentQueue<string> Lines { get; } = new();
@@ -47,7 +45,7 @@ public class CspTests
     [Theory]
     [InlineData("/")]
     [InlineData("/Projects/Fleet")]
-    public async Task Page_HasReportOnlyPolicy_AndEveryScriptAndStyleCarriesTheSameNonce(string path)
+    public async Task Page_EnforcesThePolicy_AndEveryScriptAndStyleCarriesTheSameNonce(string path)
     {
         // Arrange
         await using var f = new PortfolioAppFactory();
@@ -58,8 +56,8 @@ public class CspTests
 
         // Assert
         Assert.Equal(HttpStatusCode.OK, r.StatusCode);
-        Assert.Equal(EnforcedCsp, r.Headers.GetValues("Content-Security-Policy").Single());
-        var policy = r.Headers.GetValues("Content-Security-Policy-Report-Only").Single();
+        Assert.False(r.Headers.Contains("Content-Security-Policy-Report-Only"));
+        var policy = r.Headers.GetValues("Content-Security-Policy").Single();
         var nonce = Regex.Match(policy, @"script-src 'self' 'nonce-([^']+)'").Groups[1].Value;
         Assert.Matches("^[0-9a-f]{32}$", nonce);
 
@@ -81,8 +79,8 @@ public class CspTests
         var c = f.Client();
 
         // Act
-        var a = (await GetHtml(c, "/")).Headers.GetValues("Content-Security-Policy-Report-Only").Single();
-        var b = (await GetHtml(c, "/")).Headers.GetValues("Content-Security-Policy-Report-Only").Single();
+        var a = (await GetHtml(c, "/")).Headers.GetValues("Content-Security-Policy").Single();
+        var b = (await GetHtml(c, "/")).Headers.GetValues("Content-Security-Policy").Single();
 
         // Assert
         Assert.NotEqual(a, b);

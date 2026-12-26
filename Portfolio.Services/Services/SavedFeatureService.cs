@@ -37,6 +37,9 @@ namespace Portfolio.Services.Services
         private const int MaxDescriptionLength = 2000;
         private const int MaxGeometryJsonLength = 1_000_000;
 
+        // Saving needs no sign-in, so one visitor must not be able to fill the database.
+        private const int MaxFeaturesPerUser = 200;
+
         private Guid CurrentUserId =>
             _userProfileService.GetCurrentUserId()
                 ?? throw new InvalidOperationException("User not identified");
@@ -91,6 +94,9 @@ namespace Portfolio.Services.Services
             var existing = await _repo.GetByLayerAndFeatureIdAsync(dto.LayerId, dto.FeatureId, userId, cancellationToken);
             if (existing != null)
                 throw new InvalidOperationException("Feature already saved");
+
+            if (await _repo.CountAsync(userId, cancellationToken) >= MaxFeaturesPerUser)
+                throw new ArgumentException($"You can save up to {MaxFeaturesPerUser} places. Remove one to save another.");
 
             var now = _timeProvider.GetUtcNow().UtcDateTime;
             var entity = new SavedFeature

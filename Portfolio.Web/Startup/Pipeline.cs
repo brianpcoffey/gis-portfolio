@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Diagnostics.HealthChecks;
+using Portfolio.Web.Infrastructure;
 using Portfolio.Web.Middleware;
 using Scalar.AspNetCore;
 
@@ -40,6 +41,10 @@ internal static class Pipeline
                         : "public,max-age=3600";
             }
         });
+
+        // A browser that opens an address that doesn't exist, or is refused, gets the site's error page
+        // instead of an empty one. The API, scripts and probes keep the bare status code.
+        app.UseWhen(ErrorPage.AppliesTo, branch => branch.UseStatusCodePagesWithReExecute("/Error"));
         app.UseRouting();
 
         // Rate limiting runs after routing (so per-endpoint policies resolve) but before the

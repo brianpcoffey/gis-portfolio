@@ -35,7 +35,10 @@ public sealed class BadRequestOnArgumentExceptionAttribute : ExceptionFilterAttr
         FilterLogging.LoggerFor(context, GetType()).LogWarning(ex, "Invalid request on {Method} {Path}",
             LogRedaction.SingleLine(request.Method), LogRedaction.SingleLine(request.Path.Value));
 
-        context.Result = new BadRequestObjectResult(new { error = ApiExceptionMiddleware.IsOwn(ex) ? ex.Message : GenericMessage });
+        context.Result = new BadRequestObjectResult(new { error = ApiExceptionMiddleware.IsOwn(ex) ? WithoutParameterName(ex.Message) : GenericMessage });
         context.ExceptionHandled = true;
     }
+
+    // ArgumentException appends " (Parameter 'request')" to its text. The demos show this message to the visitor.
+    private static string WithoutParameterName(string message) => message.Split(" (Parameter '")[0];
 }

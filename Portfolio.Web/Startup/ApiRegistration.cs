@@ -1,4 +1,6 @@
+using System.Text.Json.Serialization.Metadata;
 using Asp.Versioning;
+using Portfolio.Web.Infrastructure;
 
 namespace Portfolio.Web.Startup;
 
@@ -12,6 +14,7 @@ internal static class ApiRegistration
                 options.JsonSerializerOptions.PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase;
                 options.JsonSerializerOptions.DefaultIgnoreCondition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull;
                 options.JsonSerializerOptions.Converters.Add(new System.Text.Json.Serialization.JsonStringEnumConverter());
+                options.JsonSerializerOptions.TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { NullListItems.Refuse } };
             });
         return services;
     }

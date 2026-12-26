@@ -2,17 +2,17 @@
 (function (g) {
   "use strict";
 
-  // create("networkMap", { center, zoom, label }) -> L.Map with an OSM tile layer and attribution.
+  // create("networkMap", { bounds, gap, label }) -> L.Map with an OSM tile layer and attribution. It starts at the bounds that
+  // the page's data will have (see fit), so that no tiles load for a view that is left again a moment later.
   function create(id, o) {
     if (!g.L) { throw new Error("PortfolioMap requires Leaflet (load leaflet.js first)."); }
     o = o || {};
     var map = g.L.map(id, {
-      center: o.center || [34.0565, -117.1850],
-      zoom: o.zoom === undefined ? 13 : o.zoom,
       zoomControl: false,
       zoomSnap: 0.25,
       preferCanvas: true
     });
+    fit(map, o.bounds, o.gap);
     g.L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
       attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       maxZoom: 19

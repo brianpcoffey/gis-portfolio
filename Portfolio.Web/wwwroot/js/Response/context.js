@@ -60,7 +60,9 @@
 
     // PortfolioMap supplies the OSM tile layer, attribution and canvas rendering
     // (preferCanvas keeps hundreds of demand circles and assignment lines smooth).
-    var map = window.PortfolioMap.create("responseMap", { label: "Redlands response coverage map" });
+    var map = window.PortfolioMap.create("responseMap", {
+        bounds: [[34.035006, -117.214812], [34.081959, -117.150076]], gap: 12, label: "Redlands response coverage map"
+    });
 
     map.createPane("isochrone");
     map.getPane("isochrone").style.zIndex = 380;

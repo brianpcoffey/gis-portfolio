@@ -61,9 +61,9 @@
     padding: 16px 22px 20px;
 }
 
-/* Where a pressed button leads to its results (ui.js), they stop below the fixed bar. */
+/* Where a pressed button leads to its results (ui.js), they stop just below the bar. */
 .card {
-    scroll-margin-top: calc(var(--bar) + 12px);
+    scroll-margin-top: 2px;
 }
 
 /* ---- Figures. Markup: <dl class="kpi"><dt class="kpi__label">..</dt><dd class="kpi__value">..</dd></dl>

@@ -52,7 +52,9 @@
 
     // PortfolioMap supplies the OSM tile layer, attribution and canvas rendering
     // (preferCanvas keeps a few thousand polyline vertices smooth).
-    var map = window.PortfolioMap.create("fleetMap", { label: "Fleet route map" });
+    var map = window.PortfolioMap.create("fleetMap", {
+        bounds: [[34.035365, -117.214812], [34.062936, -117.150484]], gap: 20, label: "Fleet route map"
+    });
 
     var overlay = L.layerGroup().addTo(map);
 

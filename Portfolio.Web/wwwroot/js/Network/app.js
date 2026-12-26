@@ -59,7 +59,7 @@
     }
 
     // PortfolioMap adds the OSM tile layer + attribution; preferCanvas keeps thousands of edges smooth.
-    var map = PortfolioMap.create("networkMap", { center: [34.0565, -117.1850], zoom: 14, label: "Route map" });
+    var map = PortfolioMap.create("networkMap", { bounds: [[34.035006, -117.214961], [34.081992, -117.150009]], gap: 12, label: "Route map" });
 
     // dedicated pane so explored dots sit under the route line and markers
     map.createPane("explored");

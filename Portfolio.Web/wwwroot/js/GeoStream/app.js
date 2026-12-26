@@ -34,12 +34,21 @@
 
     var sent = 0;
 
-    function processTelemetry(live) {
-        var events;
+    // The events in the text field; null when that is no list of positions.
+    function readEvents() {
         try {
-            events = JSON.parse(sampleJson.value);
+            var list = JSON.parse(sampleJson.value);
+            var ok = Array.isArray(list) && list.length && list.every(function (e) { return e && Number.isFinite(e.latitude) && Number.isFinite(e.longitude); });
+            return ok ? list : null;
         } catch (err) {
-            alertBox.show("Sample events must be valid JSON.");
+            return null;
+        }
+    }
+
+    function processTelemetry(live) {
+        var events = readEvents();
+        if (!events) {
+            alertBox.show("Sample events must be valid JSON: a list with a latitude and a longitude in each event.");
             return Promise.resolve(null);
         }
 
