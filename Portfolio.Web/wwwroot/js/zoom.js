@@ -7,9 +7,53 @@
 (function () {
     'use strict';
 
+    var root = document.documentElement;
+
+    /* While a change of pages or of the light and dark look plays, no button gets its click: Chrome hands it to <html>,
+       Safari often sends none. As on the iPhone, a press ends the movement, and then it goes to what is under it. */
+    function pressThrough(transition) {
+        var from = null, taken = false, arrived = false;
+        var listeners = {
+            pointerdown: function (event) {
+                if (event.button) { return; }
+                from = event;
+                taken = arrived = false;
+                transition.skipTransition();
+            },
+            pointerup: function (event) {
+                var start = from;
+                from = null;
+                if (!start || Math.hypot(event.clientX - start.clientX, event.clientY - start.clientY) > 10) { return; }
+                taken = event.pointerType === 'touch';
+                transition.finished.finally(function () {
+                    setTimeout(function () {
+                        var under = arrived ? null : document.elementFromPoint(event.clientX, event.clientY);
+                        var target = under && under.closest('a, button, summary, label, input, select, [role="button"]');
+                        if (target) { target.click(); }
+                    }, 20);
+                });
+            },
+            pointercancel: function () { from = null; },
+            // A finger's own click may come late or never, so there is only the one above. A mouse's comes at once.
+            touchend: function (event) { if (taken) { taken = false; event.preventDefault(); } },
+            click: function (event) { if (event.isTrusted && event.target !== root) { arrived = true; } }
+        };
+        function each(change, options) {
+            Object.keys(listeners).forEach(function (type) { change.call(window, type, listeners[type], options); });
+        }
+        function end() {
+            // The finger that ended the movement may still be on the glass.
+            window.removeEventListener('pointerdown', listeners.pointerdown, true);
+            setTimeout(function () { each(removeEventListener, true); }, 1000);
+        }
+        each(addEventListener, { capture: true, passive: false });
+        transition.ready.catch(function () { /* skipped */ });
+        transition.finished.then(end, end);
+    }
+    window.PortfolioPressThrough = pressThrough;
+
     if (!('onpagereveal' in window)) { return; }
 
-    var root = document.documentElement;
     var CURVE = 'cubic-bezier(0.32, 0.72, 0, 1)'; // the one iOS opens its sheets with
     var TIME = 560;
     var clicked = null;
@@ -81,6 +125,7 @@
     addEventListener('pagereveal', function (event) {
         var opening = read('zoomOpen'), from = (read('zoomFrom') || '').replace(/\/Details$/, ''); // "How it works" belongs to its demo
         write('zoomOpen', null);
+        if (event.viewTransition) { pressThrough(event.viewTransition); }
         if (!event.viewTransition || calm()) { return; }
 
         var way = null, card = null, done = function () { };

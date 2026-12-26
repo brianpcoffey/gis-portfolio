@@ -63,11 +63,7 @@
     restoreBtn.addEventListener("click", proposeRestoration);
     clearBtn.addEventListener("click", function () { clearFault(); ui.announce("Fault cleared."); });
     placeBtn.addEventListener("click", function () {
-        var id = parseInt(faultSelect.value, 10);
-        if (!isNaN(id)) { placeFault(id); }
-    });
-    faultSelect.addEventListener("change", function () {
-        placeBtn.disabled = faultSelect.value === "";
+        placeFault(chosenFault());
     });
     feederSelect.addEventListener("change", function () {
         populateFaultOptions();
@@ -121,12 +117,11 @@
     function placeFault(elementId) {
         // A diagram click while a request is pending is dropped by runExclusive; bail out before the
         // side effects below, so the select never shows a fault that was not placed.
-        if (!network || pending) { return; }
+        if (!network || pending || isNaN(elementId)) { return; }
         restoration = null;
         faultSelect.value = String(elementId);
-        placeBtn.disabled = false;
 
-        runExclusive(placeBtn, [clearBtn, restoreBtn], {
+        return runExclusive(placeBtn, [clearBtn, restoreBtn], {
             request: function () {
                 return apiPost(window.PortfolioApi.routes.spatialCompute.outage.trace, {
                     elements: network.elements,
@@ -136,7 +131,6 @@
             },
             render: function (result) {
                 trace = result;
-                restoreBtn.disabled = false;
                 render();
             },
             summary: function (result) {
@@ -148,8 +142,24 @@
         });
     }
 
+    // The chosen line. With none chosen, an example: a stretch of a main line, where an outage reaches many customers and
+    // the other feeder can take some of them over.
+    function chosenFault() {
+        if (faultSelect.value !== "") { return parseInt(faultSelect.value, 10); }
+        var main = network ? network.elements.filter(function (e) {
+            return e.deviceType === DEVICE.CONDUCTOR && e.label.indexOf("TRUNK") > 0 &&
+                (feederSelect.value === "" || e.feederName === feederSelect.value);
+        }) : [];
+        return main.length ? main[Math.floor(main.length / 3)].id : NaN;
+    }
+
     function proposeRestoration() {
-        if (!trace) { return; }
+        if (!trace) {
+            // Nothing is out yet: first the fault, then the way around it.
+            var placed = placeFault(chosenFault());
+            if (placed) { placed.then(function () { if (trace) { proposeRestoration(); } }); }
+            return;
+        }
 
         runExclusive(restoreBtn, [placeBtn, clearBtn], {
             request: function () {
@@ -175,9 +185,7 @@
     function clearFault() {
         trace = null;
         restoration = null;
-        restoreBtn.disabled = true;
         faultSelect.value = "";
-        placeBtn.disabled = true;
         render();
     }
 
@@ -201,10 +209,9 @@
             group.appendChild(el("option", { value: e.id, text: text }));
         });
 
-        var placeholder = el("option", { value: "", text: "Select a conductor…" });
+        var placeholder = el("option", { value: "", text: "An example" });
         faultSelect.replaceChildren.apply(faultSelect, [placeholder].concat(groups));
         faultSelect.value = previous && faultSelect.querySelector('option[value="' + previous + '"]') ? previous : "";
-        placeBtn.disabled = faultSelect.value === "";
     }
 
     function render() {

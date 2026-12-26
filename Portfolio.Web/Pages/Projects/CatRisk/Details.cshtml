@@ -33,7 +33,7 @@
 		<ul>
 			<li><strong>Endpoints:</strong> <code>GET /api/v1/catrisk/book</code>, <code>POST /api/v1/catrisk/accumulation</code>, <code>POST /api/v1/catrisk/simulate</code>.</li>
 			<li><strong>Versioning:</strong> <code>Asp.Versioning</code> with the version in the route template, matching every other API in the portfolio.</li>
-			<li><strong>Payload guards:</strong> <code>[RequestSizeLimit(8_000_000)]</code> on both POSTs — a full book plus a 20,000-event catalog is a large body — and <code>[EnableRateLimiting("expensive")]</code> on the controller, since each call is millions of floating-point evaluations.</li>
+			<li><strong>Payload guards:</strong> <code>[RequestSizeLimit(8_000_000)]</code> on both POSTs — a full book plus a 20,000-event catalog is a large body — and <code>[EnableRateLimiting("heavy")]</code> on the controller, since each call is millions of floating-point evaluations.</li>
 			<li><strong>Caching:</strong> The book is a compile-time constant, so <code>GET /book</code> carries <code>[ResponseCache(Duration = 3600)]</code>.</li>
 			<li><strong>Error contract:</strong> Only <code>ArgumentException</code> is caught, returning <code>400</code> with <code>{ "error": "..." }</code>. The service's validation messages are therefore the public API contract and are written as user-facing text.</li>
 			<li><strong>Curve downsampling:</strong> A 20,000-event catalog would produce 20,000 curve points. The response emits 120 log-spaced samples instead, so the payload stays plottable regardless of catalog size.</li>

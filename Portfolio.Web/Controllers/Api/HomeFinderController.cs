@@ -16,7 +16,7 @@ namespace Portfolio.Web.Controllers.Api
     // IAllowAnonymous appears anywhere in an endpoint's metadata, so a controller-level
     // one silently neutered the [Authorize] on every saved-search action below (ASP0026).
     // The two genuinely public actions (Search, GetProperty) opt out individually instead.
-    [EnableRateLimiting("expensive")] // scoring re-runs a DB query + native compute per call
+    [EnableRateLimiting("heavy")] // scoring re-runs a DB query + native compute per call
     [CpuBound]
     public class HomeFinderController : ControllerBase
     {

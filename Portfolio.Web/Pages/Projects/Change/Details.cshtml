@@ -12,7 +12,7 @@
 			<li><strong>Domain:</strong> Multitemporal change detection over co-registered imagery. The chain is the classic remote-sensing one: <code>CVA</code> (Change Vector Analysis) magnitude, Otsu automatic thresholding, morphological open, connected-component labelling, ranked detections.</li>
 			<li><strong>Dataset:</strong> A deterministic synthetic four-band, two-epoch stack — Red, Green, NIR, SWIR — over a foothill AOI with a sinuous drainage, a road grid, vegetated blocks and bare ground. Four changes are planted in epoch B: a new subdivision, a burn scar, a reservoir drawdown, and a new solar array.</li>
 			<li><strong>Ground truth:</strong> Because the changes are planted, their bounding boxes are known. The page scores detections against them and reports "<em>n</em> of 4 recovered", which turns the demo into an evaluation rather than a picture.</li>
-			<li><strong>Statelessness:</strong> No database and no persistence. The scene is generated from a fixed-seed Park-Miller LCG, so the same size and noise level always produce a byte-identical stack.</li>
+			<li><strong>Statelessness:</strong> No database and no persistence. The scene is generated from a seeded Park-Miller LCG, so the same size, noise level and seed always produce a byte-identical stack. "New Scene" draws another seed.</li>
 			<li><strong>Scale:</strong> A 512×512 four-band stack is 2,097,152 doubles per epoch. The default 256×256 run is 65,536 pixels through four dense passes.</li>
 		</ul>
 	</section>
@@ -34,9 +34,10 @@
 	<section class="panel">
 		<h2>API Layer</h2>
 		<ul>
-			<li><strong>Endpoints:</strong> <code>GET /api/v1/change/scene?width=256&amp;height=256&amp;noise=0.025</code> and <code>POST /api/v1/change/detect</code>.</li>
+			<li><strong>Endpoints:</strong> <code>GET /api/v1/change/scene?width=256&amp;height=256&amp;noise=0.025&amp;seed=20260719</code> and <code>POST /api/v1/change/detect</code>.</li>
 			<li><strong>Versioning:</strong> <code>Asp.Versioning</code> with the version in the route template, matching every other API in the portfolio.</li>
-			<li><strong>Payload guards:</strong> <code>[RequestSizeLimit(16_000_000)]</code> on the POST — two four-band 512×512 <code>double</code> epochs is a genuinely large body — plus <code>[EnableRateLimiting("expensive")]</code> on the controller. Dimensions are capped at 512 and total pixels at 262,144.</li>
+			<li><strong>No upload for a synthetic scene:</strong> The page sends the scene's size, noise and seed, about 150 bytes, and the service builds the same pixels again. Two four-band 512×512 epochs written as JSON would be up to 40 MB.</li>
+			<li><strong>Payload guards:</strong> <code>[RequestSizeLimit(16_000_000)]</code> on the POST, for callers who send their own epochs, plus <code>[EnableRateLimiting("heavy")]</code> on the controller. Dimensions are capped at 512 and total pixels at 262,144.</li>
 			<li><strong>Response size:</strong> The result carries the full magnitude raster and the full mask. At 256×256 that is 65,536 elements each; the client needs both to render the mask overlay and to let the user re-inspect without a round trip.</li>
 			<li><strong>Error contract:</strong> Only <code>ArgumentException</code> is caught, returning <code>400</code> with <code>{ "error": "..." }</code>. The service's validation messages are therefore the public API contract and are written as user-facing text.</li>
 			<li><strong>Loud failure over silent truncation:</strong> A mask with more than 5,000 connected components is rejected with a message telling the caller to raise the threshold, and the native kernel returns status <code>-6</code> for the same condition. A change detector that quietly drops detections is worse than one that fails.</li>

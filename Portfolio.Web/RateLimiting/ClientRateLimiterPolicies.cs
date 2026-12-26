@@ -103,7 +103,25 @@ internal sealed class ComputeRateLimiterPolicy(RateLimiter sharedCpu) : ClientRa
     });
 }
 
-/// <summary>"expensive": a fixed 15/min budget for paid-API and heavy endpoints.</summary>
+/// <summary>"heavy": a sliding 40/min budget for the demos that compute for longer than the "compute" ones.</summary>
+/// <remarks>
+/// They cost processor time and no money, and one press can be two requests (a risk analysis is), so the budget of the
+/// paid endpoints ran out within a minute of trying things. The shared concurrency limiter still bounds the total.
+/// </remarks>
+internal sealed class HeavyRateLimiterPolicy(RateLimiter sharedCpu) : ClientRateLimiterPolicy(sharedCpu)
+{
+    public const string Name = "heavy";
+
+    protected override RateLimiter CreateWindow() => new SlidingWindowRateLimiter(new SlidingWindowRateLimiterOptions
+    {
+        PermitLimit = 40,
+        Window = TimeSpan.FromMinutes(1),
+        SegmentsPerWindow = 6,
+        QueueLimit = 0
+    });
+}
+
+/// <summary>"expensive": a fixed 15/min budget for the endpoints that call the ArcGIS API.</summary>
 internal sealed class ExpensiveRateLimiterPolicy(RateLimiter sharedCpu) : ClientRateLimiterPolicy(sharedCpu)
 {
     public const string Name = "expensive";

@@ -679,7 +679,7 @@ internal static class Workloads
     private static async Task<Workload[]> ChangeDetectionAsync(CancellationToken ct)
     {
         var service = new ChangeDetectionService(NullLogger<ChangeDetectionService>.Instance);
-        var scene = await service.GetSceneAsync(512, 512, 0.025, ct);
+        var scene = await service.GetSceneAsync(512, 512, 0.025, cancellationToken: ct);
 
         var request = new DetectRequestDto
         {

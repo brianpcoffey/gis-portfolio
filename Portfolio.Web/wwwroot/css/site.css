@@ -185,11 +185,12 @@
     --segment: #5a5f67;
 }
 
+/* Never :has() inside :has(), not even within :is(): browsers drop it without a word, and the pill stays put. */
 :is(.segments, .nav-tabs):has(> :nth-child(3)) { --n: 3; }
 :is(.segments, .nav-tabs):has(> :nth-child(4)) { --n: 4; }
-:is(.segments, .nav-tabs):has(> :nth-child(2):is(.active, [aria-pressed="true"], :has(:checked, .active))) { --at: 1; }
-:is(.segments, .nav-tabs):has(> :nth-child(3):is(.active, [aria-pressed="true"], :has(:checked, .active))) { --at: 2; }
-:is(.segments, .nav-tabs):has(> :nth-child(4):is(.active, [aria-pressed="true"], :has(:checked, .active))) { --at: 3; }
+:is(.segments, .nav-tabs):has(> :nth-child(2):is(.active, [aria-pressed="true"]), > :nth-child(2) :is(:checked, .active)) { --at: 1; }
+:is(.segments, .nav-tabs):has(> :nth-child(3):is(.active, [aria-pressed="true"]), > :nth-child(3) :is(:checked, .active)) { --at: 2; }
+:is(.segments, .nav-tabs):has(> :nth-child(4):is(.active, [aria-pressed="true"]), > :nth-child(4) :is(:checked, .active)) { --at: 3; }
 
 :is(.segments, .nav-tabs)::before {
     content: "";

@@ -1,3 +1,4 @@
+using Portfolio.Common.Constants;
 using Portfolio.Common.DTOs;
 
 namespace Portfolio.Services.Interfaces
@@ -8,11 +9,12 @@ namespace Portfolio.Services.Interfaces
     /// </summary>
     public interface IChangeDetectionService
     {
-        /// <summary>Builds the deterministic synthetic two-epoch scene, including its ground-truth changes.</summary>
+        /// <summary>Builds the synthetic two-epoch scene of a seed, including its ground-truth changes.</summary>
         Task<ChangeSceneDto> GetSceneAsync(
             int width,
             int height,
             double noiseLevel,
+            int seed = ChangeSceneDefaults.Seed,
             CancellationToken cancellationToken = default);
 
         /// <summary>Runs the full change detection pipeline over a co-registered two-epoch stack.</summary>

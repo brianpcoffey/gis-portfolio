@@ -450,6 +450,94 @@ namespace Portfolio.Tests.Services
         }
 
         [Fact]
+        public async Task Scene_AnotherSeed_IsAnotherSceneWithItsChangesElsewhere()
+        {
+            var service = NewService();
+
+            var first = await service.GetSceneAsync(256, 256, 0.025);
+            var second = await service.GetSceneAsync(256, 256, 0.025, seed: 12345);
+
+            Assert.NotEqual(first.EpochA, second.EpochA);
+            Assert.NotEqual(first.GroundTruth[0].MinX, second.GroundTruth[0].MinX);
+            Assert.Equal(first.GroundTruth.Select(b => b.Label), second.GroundTruth.Select(b => b.Label));
+        }
+
+        [Theory]
+        [InlineData(0)]
+        [InlineData(-5)]
+        [InlineData(int.MaxValue)]
+        public async Task Scene_SeedOutOfRange_ThrowsArgumentException(int seed)
+        {
+            var service = NewService();
+
+            await Assert.ThrowsAsync<ArgumentException>(() => service.GetSceneAsync(64, 64, 0.025, seed));
+        }
+
+        // Every scene the "New Scene" button can bring has to be as fair as the first one: all four changes inside
+        // the raster and found at the page's settings.
+        [Theory]
+        [InlineData(1)]
+        [InlineData(12345)]
+        [InlineData(987654321)]
+        [InlineData(2147483646)]
+        public async Task Scene_PlantedChangesAreDetectable_ForOtherSeeds(int seed)
+        {
+            var service = NewService();
+            var scene = await service.GetSceneAsync(256, 256, 0.025, seed);
+
+            var result = await service.DetectAsync(OnTheServersScene(256, 0.025, seed));
+
+            Assert.All(scene.GroundTruth, box =>
+            {
+                Assert.InRange(box.MinX, 0, box.MaxX);
+                Assert.InRange(box.MinY, 0, box.MaxY);
+                Assert.InRange(box.MaxX, box.MinX, 255);
+                Assert.InRange(box.MaxY, box.MinY, 255);
+                Assert.Contains(result.Blobs, blob =>
+                    blob.CentroidX >= box.MinX && blob.CentroidX <= box.MaxX &&
+                    blob.CentroidY >= box.MinY && blob.CentroidY <= box.MaxY);
+            });
+        }
+
+        // The page sends a scene's settings instead of its pixels.
+        [Fact]
+        public async Task Detect_WithASceneInsteadOfEpochs_EqualsTheRunOnItsPixels()
+        {
+            var service = NewService();
+            var scene = await service.GetSceneAsync(128, 128, 0.05, seed: 99);
+            var pixels = OnTheServersScene(128, noise: null, seed: null);
+            pixels.BandCount = scene.BandCount;
+            pixels.EpochA = scene.EpochA;
+            pixels.EpochB = scene.EpochB;
+
+            var expected = await service.DetectAsync(pixels);
+            var actual = await service.DetectAsync(OnTheServersScene(128, 0.05, 99));
+
+            Assert.Equal(expected.Threshold, actual.Threshold);
+            Assert.Equal(expected.Magnitude, actual.Magnitude);
+            Assert.Equal(expected.Mask, actual.Mask);
+        }
+
+        [Fact]
+        public async Task Detect_WithoutEpochsAndWithoutAScene_ThrowsArgumentException()
+        {
+            var service = NewService();
+
+            await Assert.ThrowsAsync<ArgumentException>(() => service.DetectAsync(OnTheServersScene(64, noise: null, seed: null)));
+        }
+
+        private static DetectRequestDto OnTheServersScene(int size, double? noise, int? seed) => new()
+        {
+            Width = size,
+            Height = size,
+            SceneNoise = noise,
+            SceneSeed = seed,
+            ThresholdMode = "otsu",
+            OpenIterations = 1,
+            MinBlobArea = 12
+        };
+
+        [Fact]
         public async Task Scene_NegativeNoise_ThrowsArgumentException()
         {
             var service = NewService();

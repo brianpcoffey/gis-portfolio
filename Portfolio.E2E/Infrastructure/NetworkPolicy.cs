@@ -32,7 +32,7 @@ public enum RouteKind
 /// <remarks>
 /// <list type="number">
 /// <item><description>Same origin as the app: continue, adding <c>X-Forwarded-For: 198.18.a.b</c>, unique per
-/// context. The host trusts that header in Development, so the 300/min global, 15/min "expensive" and
+/// context. The host trusts that header in Development, so the 300/min global, 40/min "heavy", 15/min "expensive" and
 /// "10 new anonymous identities per minute" limits are partitioned per test instead of shared by all of them.</description></item>
 /// <item><description>ArcGIS geocoding (<c>geocode*.arcgis.com</c>, any <c>/GeocodeServer</c> path): abort and record.
 /// This is checked before the ArcGIS allow rule, which would otherwise let it through. The repo rule is that

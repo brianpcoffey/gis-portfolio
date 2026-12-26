@@ -10,7 +10,7 @@ namespace Portfolio.Services.Data
     /// <remarks>
     /// Bands are modelled loosely on Landsat surface reflectance (Red, Green, NIR, SWIR), so NDVI is computable and the
     /// false-colour composite the UI renders (NIR/Red/Green) is the real vegetation-forward composite an analyst would
-    /// reach for. Generated from a fixed-seed LCG, so the same arguments always produce a byte-identical scene;
+    /// reach for. Generated from a seeded LCG, so the same arguments always produce a byte-identical scene;
     /// stateless, like <c>RedlandsRoadNetwork</c> and <c>SoCalPolicyBook</c>.
     /// </remarks>
     internal static class SyntheticChangeScene
@@ -42,13 +42,13 @@ namespace Portfolio.Services.Data
         private static readonly double[] SolarPanel = [0.06, 0.06, 0.08, 0.10];
         private static readonly double[] FreshConcrete = [0.34, 0.33, 0.36, 0.34];
 
-        public static ChangeSceneDto Build(int width, int height, double noiseLevel)
+        public static ChangeSceneDto Build(int width, int height, double noiseLevel, int sceneSeed = ChangeSceneDefaults.Seed)
         {
             var pixels = width * height;
             var epochA = new double[pixels * BandCount];
             var epochB = new double[pixels * BandCount];
 
-            var seed = 20260719;
+            var seed = sceneSeed;
 
             // Base land cover, identical in both epochs
             var terrain = ValueNoise(width, height, ref seed);
@@ -74,20 +74,24 @@ namespace Portfolio.Services.Data
             }
 
             // Planted changes: paint the "before" state into epoch A and the "after" state into epoch B,
-            // so each delta is exact by construction.
+            // so each delta is exact by construction. The default scene keeps its calibrated places; every other seed
+            // moves the changes, within ranges that keep them inside the raster and apart from each other and the river.
+            var moves = sceneSeed != ChangeSceneDefaults.Seed;
+            var places = sceneSeed;
             var groundTruth = new List<GroundTruthBoxDto>();
 
             groundTruth.Add(PlantRectangle(
                 epochA, epochB, width, height, pixels,
                 "New subdivision",
-                (int)(0.130 * width), (int)(0.200 * height),
+                (int)((0.130 + Move(moves, ref places, -0.08, 0.06)) * width),
+                (int)((0.200 + Move(moves, ref places, -0.12, 0.02)) * height),
                 Math.Max(6, (int)(0.075 * width)), Math.Max(5, (int)(0.058 * height)),
                 Vegetation, FreshConcrete));
 
             groundTruth.Add(PlantBlob(
                 epochA, epochB, width, height, pixels,
                 "Burn scar",
-                0.700, 0.280, 0.060,
+                0.700 + Move(moves, ref places, -0.12, 0.12), 0.280 + Move(moves, ref places, -0.12, 0.12), 0.060,
                 Vegetation, BurnedGround, ref seed));
 
             groundTruth.Add(PlantDrawdown(
@@ -96,7 +100,8 @@ namespace Portfolio.Services.Data
             groundTruth.Add(PlantRectangle(
                 epochA, epochB, width, height, pixels,
                 "New solar array",
-                (int)(0.560 * width), (int)(0.700 * height),
+                (int)((0.560 + Move(moves, ref places, -0.02, 0.28)) * width),
+                (int)((0.700 + Move(moves, ref places, -0.08, 0.15)) * height),
                 Math.Max(6, (int)(0.086 * width)), Math.Max(6, (int)(0.086 * height)),
                 BareSoil, SolarPanel));
 
@@ -129,6 +134,10 @@ namespace Portfolio.Services.Data
                 NoiseLevel = noiseLevel
             };
         }
+
+        // How far a planted change lies from its default place, as a fraction of the raster.
+        private static double Move(bool moves, ref int places, double least, double most) =>
+            moves ? least + NextDouble(ref places) * (most - least) : 0;
 
         // Land cover from the terrain field plus a river and a road grid. Roads are drawn
         // last so they cut across whatever they pass over, which is what makes the

@@ -58,6 +58,14 @@ export function renderComparison() {
         const feature = state.features.find(f => String(f.featureId || f.FeatureId) === id) || state.savedFeatures.get(id);
         return { id, name: stateName(feature) || `State ${id}`, facts: new Map(stateFacts(feature).map(fact => [fact.label, fact])) };
     });
+    if (states.length === 1) {
+        // The table covers much of the map, so it waits until there is something to compare.
+        const hint = `${states[0].name} is chosen. Now choose another state on the map.`;
+        content.replaceChildren(el("p", { class: "theme-text-muted small mb-0", text: hint }));
+        window.PortfolioUi.announce(hint);
+        return;
+    }
+
     const labels = [...new Set(states.flatMap(s => [...s.facts.keys()]))];
     content.replaceChildren(el("div", { class: "table-responsive", tabindex: "0", role: "region", "aria-labelledby": "comparisonHeading" },
         el("table", { class: "table table-sm se-compare" },

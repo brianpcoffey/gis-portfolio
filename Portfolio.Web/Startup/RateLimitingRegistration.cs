@@ -14,8 +14,10 @@ internal static class RateLimitingRegistration
     //   Global   — a generous per-IP ceiling (300/min) on every routed request (blocks blunt flooding).
     //   "compute" — a sliding 60/min budget for the native-compute endpoints. Viewshed runs on
     //               every cell click, so a 15/min budget would break the UI.
-    //   "expensive" — a tight 15/min budget for endpoints that call the paid ArcGIS API or run native
-    //                 compute, applied via [EnableRateLimiting("expensive")].
+    //   "heavy"  — a sliding 40/min budget for the longer computations: fleet, risk, coverage, outage, change and
+    //              home scoring.
+    //   "expensive" — a tight 15/min budget for endpoints that call the paid ArcGIS API, applied via
+    //                 [EnableRateLimiting("expensive")].
     //   Controllers marked [CpuBound] additionally pass through one process-wide concurrency limiter
     //   (after their per-IP window, so over-budget clients are rejected without queueing) so total CPU
     //   stays bounded even if a per-IP key were ever spoofed. The ArcGIS proxy
@@ -46,9 +48,10 @@ internal static class RateLimitingRegistration
 
             options.OnRejected = RateLimitRejection.Apply;
 
-            // "compute" and "expensive" check the client's own window first, then (for [CpuBound]
+            // All three check the client's own window first, then (for [CpuBound]
             // controllers only) the process-wide shared concurrency limiter.
             options.AddPolicy<string>(ComputeRateLimiterPolicy.Name, new ComputeRateLimiterPolicy(SharedCpuConcurrency.Shared));
+            options.AddPolicy<string>(HeavyRateLimiterPolicy.Name, new HeavyRateLimiterPolicy(SharedCpuConcurrency.Shared));
             options.AddPolicy<string>(ExpensiveRateLimiterPolicy.Name, new ExpensiveRateLimiterPolicy(SharedCpuConcurrency.Shared));
 
             options.AddPolicy("csp", ctx =>
