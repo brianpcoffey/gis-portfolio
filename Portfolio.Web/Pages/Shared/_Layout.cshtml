@@ -69,6 +69,11 @@
     <meta property="og:image:alt" content="Route Planner: an A* shortest path traced across the Redlands street network to Esri HQ." />
     <meta name="twitter:card" content="summary_large_image" />
 
+    @* In the head and not deferred: the browser asks it before the first picture whether a demo's card opens here. *@
+    <script src="~/js/zoom.js" asp-append-version="true"></script>
+    @* The first picture waits for the whole page, which is one small answer. Otherwise the card would open into a half-read
+       page, without its title and tabs. *@
+    <link rel="expect" href="#foot" blocking="render" />
     <link rel="stylesheet" href="~/lib/bootstrap/css/bootstrap.min.css" asp-append-version="true" />
     @* Only the icons in use, from Font Awesome. tools/icons.py writes it. *@
     <link rel="stylesheet" href="~/css/icons.css" asp-append-version="true" />
@@ -150,7 +155,7 @@
         @RenderBody()
     </main>
 
-    <footer>
+    <footer id="foot">
         <div class="line">
             <p>&copy; @DateTime.Now.Year Brian Coffey</p>
             <nav aria-label="More">
@@ -164,8 +169,8 @@
         </div>
     </footer>
 
-    @* All external scripts are deferred, so they run in document order.
-       The two pre-paint inline scripts above stay inline and non-deferred. *@
+    @* All external scripts but zoom.js are deferred, so they run in document order.
+       The pre-paint inline script above stays inline and non-deferred. *@
     @* Pointing at a link, or touching it, already fetches its page, so the next page is there after the click. Only plain
        pages of this site: nothing that signs anyone in or out, and no files. Browsers that don't know this skip it. *@
     <script type="speculationrules">

@@ -1083,7 +1083,55 @@ footer a:hover {
     .bar-tools { view-transition-name: tools; }
     .tabs { view-transition-name: tabs; }
     .back { view-transition-name: back; }
-    .large-title h1 { view-transition-name: title; }
+    :is(.large-title, .map-title) h1 { view-transition-name: title; }
+
+    /* A demo's card opens into its page and closes into it again (zoom.js moves the pieces). The page that is on top
+       lies over the other one, and what would spring in by itself is already in place. */
+    .zooms::view-transition {
+        background: inherit; /* the page's color, from html */
+    }
+
+    .zooms::view-transition-old(root),
+    .zooms::view-transition-new(root),
+    .zooms::view-transition-old(card),
+    .zooms::view-transition-new(card) {
+        animation: none;
+        mix-blend-mode: normal;
+        transform-origin: 0 0;
+    }
+
+    /* The title flies over the card, and the glass controls stay above both. */
+    .zooms::view-transition-group(title) {
+        z-index: 1;
+    }
+
+    .zooms::view-transition-group(tools),
+    .zooms::view-transition-group(tabs),
+    .zooms::view-transition-group(back) {
+        z-index: 2;
+    }
+
+    /* One title flies, not two on top of each other. */
+    .zooms::view-transition-old(title) {
+        display: none;
+    }
+
+    .zooms::view-transition-new(title) {
+        animation: none;
+    }
+
+    .opens::view-transition-old(root),
+    .closes::view-transition-new(root) {
+        transform-origin: 50% 40%;
+    }
+
+    .closes::view-transition-old(root) {
+        z-index: 1;
+    }
+
+    .opens :is(.large-title, .sheet, .card) {
+        animation: none;
+    }
 
     /* The new light or dark look opens as a circle from the button (preferences.js). */
     .theming * {

@@ -1,12 +1,15 @@
 /**
  * animations.js — tiles and sections that start below the fold spring in the first time they come into view
  * (.waits and .arrives in layout.css). What is on the screen at the start is never hidden, and with reduced
- * motion nothing is. A tile leans toward the pointer, and its drawing floats a little above it.
+ * motion nothing is, nor on the way back to a page, which stands as it was left. A tile leans toward the
+ * pointer, and its drawing floats a little above it.
  */
 (function () {
     'use strict';
 
     if (document.documentElement.dataset.motion === 'reduce' || !('IntersectionObserver' in window)) { return; }
+    var visit = performance.getEntriesByType('navigation')[0];
+    if (visit && visit.type === 'back_forward') { return; }
 
     var observer = new IntersectionObserver(function (entries) {
         var turn = 0;
