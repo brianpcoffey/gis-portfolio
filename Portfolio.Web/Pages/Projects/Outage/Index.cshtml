@@ -26,14 +26,14 @@
 									<option value="Feeder B">Feeder B</option>
 								</select>
 							</div>
-							<div class="setting">
+							<div class="setting setting-wide">
 								<label for="outageFault">Fault</label>
 								<select id="outageFault" class="form-select">
 									<option value="" selected>An example</option>
 								</select>
 							</div>
 							<div class="setting">
-								<label for="outageRepair">Repair time <small>minutes, for the SAIDI estimate</small></label>
+								<label for="outageRepair">Repair time <small>minutes</small></label>
 								<input id="outageRepair" class="form-control" type="number" min="0" max="1440" step="15" value="180" />
 							</div>
 						</div>
@@ -48,7 +48,7 @@
 
 						<div>
 							<div class="small text-muted theme-text-muted mb-2">Switching plan</div>
-							<div class="result-list" tabindex="0" role="region" aria-label="Switching plan">
+							<div role="region" aria-label="Switching plan">
 								<ol id="outagePlan" class="ps-3 mb-0"></ol>
 							</div>
 						</div>

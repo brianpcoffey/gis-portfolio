@@ -1,8 +1,11 @@
 /* The demos whose map fills the window. The title, the controls and the results float over it on sheets of glass: on a wide
    screen the sheets stay at the sides, on a narrow one they start below the middle and scroll over the map. */
 
-.mapped {
+:root {
     --sheet: clamp(290px, 25vw, 350px);
+}
+
+.mapped {
     /* As clear as can be while small text keeps a contrast of 4.5 to 1, even over a black map (or a white one at night). */
     --sheet-glass: color-mix(in srgb, var(--surface) 92%, transparent);
     --left-room: 10px;
@@ -48,7 +51,8 @@ body:has(.mapped) > footer {
     animation: surfaces 0.8s var(--smooth) backwards;
 }
 
-.sheet::after {
+/* The rim of small glass is too much on a sheet. (components.css uses the same place for the fade at its lower end.) */
+.sheet:not(.sheet-left, .sheet-right, .sheet-low)::after {
     display: none;
 }
 
@@ -388,6 +392,12 @@ body:has(.mapped) > footer {
 
 /* ---- Wide: the sheets stay at the sides ---- */
 
+@media (max-width: 991.98px) {
+    .sheet::after {
+        display: none;
+    }
+}
+
 @media (min-width: 992px) {
     .mapped {
         --left-room: calc(var(--side) + var(--sheet) + 14px);
@@ -419,6 +429,15 @@ body:has(.mapped) > footer {
         overscroll-behavior: contain;
         scrollbar-width: thin;
         scrollbar-color: var(--input-border) transparent;
+    }
+
+    /* Messages come over the free part of the map. */
+    .toast-container {
+        left: calc(var(--side) + var(--sheet) + 14px);
+    }
+
+    body:has(.sheet-right) .toast-container {
+        right: calc(var(--side) + var(--sheet) + 14px);
     }
 
     .sheet-right {
@@ -480,6 +499,10 @@ body:has(.mapped) > footer {
 @media (min-width: 992px) and (max-width: 1239.98px) {
     .mapped:has(.map-tools .btn) {
         --floor: 126px;
+    }
+
+    .mapped:has(.dock) {
+        --floor: 232px;
     }
 }
 

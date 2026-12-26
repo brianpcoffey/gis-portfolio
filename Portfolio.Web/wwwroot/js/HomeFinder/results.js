@@ -22,6 +22,11 @@
         return "$" + Math.round(p.price / p.lotSqft).toLocaleString();
     }
 
+    /** Facts in a row. A line breaks between two of them, never within one. The values are HTML. */
+    function facts(...parts) {
+        return parts.filter(Boolean).map(part => `<span class="text-nowrap">${part}</span>`).join(" \u00b7 ");
+    }
+
     function renderResults(results) {
         const panel = document.getElementById("resultsPanel");
         if (!panel) return;
@@ -43,9 +48,10 @@
                 <span class="home-result__rank" data-color="${rankColor(p.rank)}" aria-hidden="true">${p.rank}</span>
                 <div class="home-result__facts">
                     <strong>${PortfolioDom.escapeHtml(p.street)}</strong>
-                    <span>$${p.price.toLocaleString()}</span>
-                    <small>${p.bedrooms} bd \u00b7 ${p.bathrooms} ba \u00b7 ${p.lotSqft.toLocaleString()} sqft \u00b7 ${pricePerSqft(p)}/sqft</small>
-                    <small>${PortfolioDom.escapeHtml(p.propertyType)} \u00b7 Built ${p.yearBuilt} \u00b7 ${p.garageSpaces}-car garage${p.hasPool ? " \u00b7 Pool" : ""} \u00b7 School ${p.schoolRating}</small>
+                    <span>$${p.price.toLocaleString()} <small>${pricePerSqft(p)}/sqft</small></span>
+                    <small>${facts(`${p.bedrooms} bd`, `${p.bathrooms} ba`, `${p.lotSqft.toLocaleString()} sqft`)}</small>
+                    <small>${facts(PortfolioDom.escapeHtml(p.propertyType), `Built ${p.yearBuilt}`)}</small>
+                    <small>${facts(`${p.garageSpaces}-car garage`, p.hasPool && "Pool", `School ${p.schoolRating}`)}</small>
                 </div>
                 <span class="home-result__score ${getScoreClass(p.compositeScore)}" data-score="${scorePct}" role="img"
                       aria-label="Composite score: ${p.compositeScore}">${Math.round(p.compositeScore)}</span>

@@ -1,16 +1,21 @@
 /* Page-specific rules only. Colours come from the brand and status tokens in base.css. */
 
-.state-explorer-page .se-scroll-sm {
-    max-height: 200px;
-    overflow-y: auto;
+/* Statistics: what is counted and the count in one line, so that they fit below the facts of a state. */
+.state-explorer-page .theme-stat {
+    flex-direction: row;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 12px !important;
 }
 
-.state-explorer-page .se-scroll-lg {
-    max-height: 400px;
-    overflow-y: auto;
+.state-explorer-page .theme-stat .h4 {
+    font-size: 1.05rem;
+    white-space: nowrap;
 }
 
-/* Statistics: status tokens keep the figures readable in both themes (FE-A09 T3/T4) */
+/* Status tokens keep the figures readable in both themes (FE-A09 T3/T4) */
 .state-explorer-page .se-stat-saved {
     color: var(--status-success-text);
 }
@@ -74,7 +79,7 @@
     display: flex;
     justify-content: space-between;
     gap: 16px;
-    padding: 6px 0;
+    padding: 5px 0;
     border-bottom: 1px solid var(--border);
 }
 

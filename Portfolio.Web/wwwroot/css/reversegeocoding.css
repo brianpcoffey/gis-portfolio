@@ -87,8 +87,6 @@
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
-    max-height: 220px;
-    overflow-y: auto;
 }
 
 .reverse-geocoding-page .rg-lookup-item {
@@ -115,9 +113,7 @@
     font-size: 0.85rem;
     color: var(--text);
     font-weight: 500;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
 }
 
 .reverse-geocoding-page .rg-lookup-coords {

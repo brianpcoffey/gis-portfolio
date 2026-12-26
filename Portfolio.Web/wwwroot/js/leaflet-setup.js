@@ -24,9 +24,19 @@
     return map;
   }
 
-  // Shows the bounds in the part of the map that the sheets leave free (mapped.js), with `gap` pixels around them.
+  // Shows the bounds in the part of the map that the sheets leave free (mapped.js), with `gap` pixels around them, and does so
+  // again when the window gets another width, unless the visitor has moved the map since.
   function fit(map, bounds, gap) {
     var sides = g.PortfolioRoom.covered();
+    if (map.shown === undefined) {
+      ["pointerdown", "wheel", "keydown"].forEach(function (type) {
+        map.getContainer().addEventListener(type, function () { map.shown = null; }, { capture: true, passive: true });
+      });
+      map.on("resize", function (e) {
+        if (map.shown && e.newSize.x !== e.oldSize.x) { fit(map, map.shown.bounds, map.shown.gap); }
+      });
+    }
+    map.shown = { bounds: bounds, gap: gap };
     map.fitBounds(bounds, {
       paddingTopLeft: [sides.left + gap, sides.top + gap],
       paddingBottomRight: [sides.right + gap, sides.bottom + gap]

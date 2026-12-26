@@ -242,12 +242,19 @@
             if (l.insuredValue > maxTiv) { maxTiv = l.insuredValue; }
         });
 
-        // Worst event footprint sits underneath the exposure so markers stay readable.
+        // Worst event footprint sits underneath the exposure so markers stay readable. It may be larger than the book: the
+        // picture then shows a larger area, so that the whole circle is in it.
+        var left = 0, top = 0, side = 100;
         if (simulation && simulation.worstEvent) {
+            var cx = projectX(simulation.worstEvent.longitude), cy = projectY(simulation.worstEvent.latitude);
+            var r = Math.max(kmToSvg(simulation.worstEvent.radiusKm), 0.5), room = r + 1;
+            left = Math.min(0, cx - room);
+            top = Math.min(0, cy - room);
+            side = Math.max(Math.max(100, cx + room) - left, Math.max(100, cy + room) - top);
             exposureSvg.appendChild(charts.svg.el("circle", {
-                cx: projectX(simulation.worstEvent.longitude).toFixed(2),
-                cy: projectY(simulation.worstEvent.latitude).toFixed(2),
-                r: Math.max(kmToSvg(simulation.worstEvent.radiusKm), 0.5).toFixed(2),
+                cx: cx.toFixed(2),
+                cy: cy.toFixed(2),
+                r: r.toFixed(2),
                 fill: "var(--status-danger-fill)",
                 "fill-opacity": "0.13",
                 stroke: "var(--status-danger-fill)",
@@ -255,6 +262,8 @@
                 "stroke-dasharray": "1.4 1"
             }));
         }
+
+        exposureSvg.setAttribute("viewBox", [left, top, side, side].map(function (n) { return n.toFixed(2); }).join(" "));
 
         var breachedById = {};
         if (accumulation) {

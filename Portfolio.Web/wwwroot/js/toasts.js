@@ -5,8 +5,7 @@
     function createToastContainer() {
         const c = document.createElement("div");
         c.id = "toastContainer";
-        c.className = "toast-container position-fixed bottom-0 end-0 p-3";
-        c.style.zIndex = "1090";
+        c.className = "toast-container";
         document.body.appendChild(c);
         return c;
     }

@@ -1,5 +1,11 @@
 /* The route planner. The sheets and the map are in mapped.css. */
 
+.network-page .sheet-foot {
+    margin-top: -14px;
+    padding-top: 34px;
+    border-top: 0;
+}
+
 .panel-footer {
     display: flex;
     align-items: center;
@@ -30,12 +36,6 @@ body.dark-mode .destination-chip {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 10px;
-}
-
-/* The scroller is a focusable labelled region so keyboard users can scroll it (A16). */
-.route-steps-region {
-    max-height: 260px;
-    overflow-y: auto;
 }
 
 .route-steps-list {

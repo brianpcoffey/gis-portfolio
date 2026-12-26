@@ -211,11 +211,16 @@
         };
         // view.popup is lazy (since 4.27), so open the popup through the view rather than through view.popup.
         if (mapView) {
-            // On a phone the popup is almost as wide as the map: the pin moves to the middle for it.
+            // On a phone the popup is almost as wide as the map and half as high: the pin moves to the middle for it, and down
+            // to where 165 pixels are free above it.
             if (window.matchMedia("(max-width: 600px)").matches) {
                 var pin = markerGraphic;
                 flight.then(function () {
-                    if (pin === markerGraphic) { mapView.goTo({ center: [pin.geometry.longitude, mapView.center.latitude] }).catch(function () { }); }
+                    if (pin !== markerGraphic) { return; }
+                    var sides = window.PortfolioRoom.covered(), at = pin.geometry;
+                    var down = Math.max(0, 165 - (mapView.height - sides.top - sides.bottom) / 2);
+                    var degrees = mapView.resolution * Math.cos(at.latitude * Math.PI / 180) / 111319.5; // for one pixel
+                    mapView.goTo({ center: [at.longitude, at.latitude + down * degrees] }).catch(function () { });
                 });
             }
             mapView.openPopup({ features: [markerGraphic], location: markerGraphic.geometry }).catch(console.error);

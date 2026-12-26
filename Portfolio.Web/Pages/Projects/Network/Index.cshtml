@@ -57,7 +57,7 @@
 			</div>
 		</div>
 
-		<div class="panel-section">
+		<div class="panel-section sheet-foot">
 			<div class="panel-body">
 				<button id="networkRouteBtn" class="btn btn-accent w-100" disabled>
 					Find Route
@@ -88,7 +88,7 @@
 		</div>
 	</section>
 
-	<section class="sheet sheet-right glass" aria-label="Route">
+	<section class="sheet sheet-right glass" tabindex="0" aria-label="Route">
 		<div class="panel-section">
 			<h2>Route</h2>
 			<div class="panel-body">
@@ -116,7 +116,7 @@
 		<div class="panel-section">
 			<h2>Turn-by-Turn</h2>
 			<div class="panel-body">
-				<div id="routeStepsRegion" class="route-steps-region d-none" tabindex="0" role="region" aria-label="Turn-by-turn directions">
+				<div id="routeStepsRegion" class="d-none" role="region" aria-label="Turn-by-turn directions">
 					<ol id="routeSteps" class="route-steps-list"></ol>
 				</div>
 				<p id="routeStepsEmpty" class="hint-text">Select an origin and compute a route.</p>

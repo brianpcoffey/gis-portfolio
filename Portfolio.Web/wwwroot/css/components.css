@@ -415,6 +415,94 @@ div.dataTables_wrapper div.dataTables_filter input {
     }
 }
 
+/* A panel that is higher than the window scrolls by itself. Its lower end fades out until the last line is reached, and the
+   button that starts the work stays in view. */
+@media (min-width: 992px) {
+    .sheet-left,
+    .sheet-right,
+    .sheet-low,
+    .spatial-compute-page .col-lg-4:first-child > .card {
+        scroll-padding-block: 20px 100px;
+    }
+
+    .sheet-left::after,
+    .sheet-right::after,
+    .sheet-low::after,
+    .spatial-compute-page .col-lg-4:first-child > .card::after {
+        content: "";
+        display: block;
+        flex: none;
+        position: sticky;
+        inset: auto 0 0;
+        z-index: 1;
+        height: var(--fade, 52px);
+        margin-top: calc(-1 * var(--fade, 52px));
+        padding: 0;
+        border-radius: 0;
+        background: linear-gradient(transparent, var(--surface) 44px);
+        -webkit-mask: none;
+        mask: none;
+        pointer-events: none;
+        opacity: 0;
+        animation: more-below 1ms linear both;
+        animation-timeline: scroll(nearest);
+        animation-range: calc(100% - 52px) 100%;
+    }
+
+    /* The same at the upper edge as soon as something has gone there. */
+    @supports (animation-timeline: scroll()) {
+        .sheet-left::before,
+        .sheet-right::before,
+        .sheet-low::before,
+        .spatial-compute-page .col-lg-4:first-child > .card::before {
+            content: "";
+            display: block;
+            flex: none;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            height: 40px;
+            margin-bottom: -40px;
+            background: linear-gradient(var(--surface), transparent);
+            pointer-events: none;
+            opacity: 0;
+            animation: more-below 1ms linear reverse both;
+            animation-timeline: scroll(nearest);
+            animation-range: 0 40px;
+        }
+    }
+
+    /* controls.js says when the button is held at the edge: the fade then starts above it. */
+    .holds-button {
+        --fade: 108px;
+    }
+
+    .sheet-left > .sheet-body > .btn-accent:not(.btn-accent ~ .btn-accent),
+    .spatial-compute-page .col-lg-4:first-child > .card > .card-body > .btn-accent:not(.btn-accent ~ .btn-accent) {
+        position: sticky;
+        bottom: 18px;
+        z-index: 2;
+    }
+
+    /* More than one button: they stay at the lower edge together. */
+    .sheet-foot {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        background: linear-gradient(transparent, var(--surface) 24px);
+    }
+
+    .sheet-left:has(> .sheet-body > .sheet-foot) {
+        scroll-padding-bottom: 150px;
+    }
+}
+
+/* The scroll position moves it; a browser that can't do that is at its end at once, without a fade. */
+@keyframes more-below {
+    from { opacity: 1; }
+    to { opacity: 0; }
+}
+
 /* A result box is shown once there is a result. */
 .sample-json:empty {
     display: none;
