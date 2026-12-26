@@ -1,5 +1,6 @@
 using System.Net.Http.Json;
 using System.Text.Json;
+using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 using Portfolio.Common.DTOs;
@@ -10,22 +11,38 @@ namespace Portfolio.Services.Services
 {
     public class ArcGisService : IArcGisService
     {
+        // The states on the map hardly ever change. Kept for a day, they are there at once, also while the upstream service is
+        // slow or away. Only the last whole layer is kept, so that asking for many layers can't fill the memory.
+        private const string LayerCacheKey = "arcgis-layer";
+        private static readonly TimeSpan LayerCacheTime = TimeSpan.FromDays(1);
+
         private readonly HttpClient _httpClient;
+        private readonly IMemoryCache _cache;
         private readonly ILogger<ArcGisService> _logger;
         private readonly string _baseUrl;
 
-        public ArcGisService(HttpClient httpClient, ILogger<ArcGisService> logger, IConfiguration configuration)
+        public ArcGisService(HttpClient httpClient, IMemoryCache cache, ILogger<ArcGisService> logger, IConfiguration configuration)
         {
             _httpClient = httpClient;
+            _cache = cache;
             _logger = logger;
             _baseUrl = configuration["ArcGis:BaseUrl"]
                 ?? throw new InvalidOperationException("ArcGis:BaseUrl configuration is missing.");
         }
 
-        public Task<List<FeatureDto>> QueryFeaturesAsync(string layerId, string? bbox = null, CancellationToken cancellationToken = default)
+        public async Task<List<FeatureDto>> QueryFeaturesAsync(string layerId, string? bbox = null, CancellationToken cancellationToken = default)
         {
             ArgumentException.ThrowIfNullOrWhiteSpace(layerId, nameof(layerId));
-            return QueryFeaturesCoreAsync(layerId, "1=1", bbox, cancellationToken);
+
+            var wholeLayer = string.IsNullOrEmpty(bbox);
+            if (wholeLayer && _cache.TryGetValue(LayerCacheKey, out CachedLayer? cached) && cached?.LayerId == layerId)
+                return cached.Features;
+
+            var features = await QueryFeaturesCoreAsync(layerId, "1=1", bbox, cancellationToken);
+            if (wholeLayer && features.Count > 0)
+                _cache.Set(LayerCacheKey, new CachedLayer(layerId, features), LayerCacheTime);
+
+            return features;
         }
 
         // Core query shared by the public list query and the single-feature lookup.
@@ -106,6 +123,8 @@ namespace Portfolio.Services.Services
 
             return "Unknown Feature";
         }
+
+        private sealed record CachedLayer(string LayerId, List<FeatureDto> Features);
 
         private sealed class ArcGisQueryResponse
         {
