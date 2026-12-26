@@ -35,7 +35,7 @@
 		<ul>
 			<li><strong>Endpoints:</strong> <code>GET /api/v1/outage/network</code>, <code>POST /api/v1/outage/trace</code>, <code>POST /api/v1/outage/restore</code>.</li>
 			<li><strong>Versioning:</strong> <code>Asp.Versioning</code> with the version in the route template, matching every other API in the portfolio.</li>
-			<li><strong>Payload guards:</strong> <code>[RequestSizeLimit(4_000_000)]</code> on both POSTs and <code>[EnableRateLimiting("expensive")]</code> on the controller, since the restoration search runs one full connectivity sweep per candidate tie.</li>
+			<li><strong>Payload guards:</strong> <code>[RequestSizeLimit(4_000_000)]</code> on both POSTs and <code>[EnableRateLimiting("heavy")]</code> on the controller, since the restoration search runs one full connectivity sweep per candidate tie.</li>
 			<li><strong>Caching:</strong> The circuit is a compile-time constant, so <code>GET /network</code> carries <code>[ResponseCache(Duration = 3600)]</code>.</li>
 			<li><strong>Error contract:</strong> Only <code>ArgumentException</code> is caught, returning <code>400</code> with <code>{ "error": "..." }</code>. The service's validation messages are therefore the public API contract and are written as user-facing text — "The faulted element was not found in the network.", "Device type must be between 0 and 6."</li>
 			<li><strong>Device types cross the wire as integers</strong> to match the native struct exactly, with a <code>DeviceTypes</code> constant class in <code>Portfolio.Common</code> and a mirrored table in the frontend legend, so the magic numbers live in exactly two named places.</li>

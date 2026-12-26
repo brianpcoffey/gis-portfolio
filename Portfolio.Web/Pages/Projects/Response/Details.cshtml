@@ -36,7 +36,7 @@
 		<ul>
 			<li><strong>Endpoints:</strong> <code>GET /api/v1/response/scenario</code>, <code>POST /api/v1/response/isochrone</code>, <code>POST /api/v1/response/optimize</code>.</li>
 			<li><strong>Versioning:</strong> <code>Asp.Versioning</code> with the version in the route template, matching every other API in the portfolio.</li>
-			<li><strong>Payload guards:</strong> <code>[RequestSizeLimit(4_000_000)]</code> on both POSTs and <code>[EnableRateLimiting("expensive")]</code> on the controller — a solve is thousands of Dijkstras' worth of derived work plus a heuristic search.</li>
+			<li><strong>Payload guards:</strong> <code>[RequestSizeLimit(4_000_000)]</code> on both POSTs and <code>[EnableRateLimiting("heavy")]</code> on the controller — a solve is thousands of Dijkstras' worth of derived work plus a heuristic search.</li>
 			<li><strong>Caching:</strong> The scenario is deterministic, so <code>GET /scenario</code> carries <code>[ResponseCache(Duration = 3600)]</code>.</li>
 			<li><strong>The graph stays server-side:</strong> The Route Planner page downloads ~425 KB of graph and re-uploads it on every request. This page never sees the graph — it posts 450 demand points and 24 sites, and the service resolves node ids against the cached network itself.</li>
 			<li><strong>Error contract:</strong> Only <code>ArgumentException</code> is caught, returning <code>400</code> with <code>{ "error": "..." }</code>. The service's validation messages are therefore the public API contract and are written as user-facing text.</li>

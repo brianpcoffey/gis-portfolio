@@ -326,7 +326,7 @@ public class RateLimitingTests
         // Arrange
         await using var f = new PortfolioAppFactory();
         var c = f.Client();
-        await Send(c, 15, _ => null);
+        await Send(c, 40, _ => null);
 
         // Act
         var windowLimited = await c.GetAsync(Path, TestContext.Current.CancellationToken);
