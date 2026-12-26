@@ -47,7 +47,9 @@
 
     /** A light or a dark basemap, as the page is, until the visitor picks one in the select (if the page has one). */
     function basemap(map, light, dark, select) {
-        var picked = false;
+        // A style chosen while the map was still loading counts as well.
+        var picked = Boolean(select) && [light, dark].indexOf(select.value) < 0;
+        if (picked) { map.basemap = select.value; }
         function follow() {
             if (picked) { return; }
             var id = document.documentElement.getAttribute('data-bs-theme') === 'dark' ? dark : light;

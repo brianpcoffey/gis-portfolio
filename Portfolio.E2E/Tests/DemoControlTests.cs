@@ -1,3 +1,4 @@
+using System.Text.RegularExpressions;
 using Microsoft.Playwright;
 using Portfolio.E2E.Infrastructure;
 
@@ -86,7 +87,7 @@ public sealed class DemoControlTests(E2EHost host) : BrowserTestBase(host)
         // Assert
         await Assertions.Expect(Page.Locator("#outagePlan .badge").First).ToBeVisibleAsync();
         await Assertions.Expect(Page.Locator("#outageFault")).Not.ToHaveValueAsync("");
-        await Assertions.Expect(Page.Locator("#outageKpiRestored")).ToHaveTextAsync(new System.Text.RegularExpressions.Regex("^[1-9]"));
+        await Assertions.Expect(Page.Locator("#outageKpiRestored")).ToHaveTextAsync(new Regex("^[1-9]"));
         Session.AssertClean();
     }
 
@@ -107,5 +108,55 @@ public sealed class DemoControlTests(E2EHost host) : BrowserTestBase(host)
         // Assert
         await Page.WaitForURLAsync("**/Projects/Terrain/Details");
         Session.AssertClean();
+    }
+
+    // The demos whose main button needs data that the page fetches first.
+    [E2ETheory]
+    [InlineData("/Projects/Change", "**/change/scene*", "#changeRunBtn", "#changeKpiRecovered")]
+    [InlineData("/Projects/CatRisk", "**/catrisk/book", "#catRunBtn", "#catKpiPml")]
+    [InlineData("/Projects/Outage", "**/outage/network", "#outageRestoreBtn", "#outageKpiRestored")]
+    public async Task MainButton_PressedBeforeThePagesDataIsThere_RunsOnceItIs(string path, string data, string button, string result)
+    {
+        // Arrange: the data waits until the button has been pressed.
+        await StartAsync();
+        var pressed = new TaskCompletionSource();
+        await Page.RouteAsync(data, async route =>
+        {
+            await pressed.Task;
+            await route.FallbackAsync();
+        });
+        await Page.GotoAsync(path);
+
+        // Act: the button is dimmed and says so (aria-disabled), hence Force.
+        await Page.Locator(button).ClickAsync(new LocatorClickOptions { Force = true });
+        pressed.SetResult();
+
+        // Assert
+        await Assertions.Expect(Page.Locator(result)).ToHaveTextAsync(new Regex("[0-9]"));
+        Session.AssertClean();
+    }
+
+    [E2EFact]
+    public async Task StateExplorer_CompareMode_WorksBeforeTheDataIsThere()
+    {
+        // Arrange
+        await StartAsync();
+        Host.RequireCdn();
+        var pressed = new TaskCompletionSource();
+        await Page.RouteAsync("**/api/v1/features", async route =>
+        {
+            await pressed.Task;
+            await route.FallbackAsync();
+        });
+        await Page.GotoAsync("/Projects/StateExplorer");
+
+        // Act
+        await Page.Locator("#btnCompareMode").ClickAsync();
+
+        // Assert
+        await Assertions.Expect(Page.Locator("#btnCompareMode")).ToContainTextAsync("(0)");
+        pressed.SetResult();
+        await Assertions.Expect(Page.Locator("#stateNames option").First).ToBeAttachedAsync();
+        await Assertions.Expect(Page.Locator("#btnCompareMode")).ToContainTextAsync("(0)");
     }
 }

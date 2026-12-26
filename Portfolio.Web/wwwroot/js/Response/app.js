@@ -38,7 +38,7 @@
         opts.trigger = trigger;
         opts.alert = alertBox;
         opts.region = resultsPanel;
-        return ui.runAction(opts).then(function (r) { release(); state.pending = false; return r; });
+        return ui.runAction(opts).then(function (r) { release(r); state.pending = false; return r; });
     }
 
     function loadScenario() {

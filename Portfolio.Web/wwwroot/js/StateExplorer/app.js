@@ -3,6 +3,7 @@
 // selectionHandlers.js; initialize() below is the ordered registration list.
 
 import {
+    getState,
     subscribe,
     updateFeatures,
     updateSavedFeatures,
@@ -95,11 +96,23 @@ async function initialize() {
 
     UI.init();
 
-    await initMapOrReport();
-
     // The server renders data-signed-in on the page root; only a signed-in visitor can use collections.
     // A missing attribute counts as signed in, so the 401 fallback in CollectionService still applies.
     const signedIn = document.querySelector(".state-explorer-page")?.dataset.signedIn !== "false";
+    UI.setCollectionsSignedIn(signedIn);
+
+    // The controls work from the start; the map and the data load side by side.
+    subscribe(renderPanels);
+
+    subscribe(renderSelectedFeature);
+
+    registerToolbarHandlers();
+
+    registerSavedFeatureHandlers();
+
+    registerSelectionHandlers();
+
+    const mapReady = initMapOrReport();
 
     // Load data (includes collections from server)
     const [features, saved, collections] = await Promise.all([
@@ -116,19 +129,30 @@ async function initialize() {
     // Anonymous visitors stay on the page: collections are disabled with a sign-in hint.
     UI.setCollectionsSignedIn(!CollectionService.requiresSignIn);
 
-    subscribe(renderPanels);
+    renderPanels();
 
-    registerToolbarHandlers();
+    searchAgain();
+
+    await mapReady;
+
+    if (!MapManager.view) return;
 
     registerMapHandlers();
 
-    registerSavedFeatureHandlers();
+    // The states, and whatever was chosen while the map was still loading.
+    MapManager.renderFeatures();
+    const chosen = getState().selectedFeatureId;
+    if (chosen) MapManager.view.when(() => MapManager.zoomToFeature(chosen));
 
-    registerSelectionHandlers();
+}
 
-    subscribe(renderSelectedFeature);
 
-    renderPanels();
+// A name typed before the states were there.
+function searchAgain() {
+
+    const query = document.getElementById("searchInput")?.value;
+
+    if (query && !getState().selectedFeatureId) document.dispatchEvent(new CustomEvent("ui:search", { detail: { query } }));
 
 }
 

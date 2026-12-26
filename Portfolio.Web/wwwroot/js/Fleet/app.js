@@ -77,7 +77,7 @@
         opts.alert = alertBox;
         opts.region = resultsPanel;
         return ui.runAction(opts).then(function (r) {
-            release();
+            release(r);
             pending = false;
             if (reloadQueued) {
                 reloadQueued = false;

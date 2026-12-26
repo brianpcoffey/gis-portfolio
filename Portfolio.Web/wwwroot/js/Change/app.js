@@ -150,7 +150,7 @@
         opts.trigger = trigger;
         opts.alert = alertBox;
         opts.region = resultsPanel;
-        return ui.runAction(opts).then(function (r) { release(); return r; });
+        return ui.runAction(opts).then(function (r) { release(r); return r; });
     }
 
     // `onLoad === true` is the page-load call: it renders but does not announce. The listeners pass an

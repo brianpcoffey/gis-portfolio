@@ -54,7 +54,7 @@
         opts.trigger = primary;
         opts.alert = alertBox;
         opts.region = resultsPanel;
-        return ui.runAction(opts).then(function (r) { releaseOther(); return r; });
+        return ui.runAction(opts).then(function (r) { releaseOther(r); return r; });
     }
 
     // `onLoad === true` is the page-load call: it renders but does not announce. Reload Book passes the

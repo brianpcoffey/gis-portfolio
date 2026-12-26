@@ -65,7 +65,7 @@
             request: request,
             render: render,
             summary: function (result) { return label + " generated: " + fmt.number(result.width * result.height) + " cells."; }
-        }).then(function () { releaseSibling(); wanted = mode; }); // if it failed, the one before is still shown
+        }).then(function (result) { releaseSibling(result); wanted = mode; }); // if it failed, the one before is still shown
     }
 
     function runHillshade() {

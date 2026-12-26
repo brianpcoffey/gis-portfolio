@@ -135,7 +135,7 @@
             },
             summary: function (result) { return of === turn ? summary(result) : ""; }
         }).then(function (result) {
-            releaseSibling();
+            releaseSibling(result);
             if (!result) { asked = null; } // it failed
         });
     }

@@ -31,23 +31,24 @@
   }
 
   // busy({ buttons, region, label }) -> done(). Marks the region aria-busy, flags the buttons
-  // aria-disabled (not `disabled`, so focus is kept) and swallows clicks until done() is called.
+  // aria-disabled (not `disabled`, so focus is kept) and holds clicks back until done() is called.
+  // done(result) with a result then takes up the last one of them; done() alone drops them.
   function busy(opts) {
     opts = opts || {};
     var buttons = (opts.buttons || []).filter(Boolean);
     var region = opts.region || null;
-    var guards = [];
+    var guards = [], held = null;
     if (region) { region.setAttribute("aria-busy", "true"); region.classList.add("is-busy"); }
     buttons.forEach(function (b) {
       b.setAttribute("aria-disabled", "true");
       b.classList.add("is-busy");
-      var guard = function (e) { e.preventDefault(); e.stopImmediatePropagation(); };
+      var guard = function (e) { e.preventDefault(); e.stopImmediatePropagation(); held = b; };
       b.addEventListener("click", guard, true);
       guards.push([b, guard]);
     });
     if (opts.label) { announce(opts.label); }
     var finished = false;
-    return function done() {
+    return function done(result) {
       if (finished) { return; }
       finished = true;
       if (region) { region.removeAttribute("aria-busy"); region.classList.remove("is-busy"); }
@@ -56,6 +57,8 @@
         pair[0].classList.remove("is-busy");
         pair[0].removeEventListener("click", pair[1], true);
       });
+      // Not at once: whoever called done() may have more to tidy up first.
+      if (held && result) { g.setTimeout(function () { held.click(); }, 0); }
     };
   }
 
@@ -75,6 +78,7 @@
   // request() -> render(result) -> announce(summary(result)); on error show alert; always done().
   // A summary that returns "" announces nothing (a page uses that to drop a stale result). An error is
   // announced only when there is no alert box to show it in: the box is role="alert", so it speaks itself.
+  // A second press on the trigger is dropped, but a first one counts: one that came while the page itself was loading.
   function runAction(opts) {
     var al = opts.alert, asked = Boolean(pressed) && pressed === opts.trigger;
     if (al && al.hide) { al.hide(); }
@@ -94,7 +98,7 @@
         var msg = (err && err.message) || "An unexpected error occurred.";
         if (!(al && al.show && al.show(msg))) { announce(msg); }
       })
-      .then(function (r) { done(); return r; });
+      .then(function (r) { done(asked ? null : r); return r; });
   }
 
   // oneAtATime(run) -> go(). run() returns a promise; a go() in the meantime is taken up once it has settled,

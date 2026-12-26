@@ -96,7 +96,7 @@
         opts.trigger = trigger;
         opts.alert = alertBox;
         opts.region = resultsPanel;
-        return ui.runAction(opts).then(function (r) { release(); pending = false; return r; });
+        return ui.runAction(opts).then(function (r) { release(r); pending = false; return r; });
     }
 
     function loadNetwork() {
