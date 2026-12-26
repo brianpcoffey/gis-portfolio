@@ -85,9 +85,7 @@ public sealed class CutOffTests(E2EHost host) : BrowserTestBase(host)
         foreach (var (width, height) in Viewports)
         {
             await Page.SetViewportSizeAsync(width, height);
-            // Two frames for the new layout, and one for what the page does about it.
-            await Page.EvaluateAsync("() => new Promise(done => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(done, 100))))");
-            var found = await Page.EvaluateAsync<string[]>(FindCutOff);
+            var found = await FindCutOffAsync();
             problems.AddRange(found.Select(problem => $"{width} px: {problem}"));
         }
 
@@ -114,5 +112,19 @@ public sealed class CutOffTests(E2EHost host) : BrowserTestBase(host)
         Assert.NotNull(left);
         Assert.NotNull(right);
         Assert.InRange(message.X, left.X + left.Width, right.X - message.Width);
+    }
+
+    /// <summary>What is cut off once the page has settled: it gets up to two seconds to react to a new size of the window.</summary>
+    private async Task<string[]> FindCutOffAsync()
+    {
+        for (var attempt = 1; ; attempt++)
+        {
+            await Loader.WaitForFramesAsync();
+            var found = await Page.EvaluateAsync<string[]>(FindCutOff);
+            if (found.Length == 0 || attempt == 20)
+                return found;
+
+            await Task.Delay(100);
+        }
     }
 }

@@ -106,13 +106,13 @@
             ["Monthly", PortfolioFormat.money(p.estimatedMonthlyCost)],
             ["Bed/Bath", `${p.bedrooms}/${p.bathrooms}`],
             ["Sq Ft", PortfolioFormat.number(p.lotSqft)],
-            ["Type", `${p.propertyType}, ${p.stories}-story`],
             ["Built", p.yearBuilt],
             ["Garage", `${p.garageSpaces} car${p.garageSpaces === 1 ? "" : "s"}${p.hasPool ? ", pool" : ""}`],
-            ["School rating", `${p.schoolRating}/100`],
+            ["School", `${p.schoolRating}/100`],
             ["HOA", p.hoaFee > 0 ? `${PortfolioFormat.money(p.hoaFee)}/mo` : "None"],
             ["Zip", p.zipCode],
-            ["On the market", `${p.daysOnMarket} days`]
+            ["On the market", `${p.daysOnMarket} days`],
+            ["Type", `${p.propertyType}, ${p.stories}-story`]
         ];
         return el("div", { class: "map-card" },
             el("p", { class: "map-card__lead" }, PortfolioFormat.money(p.price), " ", el("small", { text: `${HF.pricePerSqft(p)}/sqft` })),
