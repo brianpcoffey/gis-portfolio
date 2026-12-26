@@ -22,7 +22,20 @@
     // Leaflet keeps its built-in keyboard pan/zoom; give the container an accessible name.
     if (o.label) { map.getContainer().setAttribute("aria-label", o.label); }
     map.on("tooltipopen", function (e) { place(map, e.tooltip); });
+    leaveSwipesToThePage(map);
     return map;
+  }
+
+  // A swipe that begins on a sheet while the page is still busy can reach Safari's page late, at a place that is on the map by
+  // then. The page scrolls and the map would be dragged along: when both move, the map goes back to where it was.
+  function leaveSwipesToThePage(map) {
+    var top = 0, center = null;
+    map.on("dragstart", function () { top = g.scrollY; center = map.getCenter(); });
+    map.on("drag", function () {
+      if (Math.abs(g.scrollY - top) < 8) { return; }
+      map.dragging.disable().enable(); // ends this drag
+      map.setView(center, map.getZoom(), { animate: false });
+    });
   }
 
   // A label opens above its point, or at another side of it where it would lie under a sheet or the bar.
