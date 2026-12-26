@@ -8,6 +8,7 @@ namespace Portfolio.E2E.Infrastructure;
 /// <param name="ColorScheme">The emulated <c>prefers-color-scheme</c>.</param>
 /// <param name="Width">Viewport width in CSS pixels.</param>
 /// <param name="Height">Viewport height in CSS pixels.</param>
+/// <param name="EnforceContentPolicy">True to keep the site's Content-Security-Policy on.</param>
 public sealed record BrowserSessionOptions(ColorScheme ColorScheme = ColorScheme.Light, int Width = 1280, int Height = 800, bool EnforceContentPolicy = false);
 
 /// <summary>
